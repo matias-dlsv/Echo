@@ -124,7 +124,6 @@ public partial class Crystal : Area2D
 		// Encender la luz del cristal.
 		_light.Enabled = true;
 
-		GD.Print($"{Name}: ¡cristal activado!");
 	}
 
 	private void ClosePuzzle()

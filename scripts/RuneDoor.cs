@@ -87,8 +87,6 @@ public partial class RuneDoor : Area2D
 	{
 		_unlocked = true;
 
-		GD.Print("RuneDoor: sello resuelto, puerta desbloqueada.");
-
 		// Teletransportar al jugador al destino de Door10.
 		if (_player != null && Destination != null)
 		{

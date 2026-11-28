@@ -21,7 +21,6 @@ public partial class StateController : Node
 	public void AddKey()
 	{
 		KeysCollected++;
-		GD.Print($"Llaves: {KeysCollected}");
 	}
 
 	// Elige la animación según si te mueves y hacia dónde miras

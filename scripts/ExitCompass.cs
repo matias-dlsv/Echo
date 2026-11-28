@@ -30,8 +30,6 @@ public partial class ExitCompass : Node2D
 		_glow.TopLevel = false;
 		_glow.ZIndex = 100;
 		_glow.Hide();
-
-		GD.Print("ExitCompass inicializada");
 	}
 
 	public override void _Process(double delta)
@@ -119,13 +117,6 @@ public partial class ExitCompass : Node2D
 
 			_glow.Position = targetPosition;
 			_glow.Show();
-
-			GD.Print(
-				"COMPASS ACTIVADA | Llaves: ",
-				_player.KeysCollected,
-				"/",
-				_exitDoor.RequiredKeys
-			);
 		}
 
 		// Movimiento suave siguiendo la salida

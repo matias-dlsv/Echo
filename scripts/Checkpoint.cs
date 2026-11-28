@@ -27,8 +27,6 @@ public partial class Checkpoint : Area2D
 
 		_activated = true;
 
-		GD.Print("Checkpoint guardado");
-
 		Node scene = GetTree().CurrentScene;
 
 		// No mostrar feedback en el tutorial

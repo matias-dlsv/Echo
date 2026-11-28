@@ -120,10 +120,6 @@ public partial class Door : Area2D
 		{
 			level.ShowMessage(title, message, hint);
 		}
-		else
-		{
-			GD.Print($"{title}: {message} {hint}");
-		}
 	}
 
 	private static void EnsureInteractAction()

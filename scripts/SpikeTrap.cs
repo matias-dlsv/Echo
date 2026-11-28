@@ -58,8 +58,6 @@ public partial class SpikeTrap : Area2D
 
 		_hasTriggered = true;
 
-		GD.Print("¡El jugador pisó los pinchos!");
-
 		_playerInside.TakeHit();
 	}
 

@@ -53,7 +53,6 @@ public partial class EchoController : PointLight2D
 
 		_chargeIndex = (_chargeIndex + 1) % LightBoostMultipliers.Length;
 		TotalEchoesUsed++;
-		GD.Print($"Entrenamiento ECHO: {TotalEchoesUsed}/3");
 		return loud;
 	}
 

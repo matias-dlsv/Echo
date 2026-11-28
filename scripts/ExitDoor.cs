@@ -60,10 +60,6 @@ public partial class ExitDoor : Area2D
 	{
 		int missingKeys = RequiredKeys - _player.KeysCollected;
 
-		GD.Print(
-			$"Puerta bloqueada: {_player.KeysCollected}/{RequiredKeys} llaves"
-		);
-
 		string subtitle = missingKeys == 1
 			? "NECESITAS 1 LLAVE"
 			: $"NECESITAS {missingKeys} LLAVES";
@@ -151,8 +147,6 @@ public partial class ExitDoor : Area2D
 			return;
 
 		_completingLevel = true;
-
-		GD.Print("¡Nivel completado!");
 
 		GetTree().Paused = true;
 
