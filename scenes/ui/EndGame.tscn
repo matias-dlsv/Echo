@@ -82,7 +82,7 @@ text = "Has encontrado todas las llaves y logrado escapar del templo oscuro."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RestartButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=788014503]
+[node name="MenuButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=788014503]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.09019608, 0.078431375, 0.12156863, 1)
@@ -92,4 +92,4 @@ theme_override_colors/font_hover_color = Color(0.09019608, 0.078431375, 0.121568
 theme_override_fonts/font = ExtResource("1_cykfn")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_cykfn")
-text = "RESTART"
+text = "Volver al menú"

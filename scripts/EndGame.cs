@@ -1,30 +1,14 @@
-
 using Godot;
 
+// Pantalla final: al terminar el último nivel, el botón vuelve al menú principal.
 public partial class EndGame : Control
 {
-	[Export(PropertyHint.File, "*.tscn")]
-	public string RestartScene = "res://scenes/levels/Tutorial.tscn";
-
 	public override void _Ready()
 	{
 		GetTree().Paused = false;
 
-		Button restartButton = GetNode<Button>(
-            "CenterContainer/PanelContainer/VBoxContainer/RestartButton"
-		);
-
-		restartButton.Pressed += OnRestartPressed;
-	}
-
-	private void OnRestartPressed()
-	{
-		if (!ResourceLoader.Exists(RestartScene))
-		{
-			GD.PushError($"No existe la escena: {RestartScene}");
-			return;
-		}
-
-		GetTree().ChangeSceneToFile(RestartScene);
+		var menuButton = GetNode<Button>("CenterContainer/PanelContainer/VBoxContainer/MenuButton");
+		menuButton.Pressed += () => GetNode<GlobalInput>("/root/GlobalInput").GoToMainMenu();
+		menuButton.GrabFocus();  // sin foco, Enter no activa el botón
 	}
 }
