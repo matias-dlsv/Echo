@@ -23,6 +23,11 @@ public partial class StateController : Node
 		KeysCollected++;
 	}
 
+	public void SetKeys(int count)
+	{
+		KeysCollected = count;
+	}
+
 	// Elige la animación según si te mueves y hacia dónde miras
 	public void UpdateAnimation(bool moving, Vector2 direction, float speedScale)
 	{

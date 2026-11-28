@@ -30,6 +30,7 @@ public partial class KeyPickup : Area2D
 
 		_collected = true;
 		_player.AddKey();
+		GetNode<SaveGame>("/root/SaveGame").MarkKeyCollected(this);
 		GetViewport().SetInputAsHandled();
 		QueueFree();  // desaparece
 	}

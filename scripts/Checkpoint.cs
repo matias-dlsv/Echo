@@ -19,8 +19,9 @@ public partial class Checkpoint : Area2D
 		if (body is not Player player)
 			return;
 
-		// Siempre conservar el punto de reaparición
+		// Siempre conservar el punto de reaparición y guardar la partida
 		player.SetCheckpoint(GlobalPosition);
+		GetNode<SaveGame>("/root/SaveGame").SaveCheckpoint(GlobalPosition);
 
 		if (_activated)
 			return;

@@ -90,13 +90,19 @@ public partial class Player : CharacterBody2D
 	// ---- API pública (otros scripts llaman esto) ----
 
 	// El perro (o una trampa) llama a esto cuando te alcanza
-	public void TakeHit() => Die();
+	public void TakeHit()
+	{
+		if (!Cheats.Invincible) Die();
+	}
 
 	// Un Checkpoint guarda dónde reapareces
 	public void SetCheckpoint(Vector2 globalPos) => _state.SetCheckpoint(globalPos);
 
 	// Una KeyPickup suma una llave
 	public void AddKey() => _state.AddKey();
+
+	// Lo usa el cheat de llaves
+	public void SetKeys(int count) => _state.SetKeys(count);
 
 	// Una Cobweb te frena mientras estás dentro
 	public void EnterSlow(float factor) => _physics.EnterSlow(factor);

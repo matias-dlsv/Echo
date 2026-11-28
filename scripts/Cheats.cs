@@ -1,0 +1,93 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+
+// Cheats (Autoload). F1: completar nivel, F2: +1 llave (cicla hasta las que pide la salida),
+// F3: invencible, F4: luz total, F5: activar/desactivar los cristales. F3 y F4 se mantienen entre niveles.
+public partial class Cheats : CanvasLayer
+{
+	// Lo leen Player y PhysicsController
+	public static bool Invincible { get; private set; }
+
+	private bool _fullLight;
+	private Label _label;  // muestra los cheats activos
+
+	public override void _Ready()
+	{
+		Layer = 95;
+		_label = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
+		_label.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+		_label.OffsetRight = -16;
+		_label.OffsetTop = 16;
+		_label.GrowHorizontal = Control.GrowDirection.Begin;  // crece hacia la izquierda: no se sale de la pantalla
+		_label.AddThemeFontSizeOverride("font_size", 14);
+		AddChild(_label);
+
+		GetTree().SceneChanged += OnSceneChanged;
+	}
+
+	// La luz total sigue activa en el siguiente nivel; la etiqueta solo se ve en niveles
+	private void OnSceneChanged()
+	{
+		ApplyFullLight();
+		_label.Visible = GetTree().GetFirstNodeInGroup("player") != null;
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
+		if (GetTree().GetFirstNodeInGroup("player") is not Player player) return;  // solo en niveles
+
+		switch (key.Keycode)
+		{
+			case Key.F1: FindAll<ExitDoor>().FirstOrDefault()?.CompleteLevel(); break;
+			case Key.F2: CycleKeys(player); break;
+			case Key.F3: Invincible = !Invincible; break;
+			case Key.F4: _fullLight = !_fullLight; ApplyFullLight(); break;
+			case Key.F5: ToggleCrystals(); break;
+			default: return;
+		}
+
+		GetViewport().SetInputAsHandled();
+		UpdateLabel();
+	}
+
+	// Suma una llave; al pasar de las que pide la puerta de salida, vuelve a 0
+	private void CycleKeys(Player player)
+	{
+		int max = FindAll<ExitDoor>().FirstOrDefault()?.RequiredKeys ?? 0;
+		if (player.KeysCollected >= max) player.SetKeys(0);
+		else player.AddKey();
+	}
+
+	// Si no están todos activos, los activa todos; si ya lo están, los apaga
+	private void ToggleCrystals()
+	{
+		var crystals = FindAll<Crystal>().ToList();
+		bool activate = !crystals.All(c => c.IsActivated);
+		foreach (Crystal c in crystals)
+		{
+			if (activate) c.Activate();
+			else c.Deactivate();
+		}
+	}
+
+	// La oscuridad de cada nivel es un CanvasModulate negro: ocultarlo muestra todo
+	private void ApplyFullLight()
+	{
+		foreach (CanvasModulate dark in FindAll<CanvasModulate>())
+			dark.Visible = !_fullLight;
+	}
+
+	private void UpdateLabel()
+	{
+		var active = new List<string>();
+		if (Invincible) active.Add("Invencible");
+		if (_fullLight) active.Add("Luz total");
+		_label.Text = string.Join("  ·  ", active);
+	}
+
+	// Busca en toda la escena actual los nodos de un tipo (incluye scripts C#)
+	private IEnumerable<T> FindAll<T>() where T : Node =>
+		GetTree().CurrentScene.FindChildren("*", "", true, false).OfType<T>();
+}

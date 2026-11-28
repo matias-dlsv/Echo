@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 
 GlobalInput="*uid://cg81hmfr3aufj"
 PauseMenu="*uid://ya1632ymv25n"
+SaveGame="*res://scripts/SaveGame.cs"
+Cheats="*res://scripts/Cheats.cs"
 
 [display]
 

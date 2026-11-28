@@ -9,17 +9,23 @@ public partial class MainMenu : Control
 	private Control _landing;
 	private Control _menu;
 	private bool _menuShown;
+	private SaveGame _save;
 
 	public override void _Ready()
 	{
 		_landing = GetNode<Control>("Landing");
 		_menu = GetNode<Control>("Menu");
 
+		_save = GetNode<SaveGame>("/root/SaveGame");
+
 		GetNode<Button>("Menu/NewGameButton").Pressed += OnNewGame;
 		GetNode<Button>("Menu/QuitButton").Pressed += () => GetTree().Quit();
 
-		// Pendientes: se activan cuando existan el guardado y la pantalla de controles
-		GetNode<Button>("Menu/ContinueButton").Disabled = true;
+		// "Continuar" solo si hay partida guardada
+		var continueButton = GetNode<Button>("Menu/ContinueButton");
+		continueButton.Disabled = !_save.HasSave;
+		continueButton.Pressed += _save.Continue;
+
 		var controls = GetNode<ControlsPanel>("ControlsPanel");
 		var controlsButton = GetNode<Button>("Menu/ControlsButton");
 		controlsButton.Pressed += controls.Open;
@@ -34,6 +40,7 @@ public partial class MainMenu : Control
 	{
 		if (_menuShown) return;
 		if (@event is not (InputEventKey or InputEventMouseButton) || !@event.IsPressed()) return;
+		if (@event is InputEventKey { Keycode: Key.Escape }) return;  // ESC la maneja GlobalInput: cierra el juego
 
 		GetViewport().SetInputAsHandled();
 		ShowMenu();
@@ -52,8 +59,10 @@ public partial class MainMenu : Control
 		tween.TweenCallback(Callable.From(() => GetNode<Button>("Menu/NewGameButton").GrabFocus()));
 	}
 
+	// Nueva partida: borra el guardado anterior
 	private void OnNewGame()
 	{
+		_save.Delete();
 		GetTree().ChangeSceneToFile(FirstLevel);
 	}
 }

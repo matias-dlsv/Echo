@@ -126,6 +126,13 @@ public partial class Crystal : Area2D
 
 	}
 
+	// Lo usa el cheat de cristales
+	public void Deactivate()
+	{
+		_activated = false;
+		_light.Enabled = false;
+	}
+
 	private void ClosePuzzle()
 	{
 		if (_puzzle != null)

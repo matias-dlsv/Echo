@@ -140,8 +140,8 @@ public partial class ExitDoor : Area2D
 		return null;
 	}
 
-	// Completar nivel
-	private void CompleteLevel()
+	// Completar nivel (también lo usa el cheat F1)
+	public void CompleteLevel()
 	{
 		if (_completingLevel)
 			return;
