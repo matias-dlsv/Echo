@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dybtnbya1x8tb"]
 
 [ext_resource type="Texture2D" uid="uid://56o1fbb7u07" path="res://assets/art/runes/rune_eye_carved.png" id="1_4m0c3"]
-[ext_resource type="Script" uid="uid://b6jufyqirt4x4" path="res://scripts/RuneTile.cs" id="1_i334v"]
+[ext_resource type="Script" uid="uid://blw4otmppxxn1" path="res://scripts/RuneTile.cs" id="1_i334v"]
 [ext_resource type="Texture2D" uid="uid://bgerhmaygvmim" path="res://assets/art/runes/rune_eye_glow.png" id="3_6wix3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b8f2p"]

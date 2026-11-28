@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://duoopuih5wicf"]
 
-[ext_resource type="Script" uid="uid://b23olkyhta7hf" path="res://scripts/ExitDoor.cs" id="1_exit"]
+[ext_resource type="Script" uid="uid://b06mitesxc8j0" path="res://scripts/ExitDoor.cs" id="1_exit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(177, 91)
