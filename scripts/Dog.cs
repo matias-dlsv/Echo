@@ -34,22 +34,18 @@ public partial class Dog : CharacterBody2D
 	private float _airElapsed;
 	private float _heightScale = 1f;
 
-	// Opcionales: si no existen en la escena, simplemente se ignoran
-	private AnimatedSprite2D _sprite;
-	private AudioStreamPlayer2D _bark;
-	private Node2D _visual;       // lo que se eleva durante el salto
-	private float _visualBaseY;
+	private Sprite2D _sprite;     // se eleva durante el salto y se voltea hacia el objetivo
+	private float _spriteBaseY;
+	private AudioStreamPlayer2D _bark;  // opcional: si no existe en la escena, se ignora
 
 	public override void _Ready()
 	{
 		_startPos = GlobalPosition;
 		AddToGroup("resettable");
 
-		_sprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+		_sprite = GetNode<Sprite2D>("Sprite2D");
+		_spriteBaseY = _sprite.Position.Y;
 		_bark = GetNodeOrNull<AudioStreamPlayer2D>("Bark");
-
-		_visual = GetNodeOrNull<Node2D>("AnimatedSprite2D") ?? GetNodeOrNull<Node2D>("Placeholder");
-		_visualBaseY = _visual?.Position.Y ?? 0f;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -90,7 +86,6 @@ public partial class Dog : CharacterBody2D
 		_state = State.Windup;
 		_timer = WindupTime;
 		_bark?.Play();
-		PlayAnim("bark");
 	}
 
 	private void ProcessWindup(float dt)
@@ -115,7 +110,6 @@ public partial class Dog : CharacterBody2D
 		_heightScale = Mathf.Clamp(_jumpDistance / MaxJumpDistance, 0.35f, 1f);  // saltos cortos = arco más bajo
 
 		_state = State.Airborne;
-		PlayAnim("jump");
 	}
 
 	private void ProcessAirborne(float dt)
@@ -139,7 +133,6 @@ public partial class Dog : CharacterBody2D
 		SetHeight(0f);
 		Velocity = _jumpDir * JumpSpeed * LandingSpeedFactor;
 		_state = State.Sliding;
-		PlayAnim("land");
 	}
 
 	private void ProcessSliding(float dt)
@@ -158,7 +151,6 @@ public partial class Dog : CharacterBody2D
 		_state = State.Lost;
 		_timer = LostTime;
 		Velocity = Vector2.Zero;
-		PlayAnim("idle");
 	}
 
 	private void ProcessLost(float dt)
@@ -196,18 +188,12 @@ public partial class Dog : CharacterBody2D
 
 	private void SetHeight(float h)
 	{
-		if (_visual != null)
-			_visual.Position = new Vector2(_visual.Position.X, _visualBaseY - h);
+		_sprite.Position = new Vector2(_sprite.Position.X, _spriteBaseY - h);
 	}
 
+	// dog.png mira a la izquierda: se voltea cuando el objetivo está a la derecha
 	private void Face(Vector2 dir)
 	{
-		if (_sprite != null && dir.X != 0f) _sprite.FlipH = dir.X < 0f;
-	}
-
-	private void PlayAnim(string name)
-	{
-		if (_sprite?.SpriteFrames != null && _sprite.SpriteFrames.HasAnimation(name))
-			_sprite.Play(name);
+		if (dir.X != 0f) _sprite.FlipH = dir.X > 0f;
 	}
 }
