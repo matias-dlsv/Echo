@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://cg60nx34gxkwy"]
+
+[ext_resource type="Script" uid="uid://b5cam8afx6kae" path="res://scripts/ControlsPanel.cs" id="1_qcxuu"]
+
+[node name="ControlsPanel" type="Control" unique_id=256023865]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_qcxuu")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=566826648]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1270475770]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1108704125]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel" unique_id=1477431284]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Panel/VBox" unique_id=446811531]
+layout_mode = 2
+text = "CONTROLES"
+horizontal_alignment = 1
+
+[node name="List" type="Label" parent="Center/Panel/VBox" unique_id=11127818]
+layout_mode = 2
+text = "Moverse ............ WASD / Flechas
+ECHO ............... Espacio
+Interactuar ........ E
+Pausa .............. P
+Menú principal ..... Backspace
+Salir del juego .... ESC"
+
+[node name="BackButton" type="Button" parent="Center/Panel/VBox" unique_id=1586138004]
+layout_mode = 2
+text = "Volver
+"
