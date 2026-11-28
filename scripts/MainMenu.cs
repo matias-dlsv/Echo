@@ -1,0 +1,59 @@
+using Godot;
+
+// Menú principal: primero la landing ("presiona cualquier tecla"), después los botones.
+public partial class MainMenu : Control
+{
+	[Export(PropertyHint.File, "*.tscn")]
+	public string FirstLevel = "res://scenes/levels/Tutorial.tscn";
+
+	private Control _landing;
+	private Control _menu;
+	private bool _menuShown;
+
+	public override void _Ready()
+	{
+		_landing = GetNode<Control>("Landing");
+		_menu = GetNode<Control>("Menu");
+
+		GetNode<Button>("Menu/NewGameButton").Pressed += OnNewGame;
+		GetNode<Button>("Menu/QuitButton").Pressed += () => GetTree().Quit();
+
+		// Pendientes: se activan cuando existan el guardado y la pantalla de controles
+		GetNode<Button>("Menu/ContinueButton").Disabled = true;
+		var controls = GetNode<ControlsPanel>("ControlsPanel");
+		var controlsButton = GetNode<Button>("Menu/ControlsButton");
+		controlsButton.Pressed += controls.Open;
+		controls.Closed += () => controlsButton.GrabFocus();
+
+		_menu.Hide();
+		_landing.Show();
+	}
+
+	// Cualquier tecla o clic en la landing muestra el menú
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (_menuShown) return;
+		if (@event is not (InputEventKey or InputEventMouseButton) || !@event.IsPressed()) return;
+
+		GetViewport().SetInputAsHandled();
+		ShowMenu();
+	}
+
+	private void ShowMenu()
+	{
+		_menuShown = true;
+		_menu.Modulate = new Color(1, 1, 1, 0);
+		_menu.Show();
+
+		Tween tween = CreateTween();
+		tween.TweenProperty(_landing, "modulate:a", 0f, 0.3f);
+		tween.TweenCallback(Callable.From(_landing.Hide));
+		tween.TweenProperty(_menu, "modulate:a", 1f, 0.3f);
+		tween.TweenCallback(Callable.From(() => GetNode<Button>("Menu/NewGameButton").GrabFocus()));
+	}
+
+	private void OnNewGame()
+	{
+		GetTree().ChangeSceneToFile(FirstLevel);
+	}
+}

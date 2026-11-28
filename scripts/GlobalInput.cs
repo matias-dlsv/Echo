@@ -3,7 +3,7 @@ using Godot;
 // Teclas globales que funcionan en cualquier escena (registrado como Autoload).
 public partial class GlobalInput : Node
 {
-	public const string MainMenuScene = "res://scene/MainMenu.tscn";
+	public const string MainMenuScene = "res://scenes/ui/MainMenu.tscn";
 
 	public override void _Ready()
 	{

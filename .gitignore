@@ -2,3 +2,5 @@
 .godot/
 /android/
 addons/godot-git-plugin/
+# macOS Finder metadata
+.DS_Store

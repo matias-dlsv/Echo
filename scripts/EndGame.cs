@@ -4,7 +4,7 @@ using Godot;
 public partial class EndGame : Control
 {
 	[Export(PropertyHint.File, "*.tscn")]
-	public string RestartScene = "res://scene/tutorial.tscn";
+	public string RestartScene = "res://scenes/levels/Tutorial.tscn";
 
 	public override void _Ready()
 	{
