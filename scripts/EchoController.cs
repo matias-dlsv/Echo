@@ -15,6 +15,8 @@ public partial class EchoController : PointLight2D
 	[Export] public float LightRadiusPerScale = 123f; // px globales de luz por cada 1.0 de TextureScale (estimación)
 	[Export] public float ShortCooldown = 1.5f;       // espera tras el 1.º y el 2.º echo
 	[Export] public float LongCooldown = 5f;          // espera tras el 3.º (el ruidoso)
+	[Export] public Color WaveColor = new(0.3f, 1f, 0.65f);       // onda de los echos 1 y 2 (se ve más fría que el color real al mezclarse con el suelo)
+	[Export] public Color LoudWaveColor = new(1f, 0.35f, 0.25f);  // onda del echo ruidoso
 	[Export] public float WaveTime = 0.8f;            // lo que tarda la onda en llegar al borde
 	[Export] public float FlickerAmount = 0.06f;      // parpadeo de la luz: fracción de su energía que varía
 	[Export] public int DustCount = 25;               // partículas de polvo alrededor del jugador
@@ -164,15 +166,15 @@ public partial class EchoController : PointLight2D
 		AddChild(_wave);
 	}
 
-	// La onda nace en el jugador y llega al radio del echo mientras se apaga; la ruidosa es roja y más fuerte
+	// La onda nace en el jugador y llega al radio del echo mientras se apaga; las dos primeras son cian como las runas; la ruidosa es roja y más fuerte
 	private void StartWave(float radius, bool loud)
 	{
 		_waveTween?.Kill();
 
 		// Radio en px globales = mitad de la textura (128) * escala de la luz * escala del jugador; el anillo brilla al 85 %
 		float fullScale = radius / (0.85f * 128f * Mathf.Abs(GlobalScale.X));
-		_wave.Color = loud ? new Color(1f, 0.35f, 0.25f) : new Color(1f, 0.85f, 0.55f);
-		float energy = loud ? 2.5f : 1.5f;
+		_wave.Color = loud ? LoudWaveColor : WaveColor;
+		float energy = loud ? 2.5f : 1.2f;
 
 		_wave.TextureScale = fullScale * 0.1f;
 		_wave.Energy = energy;
