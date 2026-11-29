@@ -42,10 +42,17 @@ public partial class SaveGame : Node
 	}
 
 	// Lo llama Torch al encenderse; se guarda en el próximo SaveCheckpoint
+	
 	public void MarkTorchLit(Node torch)
 	{
-		_litTorches.Add(GetTree().CurrentScene.GetPathTo(torch).ToString());
+		// Conservar solamente la última antorcha encendida.
+		_litTorches.Clear();
+
+		_litTorches.Add(
+			GetTree().CurrentScene.GetPathTo(torch).ToString()
+		);
 	}
+
 
 	// Lo llaman Torch y Checkpoint
 	public void SaveCheckpoint(Vector2 position)
@@ -98,11 +105,37 @@ public partial class SaveGame : Node
 		}
 
 		// Las antorchas ya encendidas siguen encendidas, sin animación ni sonido
+		
+		// Restaurar únicamente la última antorcha encendida.
 		_litTorches.Clear();
-		foreach (string path in (string[])file.GetValue(Section, "torches", System.Array.Empty<string>()))
+
+		string[] savedTorches = (string[])file.GetValue(
+			Section,
+			"torches",
+			System.Array.Empty<string>()
+		);
+
+		// Asegurar que todas comiencen apagadas.
+		foreach (Node node in GetTree().GetNodesInGroup("torches"))
 		{
-			GetTree().CurrentScene.GetNodeOrNull<Torch>(path)?.SetLit();
-			_litTorches.Add(path);
+			if (node is Torch torch)
+				torch.SetUnlit();
 		}
+
+		// Recuperar la última antorcha guardada.
+		if (savedTorches.Length > 0)
+		{
+			string lastPath = savedTorches[savedTorches.Length - 1];
+
+			Torch torch = GetTree().CurrentScene
+				.GetNodeOrNull<Torch>(lastPath);
+
+			if (torch != null)
+			{
+				torch.SetLit();
+				_litTorches.Add(lastPath);
+			}
+		}
+
 	}
 }

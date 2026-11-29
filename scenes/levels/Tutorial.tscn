@@ -5,16 +5,15 @@
 [ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="3_6iio1"]
 [ext_resource type="PackedScene" uid="uid://b4sj130cqrw7j" path="res://scenes/characters/Dog.tscn" id="4_l02f5"]
 [ext_resource type="PackedScene" uid="uid://bcmhex722b8qb" path="res://scenes/objects/Door.tscn" id="5_2mh3o"]
-[ext_resource type="PackedScene" path="res://scenes/objects/Torch.tscn" id="torch_scene"]
 [ext_resource type="PackedScene" uid="uid://dxeylkog3hvit" path="res://scenes/objects/KeyPickup.tscn" id="7_ui1wm"]
 [ext_resource type="PackedScene" uid="uid://duoopuih5wicf" path="res://scenes/objects/ExitDoor.tscn" id="8_l6kb6"]
 [ext_resource type="PackedScene" uid="uid://d245bs3rbm8gf" path="res://scenes/objects/Cobweb.tscn" id="9_70st3"]
-[ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="11_6iio1"]
 [ext_resource type="Script" uid="uid://b885qkn1wj50d" path="res://scripts/TutorialController.cs" id="13_l02f5"]
 [ext_resource type="Script" uid="uid://brxyi78vgpjr2" path="res://scripts/KeyTutorialTrigger.cs" id="14_2mh3o"]
 [ext_resource type="Script" uid="uid://bmlj2bc4yvtw" path="res://scripts/MonsterWarningTrigger.cs" id="15_d4rgf"]
-[ext_resource type="Script" path="res://scripts/NavigationBaker.cs" id="nav_baker"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="hud_scene"]
+[ext_resource type="Script" uid="uid://jamjipfwsqc" path="res://scripts/NavigationBaker.cs" id="nav_baker"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Torch.tscn" id="torch_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_xftar")
@@ -553,7 +552,7 @@ tile_set = SubResource("TileSet_bjlfa")
 
 [node name="decoracion" type="TileMapLayer" parent="." unique_id=1407035745]
 scale = Vector2(5, 5)
-tile_map_data = PackedByteArray("AAAKAAoAAAAAAAkAAAAEAAoAAAAAAAkAAAALAA8AAAAHAAcAAAALAA4AAAAIAAYAAAAEAAsAAAAIAAYAAAADAA8AAAAIAAYAAAALAAsAAAAJAAQAAAADAAwAAAAJAAQAAAAJAAoAAAAFAAcAAAAGAAoAAAAFAAcAAAACAAMAAAAHAAcAAAACAAUAAAABAAkAAAANAAYAAAABAAkAABALAA0AAAABAAkAABASAAAAAAABAAkAABASAP3/AAABAAkAABALAP7/AAABAAkAAAAPAPz/AAAAAAkAAAAIAAIAAAAAAAkAAAAMAAYAAAAIAAYAAAAEAAYAAAAEAAYAAAAMAAQAAAAEAAYAAAA=")
+tile_map_data = PackedByteArray("AAAKAAoAAAAAAAkAAAAEAAoAAAAAAAkAAAALAA8AAAAHAAcAAAALAA4AAAAIAAYAAAAEAAsAAAAIAAYAAAADAA8AAAAIAAYAAAALAAsAAAAJAAQAAAADAAwAAAAJAAQAAAACAAMAAAAHAAcAAAACAAUAAAABAAkAAAANAAYAAAABAAkAABALAA0AAAABAAkAABASAAAAAAABAAkAABASAP3/AAABAAkAABALAP7/AAABAAkAAAAPAPz/AAAAAAkAAAAIAAIAAAAAAAkAAAAMAAYAAAAIAAYAAAAEAAYAAAAEAAYAAAAMAAQAAAAEAAYAAAA=")
 tile_set = SubResource("TileSet_maugy")
 occlusion_enabled = false
 
@@ -561,7 +560,7 @@ occlusion_enabled = false
 z_index = 2
 position = Vector2(0, -1)
 scale = Vector2(2, 2)
-tile_map_data = PackedByteArray("AAAkAPf/AAAFAAcAAAAGAAYAAAAFAAcAAAAHAAYAAAAFAAcAAAAFAAYAAAAFAAcAAAA=")
+tile_map_data = PackedByteArray("AAAkAPf/AAAFAAcAAAA=")
 tile_set = SubResource("TileSet_maugy")
 occlusion_enabled = false
 
@@ -602,8 +601,8 @@ position = Vector2(-3.1889167, -74.03937)
 [node name="Arrival2" type="Marker2D" parent="." unique_id=1701988724]
 position = Vector2(1040, 127)
 
-[node name="Torch" parent="." instance=ExtResource("torch_scene")]
-position = Vector2(1040, 520)
+[node name="Torch" parent="." unique_id=1846370221 instance=ExtResource("torch_scene")]
+position = Vector2(838, 473)
 ExplainOnLight = true
 
 [node name="KeyPickup" parent="." unique_id=1127419612 instance=ExtResource("7_ui1wm")]
@@ -629,10 +628,8 @@ position = Vector2(989, 366)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1020864727]
 
-[node name="Hud" parent="HUD" instance=ExtResource("hud_scene")]
+[node name="Hud" parent="HUD" unique_id=569067796 instance=ExtResource("hud_scene")]
 TotalKeys = 1
-
-
 
 [node name="TutorialController" type="Node" parent="." unique_id=597911541]
 script = ExtResource("13_l02f5")
@@ -651,6 +648,6 @@ script = ExtResource("15_d4rgf")
 position = Vector2(1042, 134)
 shape = SubResource("RectangleShape2D_b8f2p")
 
-[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." node_paths=PackedStringArray("Ground")]
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=567217532 node_paths=PackedStringArray("Ground")]
 script = ExtResource("nav_baker")
 Ground = NodePath("../TileMapLayer")

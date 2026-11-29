@@ -26,6 +26,7 @@ public partial class Torch : Interactable
 	private Player _playerNode;
 	private float _lightFactor;  // 0 = luz apagada, 1 = plena (sube al encender)
 	private float _time;
+	private Tween _igniteTween;
 
 	protected override string DefaultPrompt => "Presiona E para encender";
 	protected override bool CanInteract => !Lit;
@@ -110,20 +111,34 @@ public partial class Torch : Interactable
 
 	// ---------- Encender ----------
 
+	
 	protected override void Interact()
 	{
+		// Apagar todas las demás antorchas.
+		foreach (Node node in GetTree().GetNodesInGroup("torches"))
+		{
+			if (node is Torch torch && torch != this && torch.Lit)
+			{
+				torch.SetUnlit();
+			}
+		}
+
+		// Encender la antorcha actual.
 		Tween rise = SetLit(animate: true);
 
 		Vector2 spawn = _spawn.GlobalPosition;
 		Player.SetCheckpoint(spawn);
+
 		SaveGame save = GetNode<SaveGame>("/root/SaveGame");
 		save.MarkTorchLit(this);
 		save.SaveCheckpoint(spawn);
 
-		GetNode<AudioManager>("/root/AudioManager").PlaySound(IgniteSound, IgniteVolumeDb);
+		GetNode<AudioManager>("/root/AudioManager")
+			.PlaySound(IgniteSound, IgniteVolumeDb);
+
 		ShowCornerIcon();
 
-		// El mensaje pausa el juego, así que espera a que la luz termine de subir
+		// Mantener el mensaje original del tutorial.
 		if (ExplainOnLight)
 			rise.TweenCallback(Callable.From(() => MessageBox.Of(this).ShowMessage(
 				"Antorcha encendida",
@@ -131,10 +146,15 @@ public partial class Torch : Interactable
 				"Si mueres, volverás a la última antorcha que encendiste. Las criaturas no pueden entrar al círculo de luz.")));
 	}
 
+
 	// Deja la antorcha encendida. También lo usa SaveGame al continuar (sin animación).
+	
 	public Tween SetLit(bool animate = false)
 	{
+		_igniteTween?.Kill();
+
 		Lit = true;
+
 		_light.Enabled = true;
 		_ring.Enabled = true;
 
@@ -144,10 +164,44 @@ public partial class Torch : Interactable
 			return null;
 		}
 
-		Tween tween = CreateTween();
-		tween.TweenMethod(Callable.From<float>(v => _lightFactor = v), 0f, 1f, 0.8f);
-		return tween;
+		_lightFactor = 0f;
+
+		_igniteTween = CreateTween();
+
+		_igniteTween.TweenMethod(
+			Callable.From<float>(v => _lightFactor = v),
+			0f,
+			1f,
+			0.8f
+		);
+
+		return _igniteTween;
 	}
+	
+	// apaga la luz 
+	public void SetUnlit()
+	{
+		// Cancelar cualquier animación pendiente.
+		_igniteTween?.Kill();
+		_igniteTween = null;
+
+		// Permitir que vuelva a encenderse.
+		Lit = false;
+
+		// Restaurar apariencia apagada.
+		_lightFactor = 0f;
+		_sprite.Frame = 0;
+
+		// Apagar la luz.
+		_light.Enabled = false;
+		_light.Energy = 0f;
+
+		// Desactivar el anillo de protección.
+		_ring.Enabled = false;
+		_ring.Energy = 0f;
+	}
+
+
 
 	// Llama animada, luz que parpadea suave y orden de dibujo respecto al jugador
 	public override void _Process(double delta)

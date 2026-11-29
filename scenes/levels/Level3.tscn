@@ -49,8 +49,8 @@
 [ext_resource type="Texture2D" uid="uid://cas3mmmgh2oh" path="res://assets/art/runes/rune_star_carved.png" id="40_7y3tk"]
 [ext_resource type="Texture2D" uid="uid://bgrm8837p7a4p" path="res://assets/art/runes/rune_binding_carved.png" id="41_j6ibo"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="42_xboit"]
-[ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="hud_scene"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_peg2e")
@@ -2227,7 +2227,7 @@ scale = Vector2(1.6, 1.6)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1847125468]
 
-[node name="Hud" parent="HUD" instance=ExtResource("hud_scene")]
+[node name="Hud" parent="HUD" unique_id=120584584 instance=ExtResource("hud_scene")]
 TotalKeys = 1
 
 [node name="CrystalCounter" type="Label" parent="HUD" unique_id=1000360149 node_paths=PackedStringArray("CrystalBlue", "CrystalYellow", "CrystalPurple")]
@@ -2242,9 +2242,7 @@ CrystalBlue = NodePath("../../CrystalBlue")
 CrystalYellow = NodePath("../../CrystalYellow")
 CrystalPurple = NodePath("../../CrystalPurple")
 
-
-
-[node name="WelcomeSign" parent="." instance=ExtResource("sign_scene")]
+[node name="WelcomeSign" parent="." unique_id=1944060667 instance=ExtResource("sign_scene")]
 position = Vector2(4010, 3580)
 Title = "El último eco"
 Subtitle = "Despierta los tres cristales"
