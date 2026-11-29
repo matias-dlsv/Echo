@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MessageBox.cs" id="1_msg"]
+[ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.0627451, 0.08235294, 0.11764706, 0.9019608)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+expand_margin_left = 24.0
+expand_margin_top = 20.0
+expand_margin_right = 24.0
+expand_margin_bottom = 20.0
+
+[node name="MessageBox" type="CanvasLayer"]
+layer = 105
+script = ExtResource("1_msg")
+
+[node name="Dialog" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Dialog"]
+custom_minimum_size = Vector2(520, 160)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Dialog/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="Dialog/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = "Titulo"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Dialog/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 18
+text = "Subtitulo"
+horizontal_alignment = 1
+
+[node name="BodyLabel" type="Label" parent="Dialog/Panel/VBox"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77254903, 0.79607844, 0.827451, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Texto"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="Dialog/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "Presiona E para continuar"
+horizontal_alignment = 1
+
+[node name="Notice" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 48.0
+offset_right = 260.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Notice"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="Notice/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "Titulo"
+horizontal_alignment = 1
+
+[node name="BodyLabel" type="Label" parent="Notice/VBox"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77254903, 0.79607844, 0.827451, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "Texto"
+horizontal_alignment = 1
+autowrap_mode = 3

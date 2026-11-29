@@ -1,6 +1,6 @@
-
 using Godot;
 
+// Zona del tutorial: la primera vez que entra el jugador, explica cómo recoger la llave.
 public partial class KeyTutorialTrigger : Area2D
 {
 	private bool _messageShown = false;
@@ -16,18 +16,11 @@ public partial class KeyTutorialTrigger : Area2D
 		if (body is not Player || _messageShown)
 			return;
 
-		TutorialController tutorial = GetTree()
-			.CurrentScene.GetNodeOrNull<TutorialController>("TutorialController");
-
-		if (tutorial == null)
-			return;
-
 		_messageShown = true;
 
-		tutorial.ShowMessage(
+		MessageBox.Of(this).ShowMessage(
 			"ENCUENTRA LA LLAVE",
 			"TU SIGUIENTE OBJETIVO",
-		    "Busca la llave y presiona E para recogerla. Necesitarás reunir todas las llaves para abrir la puerta de salida."
-		);
+			"Busca la llave y presiona E para recogerla. Necesitarás reunir todas las llaves para abrir la puerta de salida.");
 	}
 }

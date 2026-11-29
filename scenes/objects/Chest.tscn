@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Chest.cs" id="1_chest"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/chest_open.wav" id="2_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/key_pickup.ogg" id="3_key"]
+[ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="4_tiles"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chest"]
+radius = 14.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(16, 10)
+
+[node name="Chest" type="Area2D"]
+scale = Vector2(3, 3)
+script = ExtResource("1_chest")
+OpenSound = ExtResource("2_open")
+KeySound = ExtResource("3_key")
+ShowPrompt = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_chest")
+
+[node name="Solid" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Solid"]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_solid")
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(0, 4)
+texture = ExtResource("4_tiles")
+region_enabled = true
+region_rect = Rect2(32, 136, 16, 8)
+
+[node name="Lid" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("4_tiles")
+region_enabled = true
+region_rect = Rect2(32, 128, 16, 8)

@@ -1,7 +1,7 @@
-
 using Godot;
 
-public partial class RuneDoor : Area2D
+// Puerta de runas: abre un puzzle; al resolverlo funciona como una puerta normal.
+public partial class RuneDoor : Interactable
 {
 	[Export] public Node2D Destination;
 
@@ -10,45 +10,21 @@ public partial class RuneDoor : Area2D
 	[Export]
 	public string[] CorrectSequence = new string[3];
 
-	private Player _player;
 	private RunePuzzle _puzzle;
 
 	private bool _unlocked = false;
 	private bool _puzzleOpen = false;
 
-	public override void _Ready()
+	protected override string DefaultPrompt => "Presiona E para abrir";
+	protected override bool CanInteract => !_puzzleOpen;
+
+	protected override void Interact()
 	{
-		BodyEntered += OnBodyEntered;
-		BodyExited += OnBodyExited;
-	}
-
-	private void OnBodyEntered(Node2D body)
-	{
-		if (body is Player player)
-			_player = player;
-	}
-
-	private void OnBodyExited(Node2D body)
-	{
-		if (body == _player)
-			_player = null;
-	}
-
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (_player == null || _puzzleOpen)
-			return;
-
-		if (!@event.IsActionPressed("interact") || @event.IsEcho())
-			return;
-
-		GetViewport().SetInputAsHandled();
-
-		// Si ya resolvió el puzle, funciona como una puerta normal.
+		// Si ya resolvió el puzle, funciona como una puerta normal
 		if (_unlocked)
 		{
 			if (Destination != null)
-				_player.TeleportTo(Destination.GlobalPosition);
+				Player.TeleportTo(Destination.GlobalPosition);
 
 			return;
 		}
@@ -64,7 +40,7 @@ public partial class RuneDoor : Area2D
 			return;
 		}
 
-		// Crear el popup una sola vez para conservar el progreso.
+		// Crear el popup una sola vez para conservar el progreso
 		if (_puzzle == null)
 		{
 			_puzzle = PuzzleScene.Instantiate<RunePuzzle>();
@@ -79,19 +55,17 @@ public partial class RuneDoor : Area2D
 		_puzzleOpen = true;
 		_puzzle.Show();
 
-		// Congelar jugador, enemigos y resto del nivel.
-		GetTree().Paused = true;
+		// Congelar jugador, enemigos y resto del nivel
+		GamePause.Request(GetTree(), this);
 	}
 
 	private void OnPuzzleSolved()
 	{
 		_unlocked = true;
 
-		// Teletransportar al jugador al destino de Door10.
-		if (_player != null && Destination != null)
-		{
-			_player.TeleportTo(Destination.GlobalPosition);
-		}
+		// Teletransportar al jugador al destino de Door10
+		if (Player != null && Destination != null)
+			Player.TeleportTo(Destination.GlobalPosition);
 	}
 
 	private void ClosePuzzle()
@@ -101,8 +75,8 @@ public partial class RuneDoor : Area2D
 
 		_puzzleOpen = false;
 
-		// Reanudar el nivel.
-		GetTree().Paused = false;
+		// Reanudar el nivel
+		GamePause.Release(GetTree(), this);
 	}
 
 	public override void _ExitTree()
@@ -114,6 +88,6 @@ public partial class RuneDoor : Area2D
 		}
 
 		if (_puzzleOpen)
-			GetTree().Paused = false;
+			GamePause.Release(GetTree(), this);
 	}
 }

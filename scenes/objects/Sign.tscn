@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Sign.cs" id="1_sign"]
+[ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="2_tiles"]
+
+[ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="3_font"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sign"]
+radius = 16.0
+
+[node name="Sign" type="Area2D"]
+scale = Vector2(3, 3)
+script = ExtResource("1_sign")
+Title = "Cartel"
+Body = "Texto del cartel"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_sign")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tiles")
+region_enabled = true
+region_rect = Rect2(64, 112, 16, 16)
+
+[node name="Marker" type="Label" parent="."]
+offset_left = -8.0
+offset_top = -30.0
+offset_right = 8.0
+offset_bottom = -14.0
+theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "!"
+horizontal_alignment = 1

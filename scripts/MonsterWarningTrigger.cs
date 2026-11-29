@@ -1,6 +1,6 @@
-
 using Godot;
 
+// Zona del tutorial: la primera vez que entra el jugador, avisa de los monstruos.
 public partial class MonsterWarningTrigger : Area2D
 {
 	private bool _messageShown = false;
@@ -15,18 +15,11 @@ public partial class MonsterWarningTrigger : Area2D
 		if (body is not Player || _messageShown)
 			return;
 
-		TutorialController tutorial = GetTree()
-			.CurrentScene.GetNodeOrNull<TutorialController>("TutorialController");
-
-		if (tutorial == null)
-			return;
-
 		_messageShown = true;
 
-		tutorial.ShowMessage(
+		MessageBox.Of(this).ShowMessage(
 			"¡CUIDADO!",
 			"NO ESTÁS SOLO",
-            "Hay criaturas que pueden matarte. Si mueres, reaparecerás en tu último checkpoint."
-		);
+			"Hay criaturas que pueden matarte. Si mueres, reaparecerás en tu último checkpoint.");
 	}
 }

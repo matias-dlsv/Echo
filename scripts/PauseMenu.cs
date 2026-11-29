@@ -35,11 +35,11 @@ public partial class PauseMenu : CanvasLayer
 
 	private void TryOpen()
 	{
-		// No abrir en el menú principal, ni si un puzzle o cambio de nivel ya pausó el juego
-		if (GetTree().CurrentScene is MainMenu || GetTree().Paused) return;
+		// No abrir en el menú principal, ni si un mensaje, puzzle o cambio de nivel ya pausó el juego
+		if (GetTree().CurrentScene is MainMenu || GamePause.IsPaused) return;
 
 		Show();
-		GetTree().Paused = true;
+		GamePause.Request(GetTree(), this);
 		GetNode<Button>("Menu/ResumeButton").GrabFocus();
 	}
 
@@ -48,6 +48,6 @@ public partial class PauseMenu : CanvasLayer
 		GetNode<Control>("ControlsPanel").Hide();
 		GetNode<Control>("VolumePanel").Hide();
 		Hide();
-		GetTree().Paused = false;
+		GamePause.Release(GetTree(), this);
 	}
 }

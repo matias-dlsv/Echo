@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/NavigationBaker.cs" id="nav_baker"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Skeleton.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Slime.tscn" id="enemy_slime"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Chest.tscn" id="chest_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_p1hux")
@@ -534,17 +536,6 @@ height = 80
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cbejv"]
-bg_color = Color(0.0627451, 0.08235294, 0.11764706, 0.9019608)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-expand_margin_left = 24.0
-expand_margin_top = 20.0
-expand_margin_right = 24.0
-expand_margin_bottom = 20.0
-
 [node name="Main" type="Node2D" unique_id=915414100]
 
 [node name="CharacterBody2D" parent="." unique_id=331733569 instance=ExtResource("1_4j5ol")]
@@ -631,7 +622,7 @@ Destination = NodePath("Marker2D")
 [node name="Marker2D" type="Marker2D" parent="Door3" unique_id=993863505]
 position = Vector2(-4.428986, 132.02039)
 
-[node name="KeyPickup2" parent="." unique_id=722699948 instance=ExtResource("7_p1hux")]
+[node name="Chest" parent="." instance=ExtResource("chest_scene")]
 position = Vector2(1235, -521)
 
 [node name="Dog6" parent="." unique_id=639208676 instance=ExtResource("4_b5f6u")]
@@ -762,54 +753,14 @@ text = "ECHO: 0/3"
 script = ExtResource("12_mswub")
 Player = NodePath("../../CharacterBody2D")
 
-[node name="LevelUI" type="CanvasLayer" parent="." unique_id=593328643]
-
-[node name="CenterContainer" type="CenterContainer" parent="LevelUI" unique_id=1695144846]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="ObjectivePanel" type="PanelContainer" parent="LevelUI/CenterContainer" unique_id=2077042920]
-custom_minimum_size = Vector2(520, 160)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cbejv")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="LevelUI/CenterContainer/ObjectivePanel" unique_id=1090850557]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="TitleLabel" type="Label" parent="LevelUI/CenterContainer/ObjectivePanel/VBoxContainer" unique_id=54419394]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("10_wscrc")
-theme_override_font_sizes/font_size = 35
-text = "UNA NUEVA ZONA"
-horizontal_alignment = 1
-
-[node name="KeysLabel" type="Label" parent="LevelUI/CenterContainer/ObjectivePanel/VBoxContainer" unique_id=604040767]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
-theme_override_fonts/font = ExtResource("10_wscrc")
-theme_override_font_sizes/font_size = 22
-text = "Encuentra las 2 llaves"
-horizontal_alignment = 1
-
-[node name="DescriptionLabel" type="Label" parent="LevelUI/CenterContainer/ObjectivePanel/VBoxContainer" unique_id=702983700]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.77254903, 0.79607844, 0.827451, 1)
-theme_override_fonts/font = ExtResource("10_wscrc")
-theme_override_font_sizes/font_size = 16
-text = "Reúne todas las llaves para avanzar al siguiente nivel."
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="WelcomeSign" parent="." instance=ExtResource("sign_scene")]
+position = Vector2(660, 1180)
+Title = "UNA NUEVA ZONA"
+Subtitle = "Encuentra las 2 llaves"
+Body = "Ten cuidado con los monstruos y las trampas ocultas. Utiliza ECHO para descubrir el camino y avanzar con seguridad."
 
 [node name="LevelController" type="Node" parent="." unique_id=1639612591]
 script = ExtResource("13_mswub")
-MessageDuration = 5.0
-WelcomeDescription = "Ten cuidado con los monstruos y las trampas ocultas. Utiliza ECHO para descubrir el camino y avanzar con seguridad."
 
 [node name="SpikeTrap" parent="." unique_id=1223865697 instance=ExtResource("14_hybxs")]
 position = Vector2(288.00003, -600)

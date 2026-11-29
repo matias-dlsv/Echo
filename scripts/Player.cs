@@ -198,10 +198,10 @@ public partial class Player : CharacterBody2D
 			{
 				_tutorialDeathTipShown = true;
 
-				tutorial.ShowMessage(
+				MessageBox.Of(this).ShowMessage(
 					"USA EL ECHO A TU FAVOR",
 					"CONSEJO DE SUPERVIVENCIA",
-		            "El tercer ECHO genera un sonido que atrae a las criaturas. Úsalo para alejarlas de tu camino y escapar."
+					"El tercer ECHO genera un sonido que atrae a las criaturas. Úsalo para alejarlas de tu camino y escapar."
 				);
 			}
 		}

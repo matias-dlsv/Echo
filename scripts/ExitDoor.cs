@@ -1,7 +1,7 @@
-
 using Godot;
 
-public partial class ExitDoor : Area2D
+// Puerta de salida: pide las llaves del nivel, hace un fundido a negro y carga el siguiente nivel.
+public partial class ExitDoor : Interactable
 {
 	[Export] public int RequiredKeys = 2;
 
@@ -16,42 +16,15 @@ public partial class ExitDoor : Area2D
 	[Export] public AudioStream LockedSound;
 	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
 
-	private Player _player;
 	private CanvasLayer _overlay;
 	private bool _completingLevel = false;
 
-	public override void _Ready()
+	protected override string DefaultPrompt => "Presiona E para abrir";
+	protected override bool CanInteract => !_completingLevel;
+
+	protected override void Interact()
 	{
-		EnsureInteractAction();
-
-		BodyEntered += OnBodyEntered;
-		BodyExited += OnBodyExited;
-	}
-
-	private void OnBodyEntered(Node2D body)
-	{
-		if (body is Player p)
-			_player = p;
-	}
-
-	private void OnBodyExited(Node2D body)
-	{
-		if (body == _player)
-			_player = null;
-	}
-
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (_player == null || _completingLevel)
-			return;
-
-		if (!@event.IsActionPressed("interact") || @event.IsEcho())
-			return;
-
-		GetViewport().SetInputAsHandled();
-
-		// Comprobar llaves
-		if (_player.KeysCollected < RequiredKeys)
+		if (Player.KeysCollected < RequiredKeys)
 		{
 			ShowMissingKeysMessage();
 			return;
@@ -60,90 +33,17 @@ public partial class ExitDoor : Area2D
 		CompleteLevel();
 	}
 
-	// Mostrar mensaje cuando faltan llaves
+	// Aviso cuando faltan llaves
 	private void ShowMissingKeysMessage()
 	{
 		GetNode<AudioManager>("/root/AudioManager").PlaySound(LockedSound, DoorVolumeDb);
-		int missingKeys = RequiredKeys - _player.KeysCollected;
+		int missingKeys = RequiredKeys - Player.KeysCollected;
 
-		string subtitle = missingKeys == 1
-			? "NECESITAS 1 LLAVE"
-			: $"NECESITAS {missingKeys} LLAVES";
-
-		string description = missingKeys == 1
-			? "Debes encontrar la llave restante para abrir esta puerta y continuar."
-			: "Debes encontrar las llaves restantes para abrir esta puerta y continuar.";
-
-		Node scene = GetTree().CurrentScene;
-
-		if (scene == null)
-			return;
-
-		// Buscar controlador del tutorial
-		TutorialController tutorial = FindTutorialController(scene);
-
-		if (tutorial != null)
-		{
-			tutorial.ShowMessage(
-				"PUERTA BLOQUEADA",
-				subtitle,
-				description
-			);
-
-			return;
-		}
-
-		// Buscar controlador de los otros niveles
-		LevelController level = FindLevelController(scene);
-
-		if (level != null)
-		{
-			level.ShowMessage(
-				"PUERTA BLOQUEADA",
-				subtitle,
-				description
-			);
-
-			return;
-		}
-
-		GD.PushWarning(
-            "ExitDoor: no se encontró TutorialController ni LevelController."
-		);
-	}
-
-	// Buscar TutorialController en cualquier parte de la escena
-	private TutorialController FindTutorialController(Node node)
-	{
-		if (node is TutorialController controller)
-			return controller;
-
-		foreach (Node child in node.GetChildren())
-		{
-			TutorialController found = FindTutorialController(child);
-
-			if (found != null)
-				return found;
-		}
-
-		return null;
-	}
-
-	// Buscar LevelController en cualquier parte de la escena
-	private LevelController FindLevelController(Node node)
-	{
-		if (node is LevelController controller)
-			return controller;
-
-		foreach (Node child in node.GetChildren())
-		{
-			LevelController found = FindLevelController(child);
-
-			if (found != null)
-				return found;
-		}
-
-		return null;
+		MessageBox.Of(this).Notify(
+			"PUERTA BLOQUEADA",
+			missingKeys == 1
+				? "Necesitas 1 llave más para abrir esta puerta."
+				: $"Necesitas {missingKeys} llaves más para abrir esta puerta.");
 	}
 
 	// Completar nivel (también lo usa el cheat F1)
@@ -155,7 +55,7 @@ public partial class ExitDoor : Area2D
 		_completingLevel = true;
 		GetNode<AudioManager>("/root/AudioManager").PlaySound(OpenSound, DoorVolumeDb);
 
-		GetTree().Paused = true;
+		GamePause.Request(GetTree(), this);
 
 		_overlay = new CanvasLayer
 		{
@@ -226,7 +126,7 @@ public partial class ExitDoor : Area2D
 	// Cambiar al siguiente nivel
 	private void OnFadeFinished()
 	{
-		GetTree().Paused = false;
+		GamePause.Release(GetTree(), this);
 
 		if (!string.IsNullOrEmpty(NextScene))
 		{
@@ -246,22 +146,5 @@ public partial class ExitDoor : Area2D
 
 		_overlay = null;
 		_completingLevel = false;
-	}
-
-	// Crear acción interact con tecla E
-	private static void EnsureInteractAction()
-	{
-		if (InputMap.HasAction("interact"))
-			return;
-
-		InputMap.AddAction("interact");
-
-		InputMap.ActionAddEvent(
-			"interact",
-			new InputEventKey
-			{
-				PhysicalKeycode = Key.E
-			}
-		);
 	}
 }

@@ -34,7 +34,7 @@ public partial class SaveGame : Node
 		GetTree().ChangeSceneToFile((string)file.GetValue(Section, "scene"));
 	}
 
-	// Lo llama KeyPickup: la llave queda pendiente hasta el próximo guardado
+	// Lo llaman KeyPickup y Chest: la llave queda pendiente hasta el próximo guardado
 	public void MarkKeyCollected(Node key)
 	{
 		_collectedKeys.Add(GetTree().CurrentScene.GetPathTo(key).ToString());
@@ -80,7 +80,10 @@ public partial class SaveGame : Node
 		_collectedKeys.Clear();
 		foreach (string path in (string[])file.GetValue(Section, "keys"))
 		{
-			GetTree().CurrentScene.GetNodeOrNull(path)?.QueueFree();
+			// Un cofre se queda en el nivel, pero abierto
+			Node node = GetTree().CurrentScene.GetNodeOrNull(path);
+			if (node is Chest chest) chest.SetOpened();
+			else node?.QueueFree();
 			player.AddKey();
 			_collectedKeys.Add(path);
 		}

@@ -5,7 +5,7 @@ public partial class EndGame : Control
 {
 	public override void _Ready()
 	{
-		GetTree().Paused = false;
+		GamePause.Clear(GetTree());
 
 		var menuButton = GetNode<Button>("CenterContainer/PanelContainer/VBoxContainer/MenuButton");
 		menuButton.Pressed += () => GetNode<GlobalInput>("/root/GlobalInput").GoToMainMenu();

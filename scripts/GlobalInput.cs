@@ -23,7 +23,8 @@ public partial class GlobalInput : Node
 	// También lo va a usar el botón "Salir" del menú de pausa
 	public void GoToMainMenu()
 	{
-		GetTree().Paused = false;  // la pausa no se borra sola al cambiar de escena
+		GamePause.Clear(GetTree());  // la pausa no se borra sola al cambiar de escena
+		GetNode<MessageBox>("/root/MessageBox").Reset();  // ni los mensajes abiertos
 		GetTree().ChangeSceneToFile(MainMenuScene);
 	}
 }

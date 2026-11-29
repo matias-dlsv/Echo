@@ -51,6 +51,7 @@
 [ext_resource type="Texture2D" uid="uid://cas3mmmgh2oh" path="res://assets/art/runes/rune_star_carved.png" id="40_7y3tk"]
 [ext_resource type="Texture2D" uid="uid://bgrm8837p7a4p" path="res://assets/art/runes/rune_binding_carved.png" id="41_j6ibo"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="42_xboit"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_peg2e")
@@ -587,17 +588,6 @@ fill_from = Vector2(0.5, 0.5)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pj0nk"]
 radius = 147.05441
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmtua"]
-bg_color = Color(0.0627451, 0.08235294, 0.11764706, 0.9019608)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-expand_margin_left = 24.0
-expand_margin_top = 20.0
-expand_margin_right = 24.0
-expand_margin_bottom = 20.0
 
 [node name="Main" type="Node2D" unique_id=915414100]
 
@@ -2273,53 +2263,14 @@ text = "ECHO: 0/3"
 script = ExtResource("14_okxo1")
 Player = NodePath("../../CharacterBody2D")
 
-[node name="LevelUI" type="CanvasLayer" parent="." unique_id=338902300]
-
-[node name="CenterContainer" type="CenterContainer" parent="LevelUI" unique_id=1908882711]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="ObjectivePanel" type="PanelContainer" parent="LevelUI/CenterContainer" unique_id=1235461879]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cmtua")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="LevelUI/CenterContainer/ObjectivePanel" unique_id=82097005]
-layout_mode = 2
-
-[node name="TitleLabel" type="Label" parent="LevelUI/CenterContainer/ObjectivePanel/VBoxContainer" unique_id=1957384628]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("12_12af4")
-theme_override_font_sizes/font_size = 28
-text = "UNA NUEVA ZONA"
-horizontal_alignment = 1
-
-[node name="KeysLabel" type="Label" parent="LevelUI/CenterContainer/ObjectivePanel/VBoxContainer" unique_id=1321245397]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
-theme_override_fonts/font = ExtResource("12_12af4")
-theme_override_font_sizes/font_size = 16
-text = "Encuentra las 2 llaves"
-horizontal_alignment = 1
-
-[node name="DescriptionLabel" type="Label" parent="LevelUI/CenterContainer/ObjectivePanel/VBoxContainer" unique_id=857454135]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.77254903, 0.79607844, 0.827451, 1)
-theme_override_fonts/font = ExtResource("12_12af4")
-theme_override_font_sizes/font_size = 10
-text = "Reúne todas las llaves para avanzar al siguiente nivel."
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="WelcomeSign" parent="." instance=ExtResource("sign_scene")]
+position = Vector2(4010, 3580)
+Title = "EL ÚLTIMO ECO"
+Subtitle = "DESPIERTA LOS TRES CRISTALES"
+Body = "Tres cristales mantienen sellado el camino hacia la llave. Descubre sus runas, despierta su poder y consigue la llave para escapar del templo."
 
 [node name="LevelController" type="Node" parent="." unique_id=738670598]
 script = ExtResource("15_k0rhr")
-RequiredKeys = 1
-IsFinalLevel = true
-MessageDuration = 6.0
 
 [node name="SpikeTrap26" parent="." unique_id=1889629875 instance=ExtResource("42_xboit")]
 position = Vector2(-2064, 2572)

@@ -1,7 +1,7 @@
-
 using Godot;
 
-public partial class Crystal : Area2D
+// Cristal del nivel 3: al interactuar abre el puzzle de runas; al resolverlo se enciende su luz.
+public partial class Crystal : Interactable
 {
 	[Export]
 	public PackedScene PuzzleScene;
@@ -9,7 +9,6 @@ public partial class Crystal : Area2D
 	[Export]
 	public string[] CorrectSequence = new string[3];
 
-	private Player _player;
 	private RunePuzzle _puzzle;
 	private PointLight2D _light;
 
@@ -18,41 +17,18 @@ public partial class Crystal : Area2D
 
 	public bool IsActivated => _activated;
 
+	protected override string DefaultPrompt => "Presiona E para activar";
+	protected override bool CanInteract => !_puzzleOpen && !_activated;
+
 	public override void _Ready()
 	{
+		base._Ready();
+
 		_light = GetNode<PointLight2D>("PointLight2D");
 		_light.Enabled = false;
-
-		BodyEntered += OnBodyEntered;
-		BodyExited += OnBodyExited;
 	}
 
-	private void OnBodyEntered(Node2D body)
-	{
-		if (body is Player player)
-			_player = player;
-	}
-
-	private void OnBodyExited(Node2D body)
-	{
-		if (body == _player)
-			_player = null;
-	}
-
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (_player == null || _puzzleOpen || _activated)
-			return;
-
-		if (!@event.IsActionPressed("interact") || @event.IsEcho())
-			return;
-
-		GetViewport().SetInputAsHandled();
-
-		OpenPuzzle();
-	}
-
-	private async void OpenPuzzle()
+	protected override void Interact()
 	{
 		if (PuzzleScene == null)
 		{
@@ -60,58 +36,41 @@ public partial class Crystal : Area2D
 			return;
 		}
 
-		// Evitar que se abra más de una vez.
+		// Evitar que se abra más de una vez
 		_puzzleOpen = true;
 
-		// Buscar el controlador del nivel.
+		// La pista aparece solo con el primer cristal del nivel; el puzzle se abre al cerrarla
 		LevelController level = GetTree()
 			.CurrentScene
 			.GetNodeOrNull<LevelController>("LevelController");
 
-		// Mostrar la pista solo al interactuar
-		// con el primer cristal del nivel.
 		if (level != null && !level.CrystalHintShown)
-		{
-			level.ShowFirstCrystalHint();
+			level.ShowFirstCrystalHint(OpenPuzzle);
+		else
+			OpenPuzzle();
+	}
 
-			// Esperar a que termine el mensaje
-			// y su animación de desaparición.
-			await ToSignal(
-				GetTree().CreateTimer(level.MessageDuration + 0.5),
-				SceneTreeTimer.SignalName.Timeout
-			);
-
-			// Evitar continuar si el cristal fue eliminado.
-			if (!IsInsideTree())
-				return;
-		}
-
-		// Crear el puzzle una sola vez.
+	private void OpenPuzzle()
+	{
+		// Crear el puzzle una sola vez
 		if (_puzzle == null)
 		{
 			_puzzle = PuzzleScene.Instantiate<RunePuzzle>();
 
-			// Cada cristal mantiene su propia combinación.
+			// Cada cristal mantiene su propia combinación
 			_puzzle.CorrectSequence =
 				(string[])CorrectSequence.Clone();
 
 			GetTree().CurrentScene.AddChild(_puzzle);
 
-			_puzzle.PuzzleSolved += OnPuzzleSolved;
+			_puzzle.PuzzleSolved += Activate;
 			_puzzle.PuzzleClosed += ClosePuzzle;
 		}
 
-		// Mostrar el puzzle.
-		_puzzleOpen = true;
 		_puzzle.Show();
 
-		// Pausar el nivel mientras se resuelve.
-		GetTree().Paused = true;
-	}
-
-	private void OnPuzzleSolved()
-	{
-		Activate();
+		// Pausar el nivel mientras se resuelve
+		GamePause.Request(GetTree(), this);
 	}
 
 	public void Activate()
@@ -121,9 +80,8 @@ public partial class Crystal : Area2D
 
 		_activated = true;
 
-		// Encender la luz del cristal.
+		// Encender la luz del cristal
 		_light.Enabled = true;
-
 	}
 
 	// Lo usa el cheat de cristales
@@ -140,19 +98,19 @@ public partial class Crystal : Area2D
 
 		_puzzleOpen = false;
 
-		// Reanudar el nivel.
-		GetTree().Paused = false;
+		// Reanudar el nivel
+		GamePause.Release(GetTree(), this);
 	}
 
 	public override void _ExitTree()
 	{
 		if (_puzzle != null && GodotObject.IsInstanceValid(_puzzle))
 		{
-			_puzzle.PuzzleSolved -= OnPuzzleSolved;
+			_puzzle.PuzzleSolved -= Activate;
 			_puzzle.PuzzleClosed -= ClosePuzzle;
 		}
 
 		if (_puzzleOpen)
-			GetTree().Paused = false;
+			GamePause.Release(GetTree(), this);
 	}
 }
