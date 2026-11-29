@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Jar.cs" id="1_jar"]
+[ext_resource type="Texture2D" path="res://assets/art/jar/jar.png" id="2_whole"]
+[ext_resource type="Texture2D" path="res://assets/art/jar/jar_broken.png" id="3_broken"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/jar_break.wav" id="4_sound"]
+
+[node name="Jar" type="Node2D"]
+script = ExtResource("1_jar")
+BrokenTexture = ExtResource("3_broken")
+BreakSound = ExtResource("4_sound")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -32)
+scale = Vector2(4, 4)
+texture = ExtResource("2_whole")
