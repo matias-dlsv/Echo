@@ -4,3 +4,5 @@
 addons/godot-git-plugin/
 # macOS Finder metadata
 .DS_Store
+# Python virtual environment (audio conversion tools)
+.venv/
