@@ -1,199 +1,247 @@
 using Godot;
 
-// Perro: Idle -> Windup (ladra, carga 1s y memoriza dónde oyó el sonido)
-//        -> Airborne (salto en arco hacia ese punto, con distancia máxima)
-//        -> Sliding (cae, se frena y pasa de largo) -> Lost (te pierde) -> Idle
-public partial class Dog : CharacterBody2D
+// Perro (sentido: OÍDO). Patrulla o deambula; el ruido (echo ruidoso) lo hace correr hasta el punto,
+// donde busca alerta: si estás cerca te persigue. Muerde si tocas su cuerpo.
+//
+// Árbol de decisión (se recorre cada frame):
+//   ¿Jugador no disponible (muriendo / recién reaparecido)?  sí → Quieto
+//   ¿Jugador toca su zona de mordida (y no está ya mordiendo)?  sí → Morder (mata, no se puede esquivar)
+//   ¿Está cargando o mordiendo?  sí → Continuar la acción
+//   ¿Oyó un ruido?  sí → Cargar: ladra 1 s y después corre al punto
+//   ¿Está persiguiendo al jugador?  sí → ¿Lo perdió (lejos)?  sí → Dejar de perseguir
+//                                                         no → Perseguir con pathfinding
+//   ¿Está investigando un ruido?  sí → ¿Jugador a distancia de alerta?  sí → Empezar a perseguir
+//                                      no → ¿Llegó (o no puede acercarse más)?  sí → Buscar alrededor
+//                                                                              no → Correr al ruido
+//   ¿Tiene ruta?  sí → Patrullar  /  no → Deambular cerca de su lugar
+public partial class Dog : Enemy
 {
-	private enum State { Idle, Windup, Airborne, Sliding, Lost }
+	private enum Action { None, Windup, Bite }
 
-	[ExportGroup("Detección (en píxeles globales)")]
-	// Distancia a la que te detecta sin eco. Menor que tu luz base (~185) para que alcances a verlo primero.
-	[Export] public float DetectionRadius = 150f;
+	[ExportGroup("Ruido")]
+	[Export] public float WindupTime = 1.0f;      // ladra y carga antes de correr
+	[Export] public float SearchTime = 4.0f;      // cuánto busca en el punto del ruido
+	[Export] public float SearchRadius = 140f;    // qué tan lejos del ruido olfatea
+	[Export] public float AlertRadius = 250f;     // investigando, te detecta a esta distancia
+	[Export] public float LoseRadius = 450f;      // persiguiendo, te pierde a esta distancia
 
-	[ExportGroup("Ataque")]
-	[Export] public float WindupTime = 1.0f;   // ladra y carga
-	[Export] public float LostTime = 2.5f;     // tiempo que tarda en volver a poder detectarte
+	[ExportGroup("Patrulla")]
+	[Export] public float WalkSpeedFactor = 0.35f;  // patrulla y búsqueda: fracción de Speed
+	[Export] public float WanderRadius = 120f;      // sin ruta, deambula hasta esta distancia de su lugar
 
-	[ExportGroup("Salto")]
-	[Export] public float MaxJumpDistance = 600f;     // límite: si el sonido está más lejos, salta solo hasta aquí
-	[Export] public float JumpSpeed = 1100f;          // velocidad en el aire
-	[Export] public float JumpHeight = 16f;           // altura del arco (px LOCALES del perro; con escala x5 se ve x5)
-	[Export] public float LandingSpeedFactor = 0.7f;  // al caer conserva este % de la velocidad
-	[Export] public float SlideDeceleration = 2000f;  // qué tan rápido se frena (más bajo = pasa más de largo)
+	private const float BiteTime = 0.4f;
 
-	private State _state = State.Idle;
-	private Player _player;
+	private Action _action = Action.None;
 	private float _timer;
-	private Vector2 _startPos;  // dónde empieza, para volver ahí cuando mueres
 
-	private Vector2 _soundPos;    // dónde ocurrió el sonido (donde estabas al detectarte)
-	private Vector2 _jumpDir;
-	private float _jumpDistance;
-	private float _airTime;
-	private float _airElapsed;
-	private float _heightScale = 1f;
+	// Memoria del ruido y de la persecución
+	private bool _heardNoise;
+	private Vector2 _noisePos;
+	private bool _investigating;
+	private bool _arrivedAtNoise;  // llegó al punto (o lo más cerca posible): ahora busca
+	private Vector2 _searchPoint;
+	private float _searchTimer;
+	private bool _chasing;
 
-	private Sprite2D _sprite;     // se eleva durante el salto y se voltea hacia el objetivo
+	// Animación hecha por código (el dibujo es una sola imagen)
+	private Sprite2D _sprite;
+	private Vector2 _spriteBaseScale;
 	private float _spriteBaseY;
-	private AudioStreamPlayer2D _bark;  // opcional: si no existe en la escena, se ignora
+	private float _animTime;
+	private AudioStreamPlayer2D _bark;
 
 	public override void _Ready()
 	{
-		_startPos = GlobalPosition;
-		AddToGroup("resettable");
-
+		base._Ready();
+		AddToGroup("listeners");
 		_sprite = GetNode<Sprite2D>("Sprite2D");
+		_spriteBaseScale = _sprite.Scale;
 		_spriteBaseY = _sprite.Position.Y;
 		_bark = GetNodeOrNull<AudioStreamPlayer2D>("Bark");
 	}
 
+	protected override DecisionNode BuildBrain()
+	{
+		float walkSpeed = Speed * WalkSpeedFactor;
+
+		var routine = DecisionNode.Ask(() => Route.Length > 0,
+			DecisionNode.Do(dt => Patrol(walkSpeed, dt)),
+			DecisionNode.Do(dt => Wander(WanderRadius, walkSpeed, dt)));
+
+		var chase = DecisionNode.Ask(() => DistanceToPlayer > LoseRadius,
+			DecisionNode.Do(_ => _chasing = false),
+			DecisionNode.Do(dt => MoveAlongPath(Player.FeetPosition, Speed, dt)));
+
+		var investigate = DecisionNode.Ask(() => DistanceToPlayer <= AlertRadius,
+			DecisionNode.Do(_ => StartChase()),
+			DecisionNode.Ask(() => _arrivedAtNoise,
+				DecisionNode.Do(Search),
+				DecisionNode.Do(RunToNoise)));
+
+		return DecisionNode.Ask(() => PlayerUnavailable,
+			// Si el jugador está muriendo, la mordida termina su animación
+			DecisionNode.Do(dt => { Stop(dt); if (_action == Action.Bite) ProcessBite(dt); }),
+			DecisionNode.Ask(() => PlayerInAttackRange && _action != Action.Bite,
+				DecisionNode.Do(_ => StartBite()),
+				DecisionNode.Ask(() => _action != Action.None,
+					DecisionNode.Do(ContinueAction),
+					DecisionNode.Ask(() => _heardNoise,
+						DecisionNode.Do(_ => StartWindup()),
+						DecisionNode.Ask(() => _chasing,
+							chase,
+							DecisionNode.Ask(() => _investigating,
+								investigate,
+								routine))))));
+	}
+
 	public override void _PhysicsProcess(double delta)
 	{
-		float dt = (float)delta;
-		_player ??= GetTree().GetFirstNodeInGroup("player") as Player;
-
-		switch (_state)
-		{
-			case State.Idle:     ProcessIdle();        break;
-			case State.Windup:   ProcessWindup(dt);    break;
-			case State.Airborne: ProcessAirborne(dt);  break;
-			case State.Sliding:  ProcessSliding(dt);   break;
-			case State.Lost:     ProcessLost(dt);      break;
-		}
+		base._PhysicsProcess(delta);
+		Animate((float)delta);
 	}
 
-	// ---------- IDLE ----------
-	private void ProcessIdle()
+	// Lo llama el Player con el echo ruidoso (grupo "listeners"). Persiguiendo o mordiendo no se distrae.
+	public void HearNoise(Vector2 origin, float radius)
 	{
-		Velocity = Vector2.Zero;
-		if (_player == null) return;
-
-		float dist = GlobalPosition.DistanceTo(_player.GlobalPosition);
-
-		bool tooClose = dist <= DetectionRadius;
-		// Solo el echo ruidoso (el tercero) se oye: si el perro está dentro de su alcance, te nota
-		bool caughtInEcho = _player.IsEchoLoud && dist <= _player.LightRadius;
-
-		if (tooClose || caughtInEcho)
-			StartWindup();
+		if (_chasing || _action == Action.Bite || GlobalPosition.DistanceTo(origin) > radius) return;
+		_heardNoise = true;
+		_noisePos = origin;
 	}
 
-	// ---------- WINDUP: ladra, carga y memoriza el punto del sonido ----------
+	// ---------- Acciones ----------
+
+	private void ContinueAction(float dt)
+	{
+		if (_action == Action.Windup) ProcessWindup(dt);
+		else ProcessBite(dt);
+	}
+
+	// Mordida: el jugador muere al instante; el resto es la animación
+	private void StartBite()
+	{
+		_action = Action.Bite;
+		_timer = BiteTime;
+		Halt();
+		Face(Player.GlobalPosition - GlobalPosition);
+		Player.TakeHit();
+	}
+
+	private void ProcessBite(float dt)
+	{
+		_timer -= dt;
+		if (_timer <= 0f) _action = Action.None;
+	}
+
+	// Cargar: ladra y se queda quieto mirando hacia el ruido
 	private void StartWindup()
 	{
-		_soundPos = _player.GlobalPosition;  // no te sigue: va a donde oyó el sonido
-		_state = State.Windup;
+		_heardNoise = false;
+		_investigating = false;
+		_action = Action.Windup;
 		_timer = WindupTime;
 		_bark?.Play();
 	}
 
 	private void ProcessWindup(float dt)
 	{
-		Velocity = Vector2.Zero;
-		Face(_soundPos - GlobalPosition);
-
+		Stop(dt);
+		Face(_noisePos - GlobalPosition);
 		_timer -= dt;
-		if (_timer <= 0f) StartJump();
+		if (_timer > 0f) return;
+
+		_action = Action.None;
+		_investigating = true;
+		_arrivedAtNoise = false;
+		_searchPoint = _noisePos;
+		_searchTimer = SearchTime;
 	}
 
-	// ---------- AIRBORNE: salto en arco hacia el sonido ----------
-	private void StartJump()
+	// Corre al ruido rodeando paredes; si no se puede llegar, el agente se detiene en el punto más cercano
+	private void RunToNoise(float dt)
 	{
-		Vector2 toTarget = _soundPos - GlobalPosition;
-		_jumpDir = toTarget.Length() > 1f ? toTarget.Normalized() : Vector2.Right;
-
-		// Límite de distancia: si el sonido está más lejos, aterriza antes
-		_jumpDistance = Mathf.Min(toTarget.Length(), MaxJumpDistance);
-		_airTime = Mathf.Max(_jumpDistance / JumpSpeed, 0.1f);
-		_airElapsed = 0f;
-		_heightScale = Mathf.Clamp(_jumpDistance / MaxJumpDistance, 0.35f, 1f);  // saltos cortos = arco más bajo
-
-		_state = State.Airborne;
+		if (MoveAlongPath(_noisePos, Speed, dt)) _arrivedAtNoise = true;
 	}
 
-	private void ProcessAirborne(float dt)
+	// Buscar: olfatea puntos al azar cerca del ruido; al acabar el tiempo vuelve a su ruta o a su lugar
+	private void Search(float dt)
 	{
-		_airElapsed += dt;
-		float t = Mathf.Clamp(_airElapsed / _airTime, 0f, 1f);
-
-		// Parábola: 0 al despegar, máxima a la mitad, 0 al aterrizar
-		SetHeight(4f * JumpHeight * _heightScale * t * (1f - t));
-
-		Velocity = _jumpDir * JumpSpeed;
-		MoveAndSlide();
-
-		if (CheckPlayerHit()) return;
-		if (_airElapsed >= _airTime) Land();
-	}
-
-	// ---------- SLIDING: cae, se frena y pasa de largo ----------
-	private void Land()
-	{
-		SetHeight(0f);
-		Velocity = _jumpDir * JumpSpeed * LandingSpeedFactor;
-		_state = State.Sliding;
-	}
-
-	private void ProcessSliding(float dt)
-	{
-		Velocity = Velocity.MoveToward(Vector2.Zero, SlideDeceleration * dt);
-		MoveAndSlide();
-
-		if (CheckPlayerHit()) return;
-		if (Velocity.Length() < 10f) EnterLost();
-	}
-
-	// ---------- LOST: te pierde ----------
-	private void EnterLost()
-	{
-		SetHeight(0f);
-		_state = State.Lost;
-		_timer = LostTime;
-		Velocity = Vector2.Zero;
-	}
-
-	private void ProcessLost(float dt)
-	{
-		Velocity = Vector2.Zero;
-		_timer -= dt;
-		if (_timer <= 0f) _state = State.Idle;
-	}
-
-	// ---------- Reset ----------
-	// Lo llama el Player al morir (grupo "resettable"): vuelve a su sitio y te da unos segundos de gracia
-	public void ResetToDefault()
-	{
-		GlobalPosition = _startPos;
-		_bark?.Stop();
-		EnterLost();
-	}
-
-	// ---------- Utilidades ----------
-	// Si toca al jugador (en el aire o patinando): lo golpea una vez y se detiene
-	private bool CheckPlayerHit()
-	{
-		int count = GetSlideCollisionCount();
-		for (int i = 0; i < count; i++)
+		if (!Waiting(dt) && MoveAlongPath(_searchPoint, Speed * WalkSpeedFactor, dt))
 		{
-			if (GetSlideCollision(i).GetCollider() is Player p)
-			{
-				p.TakeHit();
-				EnterLost();
-				return true;
-			}
+			_searchPoint = _noisePos + Vector2.FromAngle(GD.Randf() * Mathf.Tau) * GD.Randf() * SearchRadius;
+			Pause(0.6f);  // olfatea un momento en cada punto
 		}
-		return false;
+
+		_searchTimer -= dt;
+		if (_searchTimer <= 0f) _investigating = false;
 	}
 
-	private void SetHeight(float h)
+	private void StartChase()
 	{
-		_sprite.Position = new Vector2(_sprite.Position.X, _spriteBaseY - h);
+		_investigating = false;
+		_chasing = true;
+		_bark?.Play();
 	}
 
-	// dog.png mira a la izquierda: se voltea cuando el objetivo está a la derecha
+	public override void ResetToDefault()
+	{
+		base.ResetToDefault();
+		_action = Action.None;
+		_heardNoise = false;
+		_investigating = false;
+		_chasing = false;
+		_bark?.Stop();
+	}
+
+	// dog.png mira a la izquierda: se voltea cuando el objetivo está a la derecha.
+	// Solo con un movimiento horizontal claro, para que no parpadee al ser empujado.
 	private void Face(Vector2 dir)
 	{
-		if (dir.X != 0f) _sprite.FlipH = dir.X > 0f;
+		if (Mathf.Abs(dir.X) > 40f) _sprite.FlipH = dir.X > 0f;
+	}
+
+	// ---------- Animación por código ----------
+	// Respira quieto, olfatea al buscar, camina o corre (balanceo y rebote según la velocidad),
+	// se encoge y tiembla al cargar, y se lanza al morder
+	private void Animate(float dt)
+	{
+		_animTime += dt;
+		Vector2 scale;
+		float rotation = 0f;
+		float bob = 0f;
+		float lunge = 0f;
+		float speed = Velocity.Length();
+
+		if (_action == Action.Windup)
+		{
+			scale = new Vector2(1.12f, 0.85f);
+			rotation = 0.05f * Mathf.Sin(_animTime * 40f);
+		}
+		else if (_action == Action.Bite)
+		{
+			scale = Vector2.One;
+			lunge = 24f * Mathf.Sin((1f - _timer / BiteTime) * Mathf.Pi);
+		}
+		else if (speed > 20f)
+		{
+			Face(Velocity);
+			float run = Mathf.Clamp(speed / Speed, 0f, 1f);  // 0 = caminando lento, 1 = corriendo
+			float step = _animTime * Mathf.Lerp(8f, 18f, run);
+			rotation = Mathf.Lerp(0.05f, 0.12f, run) * Mathf.Sin(step);
+			bob = Mathf.Lerp(2f, 8f, run) * Mathf.Abs(Mathf.Sin(step));
+			scale = new Vector2(1f + 0.06f * run, 1f - 0.04f * run);  // se estira un poco al correr
+		}
+		else if (_investigating)
+		{
+			scale = new Vector2(1f, 1f + 0.04f * Mathf.Sin(_animTime * 18f));  // olfatea rápido
+		}
+		else
+		{
+			scale = new Vector2(1f, 1f + 0.03f * Mathf.Sin(_animTime * 2.5f));  // respira
+		}
+
+		float facing = _sprite.FlipH ? 1f : -1f;  // hacia dónde mira, para la mordida
+		_sprite.Scale = _spriteBaseScale * scale;
+		_sprite.Rotation = rotation;
+		_sprite.Position = new Vector2(lunge * facing, _spriteBaseY - bob);
 	}
 }

@@ -9,7 +9,8 @@ public partial class Cheats : CanvasLayer
 	// Lo leen Player y PhysicsController
 	public static bool Invincible { get; private set; }
 
-	private bool _fullLight;
+	// Lo lee el esqueleto: con luz total queda siempre iluminado (congelado)
+	public static bool FullLight { get; private set; }
 	private Label _label;  // muestra los cheats activos
 
 	public override void _Ready()
@@ -43,7 +44,7 @@ public partial class Cheats : CanvasLayer
 			case Key.F1: FindAll<ExitDoor>().FirstOrDefault()?.CompleteLevel(); break;
 			case Key.F2: CycleKeys(player); break;
 			case Key.F3: Invincible = !Invincible; break;
-			case Key.F4: _fullLight = !_fullLight; ApplyFullLight(); break;
+			case Key.F4: FullLight = !FullLight; ApplyFullLight(); break;
 			case Key.F5: ToggleCrystals(); break;
 			default: return;
 		}
@@ -76,14 +77,14 @@ public partial class Cheats : CanvasLayer
 	private void ApplyFullLight()
 	{
 		foreach (CanvasModulate dark in FindAll<CanvasModulate>())
-			dark.Visible = !_fullLight;
+			dark.Visible = !FullLight;
 	}
 
 	private void UpdateLabel()
 	{
 		var active = new List<string>();
 		if (Invincible) active.Add("Invencible");
-		if (_fullLight) active.Add("Luz total");
+		if (FullLight) active.Add("Luz total");
 		_label.Text = string.Join("  ·  ", active);
 	}
 

@@ -4,16 +4,20 @@
 [ext_resource type="AudioStream" uid="uid://bpllrxrhk5mir" path="res://assets/audio/dog_roar.mp3" id="2_kfgut"]
 [ext_resource type="Texture2D" uid="uid://37lhxadetkc" path="res://assets/art/dog/dog.png" id="3_n3fkq"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_f33ti"]
-radius = 26.0
-height = 96.0
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
+radius = 15.0
+height = 64.0
 
 [node name="Dog" type="CharacterBody2D" unique_id=65033551]
 script = ExtResource("1_dog")
+Speed = 220.0
+AttackReach = 70.0
+AttackDepth = 30.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1128620847]
-position = Vector2(-6, 4)
-shape = SubResource("CapsuleShape2D_f33ti")
+position = Vector2(0, -12)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_feet")
 
 [node name="Bark" type="AudioStreamPlayer2D" parent="." unique_id=127242553]
 visible = false
@@ -21,5 +25,13 @@ stream = ExtResource("2_kfgut")
 volume_db = -11.774
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1281386830]
+position = Vector2(0, -50)
 scale = Vector2(0.12, 0.12)
 texture = ExtResource("3_n3fkq")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 16.0
+target_desired_distance = 24.0
+radius = 34.0
+neighbor_distance = 300.0
+avoidance_enabled = true

@@ -25,7 +25,12 @@ public partial class Player : CharacterBody2D
 	private bool _tutorialDeathTipShown = false;
 
 	// ---- Lo que leen otros scripts ----
-	public bool IsEchoLoud => _echo != null && _echo.IsEchoLoud;
+	public bool IsEchoBoosted => _echo != null && _echo.IsBoosted;  // el esqueleto se congela con esta luz
+	public bool IsDying => _isDying;
+
+	// Pies del jugador: los enemigos miden el ataque y la profundidad desde aquí.
+	// El origen está en el centro del cuerpo; los pies quedan 25 px más abajo (sprite de 32 px a escala 5).
+	public Vector2 FeetPosition => GlobalPosition + new Vector2(0f, 25f);
 	public float LightRadius => _echo?.LightRadius ?? 0f;
 	public int KeysCollected => _state?.KeysCollected ?? 0;
 
@@ -61,6 +66,7 @@ public partial class Player : CharacterBody2D
 		}
 
 		_input.EchoPressed += OnEchoPressed;
+		_echo.EchoActivated += OnEchoActivated;
 
 		AddToGroup("player");
 		_state.SetCheckpoint(GlobalPosition);  // el punto de inicio es tu primer checkpoint
@@ -85,6 +91,13 @@ public partial class Player : CharacterBody2D
 
 		bool loud = _echo.Activate();
 		if (loud) _audio.PlayEcho();
+	}
+
+	// El echo ruidoso se oye: avisa a los enemigos que escuchan (grupo "listeners") dónde y hasta qué distancia
+	private void OnEchoActivated(Vector2 origin, float radius)
+	{
+		if (_echo.IsEchoLoud)
+			GetTree().CallGroup("listeners", "HearNoise", origin, radius);
 	}
 
 	// ---- API pública (otros scripts llaman esto) ----
@@ -121,6 +134,12 @@ public partial class Player : CharacterBody2D
 		_echo.ResetEcho();
 		_audio.StopAll();
 
+		// Animación de muerte completa y después el fundido a negro
+		AnimatedSprite2D sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		sprite.SpeedScale = 1f;
+		sprite.Play("x_dying");
+		await ToSignal(sprite, AnimatedSprite2D.SignalName.AnimationFinished);
+
 		_deathBackground.Show();
 		_deathLabel.Hide();
 
@@ -146,8 +165,9 @@ public partial class Player : CharacterBody2D
 		// Reiniciar enemigos y trampas
 		GetTree().CallGroup("resettable", "ResetToDefault");
 
-		// Volver al último checkpoint
+		// Volver al último checkpoint y ponerse de pie (la pantalla sigue en negro)
 		TeleportTo(_state.RespawnPosition);
+		_state.UpdateAnimation(false, _physics.LastDirection, 1f);
 
 		// Ocultar mensaje
 		_deathLabel.Hide();

@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://b885qkn1wj50d" path="res://scripts/TutorialController.cs" id="13_l02f5"]
 [ext_resource type="Script" uid="uid://brxyi78vgpjr2" path="res://scripts/KeyTutorialTrigger.cs" id="14_2mh3o"]
 [ext_resource type="Script" uid="uid://bmlj2bc4yvtw" path="res://scripts/MonsterWarningTrigger.cs" id="15_d4rgf"]
+[ext_resource type="Script" path="res://scripts/NavigationBaker.cs" id="nav_baker"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_xftar")
@@ -583,10 +584,10 @@ tile_map_data = PackedByteArray("AAAHABAAAAAHAAMAAAAGABAAAAAGAAMAAAANAPz/AAAHAAM
 tile_set = SubResource("TileSet_maugy")
 
 [node name="Dog" parent="." unique_id=743155501 instance=ExtResource("4_l02f5")]
-position = Vector2(1185, -156)
+position = Vector2(1185, -106)
 
 [node name="Dog2" parent="." unique_id=65033551 instance=ExtResource("4_l02f5")]
-position = Vector2(1004, -126)
+position = Vector2(1004, -76)
 
 [node name="Door" parent="." unique_id=103686606 node_paths=PackedStringArray("Destination") instance=ExtResource("5_2mh3o")]
 position = Vector2(1038.0001, 218)
@@ -721,3 +722,7 @@ script = ExtResource("15_d4rgf")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MonsterWarningTrigger" unique_id=1653278486]
 position = Vector2(1042, 134)
 shape = SubResource("RectangleShape2D_b8f2p")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." node_paths=PackedStringArray("Ground")]
+script = ExtResource("nav_baker")
+Ground = NodePath("../TileMapLayer")

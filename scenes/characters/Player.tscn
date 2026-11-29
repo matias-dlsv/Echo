@@ -407,18 +407,18 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_yymxn")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_tbe5n")
+"texture": SubResource("AtlasTexture_leh1t")
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jxvts")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_leh1t")
+"texture": SubResource("AtlasTexture_tbe5n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yymxn")
 }],
-"loop": 1,
+"loop": false,
 "name": &"x_dying",
 "speed": 5.0
 }]

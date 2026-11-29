@@ -18,6 +18,9 @@ public partial class EchoController : PointLight2D
 	// Radio actual de la luz en px globales (crece con el echo)
 	public float LightRadius => TextureScale * LightRadiusPerScale;
 
+	// true mientras la luz está agrandada por un echo (cualquiera de los tres)
+	public bool IsBoosted => TextureScale > _baseScale + 0.01f;
+
 	private float _baseScale = 1f;
 	private int _chargeIndex;
 	public int EchoCount => _chargeIndex;
