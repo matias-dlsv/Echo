@@ -111,19 +111,22 @@ public abstract partial class Enemy : CharacterBody2D
 
 	// Los pies del jugador están dentro de la elipse de ataque, dibujada en el piso alrededor de los pies del enemigo.
 	// Así acercarse por arriba (detrás de su cabeza) no cuenta: solo importa la distancia en el piso.
+	// Si el jugador va pegado al muro de abajo, sus pies quedan fuera de la malla (que deja margen) y el enemigo
+	// no llega a la elipse: se mide hasta el punto de la malla más cercano a sus pies.
 	protected bool PlayerInAttackRange
 	{
 		get
 		{
-			Vector2 d = Player.FeetPosition - GlobalPosition;
+			Vector2 feet = NavigationServer2D.MapGetClosestPoint(Agent.GetNavigationMap(), Player.FeetPosition);
+			Vector2 d = feet - GlobalPosition;
 			return d.X * d.X / (AttackReach * AttackReach) + d.Y * d.Y / (AttackDepth * AttackDepth) <= 1f;
 		}
 	}
 
-	// Oye un ruido si está dentro del radio y hay un camino hasta el jugador no mucho más largo: no oye a través
+	// Oye un ruido si está dentro del radio y hay un camino hasta su origen no mucho más largo: no oye a través
 	// de muros ni desde otra sala unida solo por una puerta
 	protected bool CanHear(Vector2 origin, float radius) =>
-		GlobalPosition.DistanceTo(origin) <= radius && HasPathTo(Player?.FeetPosition ?? origin, radius * 1.5f);
+		GlobalPosition.DistanceTo(origin) <= radius && HasPathTo(origin, radius * 1.5f);
 
 	// ¿Hay un camino por la malla hasta el punto, y no más largo que maxLength?
 	protected bool HasPathTo(Vector2 target, float maxLength)
