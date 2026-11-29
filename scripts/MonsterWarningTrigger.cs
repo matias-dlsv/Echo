@@ -1,6 +1,7 @@
 using Godot;
 
-// Zona del tutorial: la primera vez que entra el jugador, avisa de los monstruos.
+// Zona del tutorial: la primera vez que entra el jugador, avisa de los monstruos y despierta a los perros
+// que esperaban en su camino (se van hacia su ruta, a un lado).
 public partial class MonsterWarningTrigger : Area2D
 {
 	private bool _messageShown = false;
@@ -16,6 +17,7 @@ public partial class MonsterWarningTrigger : Area2D
 			return;
 
 		_messageShown = true;
+		GetTree().CallGroup("dormant_dogs", "Wake");
 
 		MessageBox.Of(this).ShowMessage(
 			"¡Cuidado!",

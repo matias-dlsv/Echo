@@ -31,6 +31,7 @@ public partial class Dog : Enemy
 	[ExportGroup("Patrulla")]
 	[Export] public float WalkSpeedFactor = 0.35f;  // patrulla y búsqueda: fracción de Speed
 	[Export] public float WanderRadius = 120f;      // sin ruta, deambula hasta esta distancia de su lugar
+	[Export] public bool StartDormant = false;      // se queda quieto en su lugar (pero muerde) hasta que lo despierten con Wake()
 
 	// Las grabaciones traen varios gruñidos seguidos: se toca solo un tramo (inicio y duración en segundos)
 	[ExportGroup("Sonido")]
@@ -53,6 +54,7 @@ public partial class Dog : Enemy
 	private float _searchTimer;
 	private bool _chasing;
 	private float _chaseTimer;
+	private bool _dormant;
 
 	// Animación hecha por código (el dibujo es una sola imagen)
 	private Sprite2D _sprite;
@@ -66,6 +68,8 @@ public partial class Dog : Enemy
 	{
 		base._Ready();
 		AddToGroup("listeners");
+		_dormant = StartDormant;
+		if (_dormant) AddToGroup("dormant_dogs");
 		_sprite = GetNode<Sprite2D>("Sprite2D");
 		_spriteBaseScale = _sprite.Scale;
 		_spriteBaseY = _sprite.Position.Y;
@@ -77,9 +81,11 @@ public partial class Dog : Enemy
 	{
 		float walkSpeed = Speed * WalkSpeedFactor;
 
-		var routine = DecisionNode.Ask(() => Route.Length > 0,
-			DecisionNode.Do(dt => Patrol(walkSpeed, dt)),
-			DecisionNode.Do(dt => Wander(WanderRadius, walkSpeed, dt)));
+		var routine = DecisionNode.Ask(() => _dormant,
+			DecisionNode.Do(Stop),
+			DecisionNode.Ask(() => Route.Length > 0,
+				DecisionNode.Do(dt => Patrol(walkSpeed, dt)),
+				DecisionNode.Do(dt => Wander(WanderRadius, walkSpeed, dt))));
 
 		// En la luz de una antorcha olvida lo que oyó y sigue con su rutina, sin atacar
 		var sheltered = DecisionNode.Do(dt =>
@@ -130,9 +136,13 @@ public partial class Dog : Enemy
 	public void HearNoise(Vector2 origin, float radius)
 	{
 		if (_chasing || _action == Action.Bite || !CanHear(origin, radius)) return;
+		_dormant = false;
 		_heardNoise = true;
 		_noisePos = origin;
 	}
+
+	// Lo llama el tutorial (grupo "dormant_dogs") al avisar de los monstruos: empieza su ruta
+	public void Wake() => _dormant = false;
 
 	// ---------- Acciones ----------
 
