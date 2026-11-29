@@ -133,12 +133,14 @@ public partial class Player : CharacterBody2D
 
 		_echo.ResetEcho();
 		_audio.StopAll();
+		_audio.PlayDeathHit();
 
 		// Animación de muerte completa y después el fundido a negro
 		AnimatedSprite2D sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		sprite.SpeedScale = 1f;
 		sprite.Play("x_dying");
 		await ToSignal(sprite, AnimatedSprite2D.SignalName.AnimationFinished);
+		_audio.PlayDeathFall();
 
 		_deathBackground.Show();
 		_deathLabel.Hide();

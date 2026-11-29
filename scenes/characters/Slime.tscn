@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/Slime.cs" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cgb21jgpfbj7j" path="res://assets/art/cute_fantasy/enemies/slime_green.png" id="2_tex"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/slime_01.ogg" id="3_slime1"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/slime_02.ogg" id="3_slime2"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/slime_03.ogg" id="3_slime3"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/slime_04.ogg" id="3_slime4"]
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_0"]
 atlas = ExtResource("2_tex")
@@ -104,6 +108,18 @@ animations = [{
 radius = 16.0
 height = 80.0
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_squish"]
+random_pitch = 1.15
+streams_count = 4
+stream_0/stream = ExtResource("3_slime1")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("3_slime2")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("3_slime3")
+stream_2/weight = 1.0
+stream_3/stream = ExtResource("3_slime4")
+stream_3/weight = 1.0
+
 [node name="Slime" type="CharacterBody2D"]
 script = ExtResource("1_script")
 Speed = 110.0
@@ -129,3 +145,9 @@ target_desired_distance = 24.0
 radius = 34.0
 neighbor_distance = 300.0
 avoidance_enabled = true
+
+[node name="Squish" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("AudioStreamRandomizer_squish")
+volume_db = -6.0
+max_distance = 700.0
+bus = &"Sfx"

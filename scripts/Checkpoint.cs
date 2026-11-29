@@ -5,12 +5,19 @@ public partial class Checkpoint : Area2D
 {
 	[Export] public bool ShowFeedback = true;
 	[Export] public float MessageDuration = 2.0f;
+	// Suena la primera vez, también en el tutorial. Cuando el checkpoint sea una llama (bloque 5), usar un fuego que se enciende
+	[Export] public AudioStream ActivateSound;
+	[Export] public float ActivateVolumeDb = -6f;
+
+	private const ulong SpawnGraceMs = 500;  // el checkpoint donde apareces al cargar el nivel no suena
+	private ulong _readyMs;
 
 	private bool _activated = false;
 	private Tween _glowTween;
 
 	public override void _Ready()
 	{
+		_readyMs = Time.GetTicksMsec();
 		BodyEntered += OnBodyEntered;
 	}
 
@@ -27,6 +34,8 @@ public partial class Checkpoint : Area2D
 			return;
 
 		_activated = true;
+		if (Time.GetTicksMsec() - _readyMs > SpawnGraceMs)
+			GetNode<AudioManager>("/root/AudioManager").PlaySound(ActivateSound, ActivateVolumeDb);
 
 		Node scene = GetTree().CurrentScene;
 

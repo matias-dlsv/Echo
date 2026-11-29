@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dxeylkog3hvit"]
 
 [ext_resource type="Script" uid="uid://tdkmjmxdkjio" path="res://scripts/KeyPickup.cs" id="1_key"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/key_pickup.ogg" id="s_pick"]
 [ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="2_284hg"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_key"]
@@ -9,6 +10,7 @@ radius = 8.0
 [node name="KeyPickup" type="Area2D" unique_id=1127419612]
 scale = Vector2(3, 3)
 script = ExtResource("1_key")
+PickupSound = ExtResource("s_pick")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=196055095]
 shape = SubResource("CircleShape2D_key")

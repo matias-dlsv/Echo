@@ -3,6 +3,8 @@ using Godot;
 // Llave: párate sobre ella y aprieta "interact" (E) para recogerla. Al recogerla desaparece.
 public partial class KeyPickup : Area2D
 {
+	[Export] public AudioStream PickupSound;
+
 	private Player _player;  // el jugador, mientras esté dentro de la zona
 	private bool _collected;
 
@@ -30,6 +32,7 @@ public partial class KeyPickup : Area2D
 
 		_collected = true;
 		_player.AddKey();
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(PickupSound);
 		GetNode<SaveGame>("/root/SaveGame").MarkKeyCollected(this);
 		GetViewport().SetInputAsHandled();
 		QueueFree();  // desaparece

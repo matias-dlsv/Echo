@@ -5,6 +5,11 @@ public partial class Door : Area2D
 {
 	[Export] public Node2D Destination;
 
+	// Sonidos: al cruzar y al intentar abrirla sin cumplir la condición
+	[Export] public AudioStream OpenSound;
+	[Export] public AudioStream LockedSound;
+	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
+
 	// Condiciones configurables
 	[Export] public bool RequiresEchoTraining = false;
 	[Export] public bool RequiresKey = false;
@@ -79,6 +84,7 @@ public partial class Door : Area2D
 
 			if (activated < 3)
 			{
+				Play(LockedSound);
 				ShowLevelMessage(
 					"EL PODER DE LOS CRISTALES",
 					$"Esta puerta permanece sellada. Has despertado {activated} de 3 cristales.",
@@ -92,6 +98,7 @@ public partial class Door : Area2D
 		// 3. NIVELES: comprobar llave
 		if (RequiresKey && _player.KeysCollected < 1)
 		{
+			Play(LockedSound);
 			ShowLevelMessage(
 				"LA PUERTA ESTÁ CERRADA",
 				"Necesitas una llave para abrir esta puerta.",
@@ -102,8 +109,11 @@ public partial class Door : Area2D
 		}
 
 		// 4. Abrir puerta normalmente
+		Play(OpenSound);
 		_player.TeleportTo(Destination.GlobalPosition);
 	}
+
+	private void Play(AudioStream sound) => GetNode<AudioManager>("/root/AudioManager").PlaySound(sound, DoorVolumeDb);
 
 	// Mensajes exclusivos de los niveles
 	private void ShowLevelMessage(

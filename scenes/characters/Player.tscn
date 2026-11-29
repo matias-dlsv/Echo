@@ -7,7 +7,14 @@
 [ext_resource type="Script" uid="uid://b3u68lf6bnjxu" path="res://scripts/PhysicsController.cs" id="4_thhrd"]
 [ext_resource type="Script" uid="uid://djeqd47mphejf" path="res://scripts/StateController.cs" id="5_mkfsk"]
 [ext_resource type="Script" uid="uid://dpiya1yf8y0n8" path="res://scripts/AudioController.cs" id="6_s17wd"]
-[ext_resource type="AudioStream" uid="uid://lntbik23u8du" path="res://assets/audio/bell.mp3" id="8_thhrd"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/echo_sonar_ping.mp3" id="8_thhrd"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/death_hit.ogg" id="12_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/death_fall.ogg" id="13_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/footstep_00.ogg" id="11_step0"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/footstep_01.ogg" id="11_step1"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/footstep_02.ogg" id="11_step2"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/footstep_03.ogg" id="11_step3"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/footstep_04.ogg" id="11_step4"]
 [ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="9_mkfsk"]
 [ext_resource type="Script" uid="uid://noqqutfrewn2" path="res://scripts/ExitCompass.cs" id="10_s17wd"]
 
@@ -437,6 +444,20 @@ height = 80
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_steps"]
+random_pitch = 1.1
+streams_count = 5
+stream_0/stream = ExtResource("11_step0")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("11_step1")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("11_step2")
+stream_2/weight = 1.0
+stream_3/stream = ExtResource("11_step3")
+stream_3/weight = 1.0
+stream_4/stream = ExtResource("11_step4")
+stream_4/weight = 1.0
+
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_s17wd"]
 blend_mode = 1
 light_mode = 1
@@ -478,10 +499,18 @@ script = ExtResource("5_mkfsk")
 
 [node name="AudioController" type="Node" parent="." unique_id=1967017714]
 script = ExtResource("6_s17wd")
+DeathHit = ExtResource("12_death")
+DeathFall = ExtResource("13_fall")
 
 [node name="EchoSound" type="AudioStreamPlayer2D" parent="AudioController" unique_id=675518689]
 stream = ExtResource("8_thhrd")
-pitch_scale = 0.19
+volume_db = 10.0
+bus = &"Sfx"
+
+[node name="Footsteps" type="AudioStreamPlayer2D" parent="AudioController"]
+stream = SubResource("AudioStreamRandomizer_steps")
+volume_db = -8.0
+bus = &"Sfx"
 
 [node name="DeathUI" type="CanvasLayer" parent="." unique_id=2009931448]
 visible = false

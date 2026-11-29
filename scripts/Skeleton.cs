@@ -24,11 +24,14 @@ public partial class Skeleton : Enemy
 
 	private const float AwakeCheckInterval = 0.5f;  // el camino se revisa cada medio segundo, no cada frame
 	private const float RebuildTime = 0.5f;         // los últimos segundos del desarme, se rearma
+	private const float WalkRattleInterval = 0.4f;  // al caminar, un traqueteo corto cada tanto
 
 	private AnimatedSprite2D _sprite;
+	private AudioStreamPlayer2D _bones;  // un clic de hueso al azar; varios seguidos suenan a traqueteo
 	private bool _awake;
 	private float _awakeTimer;
 	private float _disarmTimer;
+	private float _walkRattleTimer;
 	private Vector2 _facing = Vector2.Down;
 
 	public override void _Ready()
@@ -36,6 +39,7 @@ public partial class Skeleton : Enemy
 		base._Ready();
 		AddToGroup("listeners");
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		_bones = GetNode<AudioStreamPlayer2D>("Bones");
 	}
 
 	protected override DecisionNode BuildBrain()
@@ -68,6 +72,7 @@ public partial class Skeleton : Enemy
 		_awake = false;
 		Halt();
 		_sprite.Play("collapse");
+		Rattle(8);
 	}
 
 	// Iluminado: el echo del jugador lo alcanza, o está activa la luz total
@@ -85,7 +90,9 @@ public partial class Skeleton : Enemy
 		{
 			_awakeTimer = AwakeCheckInterval;
 			bool near = _awake || DistanceToPlayer <= AwakeRadius;
+			bool wasAwake = _awake;
 			_awake = near && HasPathTo(Player.FeetPosition, MaxPathLength);
+			if (_awake && !wasAwake) Rattle(4);  // despierta
 		}
 		return _awake;
 	}
@@ -98,7 +105,30 @@ public partial class Skeleton : Enemy
 		Halt();
 		float before = _disarmTimer;
 		_disarmTimer -= dt;
-		if (before > RebuildTime && _disarmTimer <= RebuildTime) _sprite.PlayBackwards("collapse");
+		if (before > RebuildTime && _disarmTimer <= RebuildTime)
+		{
+			_sprite.PlayBackwards("collapse");
+			Rattle(4);
+		}
+	}
+
+	private void WalkRattle(float dt)
+	{
+		_walkRattleTimer -= dt;
+		if (_walkRattleTimer > 0f) return;
+		_walkRattleTimer = WalkRattleInterval;
+		Rattle(2);
+	}
+
+	// Traqueteo de huesos: varios clics al azar muy seguidos
+	private void Rattle(int clicks)
+	{
+		Tween tween = CreateTween();
+		for (int i = 0; i < clicks; i++)
+		{
+			tween.TweenCallback(Callable.From(() => _bones.Play()));
+			tween.TweenInterval(0.06f);
+		}
 	}
 
 	private void Freeze()
@@ -118,7 +148,11 @@ public partial class Skeleton : Enemy
 	private void Walk(Vector2 target, float dt)
 	{
 		MoveAlongPath(target, Speed, dt);
-		if (Velocity.Length() > 10f) _facing = Velocity;
+		if (Velocity.Length() > 10f)
+		{
+			_facing = Velocity;
+			WalkRattle(dt);
+		}
 		PlayAnimation(Velocity.Length() > 10f ? "walk" : "idle");
 	}
 

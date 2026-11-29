@@ -1,12 +1,16 @@
 [gd_scene format=3 uid="uid://bcmhex722b8qb"]
 
 [ext_resource type="Script" uid="uid://bpgkj8nxph7lr" path="res://scripts/Door.cs" id="1_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/door_open.ogg" id="s_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/door_locked.ogg" id="s_lock"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
 size = Vector2(152, 76)
 
 [node name="Door" type="Area2D" unique_id=1702573531]
 script = ExtResource("1_door")
+OpenSound = ExtResource("s_open")
+LockedSound = ExtResource("s_lock")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1234805013]
 shape = SubResource("RectangleShape2D_door")

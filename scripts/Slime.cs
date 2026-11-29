@@ -15,14 +15,20 @@ public partial class Slime : Enemy
 	[Export] public float TrailLifetime = 6f;      // segundos que dura cada mancha
 	[Export] public float TrailSlowFactor = 0.1f;  // igual que una telaraña
 
+	[ExportGroup("Sonido")]
+	[Export] public float SquishInterval = 0.9f;  // segundos entre chapoteos al moverse (solo se oye de cerca)
+
 	private AnimatedSprite2D _sprite;
 	private Vector2 _lastTrailPos;
+	private AudioStreamPlayer2D _squish;
+	private float _squishTimer;
 
 	public override void _Ready()
 	{
 		base._Ready();
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		_lastTrailPos = GlobalPosition;
+		_squish = GetNode<AudioStreamPlayer2D>("Squish");
 	}
 
 	protected override DecisionNode BuildBrain()
@@ -42,6 +48,17 @@ public partial class Slime : Enemy
 		_sprite.Play(Velocity.Length() > 10f ? "move" : "idle");
 		if (Mathf.Abs(Velocity.X) > 10f) _sprite.FlipH = Velocity.X < 0f;
 		LeaveTrail();
+		Squish((float)delta);
+	}
+
+	// Chapoteo cada SquishInterval segundos mientras se mueve
+	private void Squish(float dt)
+	{
+		if (Velocity.Length() <= 10f) return;
+		_squishTimer -= dt;
+		if (_squishTimer > 0f) return;
+		_squishTimer = SquishInterval;
+		_squish.Play();
 	}
 
 	// Deja una mancha cada TrailSpacing px recorridos

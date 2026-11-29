@@ -7,7 +7,7 @@ using Godot;
 //   ¿Jugador no disponible (muriendo / recién reaparecido)?  sí → Quieto
 //   ¿Jugador toca su zona de mordida (y no está ya mordiendo)?  sí → Morder (mata, no se puede esquivar)
 //   ¿Está cargando o mordiendo?  sí → Continuar la acción
-//   ¿Oyó un ruido?  sí → Cargar: ladra 1 s y después corre al punto
+//   ¿Oyó un ruido?  sí → Cargar: gruñe 1 s y después corre al punto
 //   ¿Está persiguiendo al jugador?  sí → ¿Lo perdió (lejos)?  sí → Dejar de perseguir
 //                                                         no → Perseguir con pathfinding
 //   ¿Está investigando un ruido?  sí → ¿Jugador a distancia de alerta?  sí → Empezar a perseguir
@@ -19,7 +19,7 @@ public partial class Dog : Enemy
 	private enum Action { None, Windup, Bite }
 
 	[ExportGroup("Ruido")]
-	[Export] public float WindupTime = 1.0f;      // ladra y carga antes de correr
+	[Export] public float WindupTime = 1.0f;      // gruñe y carga antes de correr
 	[Export] public float SearchTime = 4.0f;      // cuánto busca en el punto del ruido
 	[Export] public float SearchRadius = 140f;    // qué tan lejos del ruido olfatea
 	[Export] public float AlertRadius = 250f;     // investigando, te detecta a esta distancia
@@ -28,6 +28,13 @@ public partial class Dog : Enemy
 	[ExportGroup("Patrulla")]
 	[Export] public float WalkSpeedFactor = 0.35f;  // patrulla y búsqueda: fracción de Speed
 	[Export] public float WanderRadius = 120f;      // sin ruta, deambula hasta esta distancia de su lugar
+
+	// Las grabaciones traen varios gruñidos seguidos: se toca solo un tramo (inicio y duración en segundos)
+	[ExportGroup("Sonido")]
+	[Export] public float GrowlFrom = 0f;     // al oír el ruido y cargar
+	[Export] public float GrowlLength = 1.2f;
+	[Export] public float SnarlFrom = 0f;     // al empezar a perseguir
+	[Export] public float SnarlLength = 1.2f;
 
 	private const float BiteTime = 0.4f;
 
@@ -48,7 +55,8 @@ public partial class Dog : Enemy
 	private Vector2 _spriteBaseScale;
 	private float _spriteBaseY;
 	private float _animTime;
-	private AudioStreamPlayer2D _bark;
+	private AudioStreamPlayer2D _growl;
+	private AudioStreamPlayer2D _snarl;
 
 	public override void _Ready()
 	{
@@ -57,7 +65,8 @@ public partial class Dog : Enemy
 		_sprite = GetNode<Sprite2D>("Sprite2D");
 		_spriteBaseScale = _sprite.Scale;
 		_spriteBaseY = _sprite.Position.Y;
-		_bark = GetNodeOrNull<AudioStreamPlayer2D>("Bark");
+		_growl = GetNode<AudioStreamPlayer2D>("Growl");
+		_snarl = GetNode<AudioStreamPlayer2D>("Snarl");
 	}
 
 	protected override DecisionNode BuildBrain()
@@ -132,14 +141,14 @@ public partial class Dog : Enemy
 		if (_timer <= 0f) _action = Action.None;
 	}
 
-	// Cargar: ladra y se queda quieto mirando hacia el ruido
+	// Cargar: gruñe y se queda quieto mirando hacia el ruido
 	private void StartWindup()
 	{
 		_heardNoise = false;
 		_investigating = false;
 		_action = Action.Windup;
 		_timer = WindupTime;
-		_bark?.Play();
+		AudioManager.PlaySlice(_growl, GrowlFrom, GrowlLength);
 	}
 
 	private void ProcessWindup(float dt)
@@ -179,7 +188,7 @@ public partial class Dog : Enemy
 	{
 		_investigating = false;
 		_chasing = true;
-		_bark?.Play();
+		AudioManager.PlaySlice(_snarl, SnarlFrom, SnarlLength);
 	}
 
 	public override void ResetToDefault()
@@ -189,7 +198,8 @@ public partial class Dog : Enemy
 		_heardNoise = false;
 		_investigating = false;
 		_chasing = false;
-		_bark?.Stop();
+		_growl.Stop();
+		_snarl.Stop();
 	}
 
 	// dog.png mira a la izquierda: se voltea cuando el objetivo está a la derecha.

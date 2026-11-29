@@ -2,6 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/Skeleton.cs" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://2ruieksdqunm" path="res://assets/art/cute_fantasy/enemies/skeleton.png" id="2_tex"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_0.ogg" id="3_bone0"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_1.ogg" id="3_bone1"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_2.ogg" id="3_bone2"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_3.ogg" id="3_bone3"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_4.ogg" id="3_bone4"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_5.ogg" id="3_bone5"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_6.ogg" id="3_bone6"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_7.ogg" id="3_bone7"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_8.ogg" id="3_bone8"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/skeleton_bone_9.ogg" id="3_bone9"]
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_down_0"]
 atlas = ExtResource("2_tex")
@@ -424,6 +434,30 @@ animations = [{
 radius = 12.0
 height = 50.0
 
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_bones"]
+random_pitch = 1.15
+streams_count = 10
+stream_0/stream = ExtResource("3_bone0")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("3_bone1")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("3_bone2")
+stream_2/weight = 1.0
+stream_3/stream = ExtResource("3_bone3")
+stream_3/weight = 1.0
+stream_4/stream = ExtResource("3_bone4")
+stream_4/weight = 1.0
+stream_5/stream = ExtResource("3_bone5")
+stream_5/weight = 1.0
+stream_6/stream = ExtResource("3_bone6")
+stream_6/weight = 1.0
+stream_7/stream = ExtResource("3_bone7")
+stream_7/weight = 1.0
+stream_8/stream = ExtResource("3_bone8")
+stream_8/weight = 1.0
+stream_9/stream = ExtResource("3_bone9")
+stream_9/weight = 1.0
+
 [node name="Skeleton" type="CharacterBody2D"]
 script = ExtResource("1_script")
 Speed = 240.0
@@ -448,3 +482,9 @@ target_desired_distance = 24.0
 radius = 30.0
 neighbor_distance = 300.0
 avoidance_enabled = true
+
+[node name="Bones" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("AudioStreamRandomizer_bones")
+max_distance = 1200.0
+max_polyphony = 4
+bus = &"Sfx"

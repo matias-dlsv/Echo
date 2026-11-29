@@ -11,6 +11,11 @@ public partial class ExitDoor : Area2D
 	[Export] public float FadeTime = 1.0f;
 	[Export] public float TextHoldTime = 1.5f;
 
+	// Sonidos: al salir del nivel y al intentar salir sin todas las llaves
+	[Export] public AudioStream OpenSound;
+	[Export] public AudioStream LockedSound;
+	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
+
 	private Player _player;
 	private CanvasLayer _overlay;
 	private bool _completingLevel = false;
@@ -58,6 +63,7 @@ public partial class ExitDoor : Area2D
 	// Mostrar mensaje cuando faltan llaves
 	private void ShowMissingKeysMessage()
 	{
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(LockedSound, DoorVolumeDb);
 		int missingKeys = RequiredKeys - _player.KeysCollected;
 
 		string subtitle = missingKeys == 1
@@ -147,6 +153,7 @@ public partial class ExitDoor : Area2D
 			return;
 
 		_completingLevel = true;
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(OpenSound, DoorVolumeDb);
 
 		GetTree().Paused = true;
 

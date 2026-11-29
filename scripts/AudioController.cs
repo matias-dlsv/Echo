@@ -1,14 +1,32 @@
 using Godot;
 
-// Componente de AUDIO: reproduce los sonidos del jugador.
-// Espera un hijo AudioStreamPlayer llamado "EchoSound" con el sonido del echo en su Stream.
+// Componente de AUDIO: reproduce los sonidos del jugador (echo ruidoso, pasos y muerte).
+// Espera hijos AudioStreamPlayer2D "EchoSound" y "Footsteps". La muerte suena sin posición (AudioManager).
+// "Footsteps" usa un AudioStreamRandomizer: elige un paso al azar y varía un poco el tono.
 public partial class AudioController : Node
 {
+	// Cuadros de la animación "run_*" en que el pie toca el suelo
+	[Export] public int[] FootstepFrames = { 0, 3 };
+	[Export] public AudioStream DeathHit;   // al recibir el golpe
+	[Export] public AudioStream DeathFall;  // al caer al suelo (fin de la animación)
+
 	private AudioStreamPlayer2D _echoSound;
+	private AudioStreamPlayer2D _footsteps;
+	private AnimatedSprite2D _sprite;
 
 	public override void _Ready()
 	{
 		_echoSound = GetNodeOrNull<AudioStreamPlayer2D>("EchoSound");
+		_footsteps = GetNodeOrNull<AudioStreamPlayer2D>("Footsteps");
+		_sprite = GetParent().GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		_sprite.FrameChanged += OnFrameChanged;
+	}
+
+	// Un paso por cada cuadro de apoyo mientras corre
+	private void OnFrameChanged()
+	{
+		if (_sprite.Animation.ToString().StartsWith("run") && System.Array.IndexOf(FootstepFrames, _sprite.Frame) >= 0)
+			_footsteps?.Play();
 	}
 
 	public void PlayEcho()
@@ -16,8 +34,12 @@ public partial class AudioController : Node
 		_echoSound?.Play();
 	}
 
+	public void PlayDeathHit() => GetNode<AudioManager>("/root/AudioManager").PlaySound(DeathHit);
+	public void PlayDeathFall() => GetNode<AudioManager>("/root/AudioManager").PlaySound(DeathFall);
+
 	public void StopAll()
 	{
 		_echoSound?.Stop();
+		_footsteps?.Stop();
 	}
 }
