@@ -1,7 +1,7 @@
 using Godot;
 
 // Componente de AUDIO: reproduce los sonidos del jugador (echo ruidoso, pasos y muerte).
-// Espera hijos AudioStreamPlayer2D "EchoSound" y "Footsteps". La muerte suena sin posición (AudioManager).
+// Espera hijos AudioStreamPlayer2D "EchoSound" (solo guarda el sonido y su volumen) y "Footsteps". La muerte suena sin posición (AudioManager).
 // "Footsteps" usa un AudioStreamRandomizer: elige un paso al azar y varía un poco el tono.
 public partial class AudioController : Node
 {
@@ -29,10 +29,9 @@ public partial class AudioController : Node
 			_footsteps?.Play();
 	}
 
-	public void PlayEcho()
-	{
-		_echoSound?.Play();
-	}
+	// Suena sin posición (un reproductor nuevo cada vez): el nodo EchoSound solo aporta el sonido y el volumen
+	public void PlayEcho() =>
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(_echoSound.Stream, _echoSound.VolumeDb);
 
 	// Sonido corto y grave cuando se aprieta el ECHO en enfriamiento
 	public void PlayEchoDenied() =>
@@ -43,7 +42,6 @@ public partial class AudioController : Node
 
 	public void StopAll()
 	{
-		_echoSound?.Stop();
 		_footsteps?.Stop();
 	}
 }
