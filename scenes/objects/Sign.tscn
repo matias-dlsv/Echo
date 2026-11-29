@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Sign.cs" id="1_sign"]
-[ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="2_tiles"]
+[ext_resource type="Texture2D" path="res://assets/art/sign/parchment.png" id="2_tiles"]
 
+[ext_resource type="Script" path="res://scripts/FootShadow.cs" id="4_shadow"]
 [ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="3_font"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sign"]
@@ -14,13 +15,18 @@ script = ExtResource("1_sign")
 Title = "Cartel"
 Body = "Texto del cartel"
 
+[node name="Shadow" type="Node2D" parent="."]
+position = Vector2(1, 4)
+script = ExtResource("4_shadow")
+Radius = Vector2(7, 3)
+Alpha = 0.55
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_sign")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
 texture = ExtResource("2_tiles")
-region_enabled = true
-region_rect = Rect2(64, 112, 16, 16)
 
 [node name="Marker" type="Label" parent="."]
 offset_left = -8.0
