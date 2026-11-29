@@ -48,6 +48,8 @@ public partial class MainMenu : Control
 		if (_menuShown) return;
 		if (@event is not (InputEventKey or InputEventMouseButton) || !@event.IsPressed()) return;
 		if (@event is InputEventKey { Keycode: Key.Escape }) return;  // ESC la maneja GlobalInput: cierra el juego
+		// Las teclas de volumen y multimedia no cuentan como "cualquier tecla"
+		if (@event is InputEventKey { Keycode: Key.Volumedown or Key.Volumeup or Key.Volumemute or Key.Mediaplay or Key.Mediastop or Key.Mediaprevious or Key.Medianext }) return;
 
 		GetViewport().SetInputAsHandled();
 		ShowMenu();
