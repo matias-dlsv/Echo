@@ -19,3 +19,9 @@ Todos los archivos están en `assets/audio/`.
 | Llaves y puertas | `objects/key_pickup.ogg`, `objects/door_*.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
 | Checkpoint | `objects/checkpoint.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | Cofre | `objects/chest_open.wav` | Sintetizado para el juego (script propio) | Equipo | Propio |
+
+## Créditos de arte
+
+| Uso | Archivo | Fuente | Autor | Licencia |
+| --- | --- | --- | --- | --- |
+| Candado de la puerta de salida | `assets/art/padlock/old_padlock_grey.png` | [Pixel Art Padlock Pack - Animated](https://karsiori.itch.io/pixel-art-padlock-pack-animated) (Old Padlock, GREY) | karsiori | CC0 |

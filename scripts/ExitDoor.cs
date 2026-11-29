@@ -16,11 +16,21 @@ public partial class ExitDoor : Interactable
 	[Export] public AudioStream LockedSound;
 	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
 
+	// Candado sobre la puerta: la hoja tiene 17 cuadros; el 0 es cerrado y el 8 abierto
+	private const int LockOpenFrame = 8;
+	private Sprite2D _lock;
+
 	private CanvasLayer _overlay;
 	private bool _completingLevel = false;
 
 	protected override string DefaultPrompt => "Presiona E para abrir";
 	protected override bool CanInteract => !_completingLevel;
+
+	public override void _Ready()
+	{
+		base._Ready();
+		_lock = GetNode<Sprite2D>("Lock");
+	}
 
 	protected override void Interact()
 	{
@@ -73,6 +83,12 @@ public partial class ExitDoor : Interactable
 		_overlay.AddChild(label);
 		label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
+		// El candado se abre antes del fundido
+		Tween open = _overlay.CreateTween();
+		open.TweenProperty(_lock, "frame", LockOpenFrame, 0.6f);
+		open.TweenInterval(0.4f);
+		await ToSignal(open, Tween.SignalName.Finished);
+
 		ScreenFade fade = ScreenFade.Of(this);
 		await ToSignal(fade.FadeTo(1f, FadeTime), Tween.SignalName.Finished);
 
@@ -93,6 +109,7 @@ public partial class ExitDoor : Interactable
 		GD.PushError($"ExitDoor: no existe la escena '{NextScene}'.");
 		_overlay.QueueFree();
 		_overlay = null;
+		_lock.Frame = 0;
 		_completingLevel = false;
 		fade.FadeTo(0f, FadeTime);
 	}
