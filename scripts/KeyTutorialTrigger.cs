@@ -19,8 +19,8 @@ public partial class KeyTutorialTrigger : Area2D
 		_messageShown = true;
 
 		MessageBox.Of(this).ShowMessage(
-			"ENCUENTRA LA LLAVE",
-			"TU SIGUIENTE OBJETIVO",
+			"Encuentra la llave",
+			"Tu siguiente objetivo",
 			"Busca la llave y presiona E para recogerla. Necesitarás reunir todas las llaves para abrir la puerta de salida.");
 	}
 }

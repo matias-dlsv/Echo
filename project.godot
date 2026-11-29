@@ -23,6 +23,7 @@ PauseMenu="*uid://ya1632ymv25n"
 SaveGame="*res://scripts/SaveGame.cs"
 Cheats="*res://scripts/Cheats.cs"
 MessageBox="*res://scenes/ui/MessageBox.tscn"
+ScreenFade="*res://scripts/ScreenFade.cs"
 
 [display]
 
@@ -39,6 +40,10 @@ project/assembly_name="Echo"
 
 version_control/plugin_name="GitPlugin"
 version_control/autoload_on_startup=true
+
+[gui]
+
+theme/custom="res://assets/ui/echo_theme.tres"
 
 [input]
 

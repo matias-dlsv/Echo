@@ -140,7 +140,7 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_jwt5y")
 theme_override_font_sizes/font_size = 28
-text = "EL SELLO DE LAS RUNAS"
+text = "El sello de las runas"
 horizontal_alignment = 1
 
 [node name="InstructionLabel" type="Label" parent="PuzzlePanel/ContentMargin/MainVBox" unique_id=993559344]
@@ -289,7 +289,7 @@ theme_override_fonts/font = ExtResource("1_jwt5y")
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_iffuf")
 theme_override_styles/hover = SubResource("StyleBoxFlat_puy0d")
-text = "ACTIVAR SELLO"
+text = "Activar sello"
 
 [node name="ExitButton" type="Button" parent="PuzzlePanel/ContentMargin/MainVBox/ActionButtons" unique_id=1146664570]
 custom_minimum_size = Vector2(190, 48)
@@ -299,7 +299,7 @@ theme_override_fonts/font = ExtResource("1_jwt5y")
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_8r7bb")
 theme_override_styles/hover = SubResource("StyleBoxFlat_bmmfw")
-text = "SALIR"
+text = "Salir"
 
 [node name="HintLabel" type="Label" parent="PuzzlePanel/ContentMargin/MainVBox" unique_id=1495092849]
 layout_mode = 2

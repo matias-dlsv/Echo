@@ -12,8 +12,8 @@ public partial class LevelController : Node
 		CrystalHintShown = true;
 
 		MessageBox.Of(this).ShowMessage(
-			"EL SECRETO DE LAS RUNAS",
-			"MIS RUNAS COMPARTEN MI COLOR",
+			"El secreto de las runas",
+			"Mis runas comparten mi color",
 			"Tres runas despiertan mi poder. Busca las que comparten mi color y colócalas en el orden correcto.",
 			onClosed);
 	}

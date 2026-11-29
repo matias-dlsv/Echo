@@ -538,7 +538,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("9_mkfsk")
 theme_override_font_sizes/font_size = 28
-text = "HAS MUERTO"
+text = "Has muerto"
 horizontal_alignment = 1
 
 [node name="ExitCompass" type="Node2D" parent="." unique_id=1685833050]

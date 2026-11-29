@@ -268,7 +268,7 @@ public partial class RunePuzzle : CanvasLayer
 
 		_solved = true;
 
-		_instructionLabel.Text = "¡EL SELLO HA SIDO ROTO!";
+		_instructionLabel.Text = "¡El sello ha sido roto!";
 
 		UpdateSlots();
 

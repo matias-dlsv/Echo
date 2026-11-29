@@ -86,7 +86,7 @@ public partial class Checkpoint : Area2D
 
 		var label = new Label
 		{
-			Text = "CHECKPOINT ACTIVADO",
+			Text = "Checkpoint activado",
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
 			MouseFilter = Control.MouseFilterEnum.Ignore

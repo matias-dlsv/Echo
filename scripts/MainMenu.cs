@@ -31,6 +31,15 @@ public partial class MainMenu : Control
 
 		_menu.Hide();
 		_landing.Show();
+
+		// El título aparece con fundido y "Presiona cualquier tecla" pulsa suave
+		_landing.Modulate = new Color(1, 1, 1, 0);
+		CreateTween().TweenProperty(_landing, "modulate:a", 1f, 1.2f);
+
+		Label pressKey = GetNode<Label>("Landing/PressKey");
+		Tween pulse = CreateTween().SetLoops();
+		pulse.TweenProperty(pressKey, "modulate:a", 0.35f, 0.9f).SetTrans(Tween.TransitionType.Sine);
+		pulse.TweenProperty(pressKey, "modulate:a", 1f, 0.9f).SetTrans(Tween.TransitionType.Sine);
 	}
 
 	// Cualquier tecla o clic en la landing muestra el menú
@@ -62,6 +71,6 @@ public partial class MainMenu : Control
 	private void OnNewGame()
 	{
 		_save.Delete();
-		GetTree().ChangeSceneToFile(FirstLevel);
+		ScreenFade.Of(this).ChangeScene(FirstLevel);
 	}
 }

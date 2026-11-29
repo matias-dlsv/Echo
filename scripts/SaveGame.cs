@@ -31,7 +31,7 @@ public partial class SaveGame : Node
 		if (file.Load(SavePath) != Error.Ok) return;
 
 		_restoring = true;
-		GetTree().ChangeSceneToFile((string)file.GetValue(Section, "scene"));
+		ScreenFade.Of(this).ChangeScene((string)file.GetValue(Section, "scene"));
 	}
 
 	// Lo llaman KeyPickup y Chest: la llave queda pendiente hasta el próximo guardado

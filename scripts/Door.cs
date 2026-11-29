@@ -9,6 +9,7 @@ public partial class Door : Interactable
 	[Export] public AudioStream OpenSound;
 	[Export] public AudioStream LockedSound;
 	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
+	[Export] public float CrossFadeTime = 0.25f;  // duración de cada fundido al cruzar
 
 	// Condiciones configurables
 	[Export] public bool RequiresEchoTraining = false;
@@ -31,8 +32,8 @@ public partial class Door : Interactable
 		if (RequiresEchoTraining && !Player.CompletedEchoTraining)
 		{
 			messages.ShowMessage(
-				"DESCUBRE TU PODER",
-				"UTILIZA ECHO",
+				"Descubre tu poder",
+				"Utiliza el ECHO",
 				"Utiliza tus 3 ECHOS para desbloquear esta puerta.");
 			return;
 		}
@@ -49,7 +50,7 @@ public partial class Door : Interactable
 			{
 				Play(LockedSound);
 				messages.Notify(
-					"PUERTA SELLADA",
+					"Puerta sellada",
 					$"Has despertado {activated} de 3 cristales. Despierta los tres para continuar.");
 				return;
 			}
@@ -59,13 +60,27 @@ public partial class Door : Interactable
 		if (RequiresKey && Player.KeysCollected < 1)
 		{
 			Play(LockedSound);
-			messages.Notify("LA PUERTA ESTÁ CERRADA", "Necesitas una llave para abrir esta puerta.");
+			messages.Notify("La puerta está cerrada", "Necesitas una llave para abrir esta puerta.");
 			return;
 		}
 
 		// 4. Abrir puerta normalmente
+		Cross();
+	}
+
+	// Cruza con fundido: negro, teletransporte y vuelta (el juego queda pausado un instante)
+	private async void Cross()
+	{
+		Player player = Player;
+		ScreenFade fade = ScreenFade.Of(this);
+
 		Play(OpenSound);
-		Player.TeleportTo(Destination.GlobalPosition);
+		GamePause.Request(GetTree(), this);
+		await ToSignal(fade.FadeTo(1f, CrossFadeTime), Tween.SignalName.Finished);
+
+		player.TeleportTo(Destination.GlobalPosition);
+		await ToSignal(fade.FadeTo(0f, CrossFadeTime), Tween.SignalName.Finished);
+		GamePause.Release(GetTree(), this);
 	}
 
 	private void Play(AudioStream sound) => GetNode<AudioManager>("/root/AudioManager").PlaySound(sound, DoorVolumeDb);

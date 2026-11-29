@@ -18,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.8)
+color = Color(0.03, 0.025, 0.04, 1)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -37,6 +37,8 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.8509804, 0.70980394, 0.43137255, 1)
+theme_override_font_sizes/font_size = 24
 text = "Volumen"
 horizontal_alignment = 1
 

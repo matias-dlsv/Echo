@@ -40,14 +40,14 @@ public partial class ExitDoor : Interactable
 		int missingKeys = RequiredKeys - Player.KeysCollected;
 
 		MessageBox.Of(this).Notify(
-			"PUERTA BLOQUEADA",
+			"Puerta bloqueada",
 			missingKeys == 1
 				? "Necesitas 1 llave más para abrir esta puerta."
 				: $"Necesitas {missingKeys} llaves más para abrir esta puerta.");
 	}
 
-	// Completar nivel (también lo usa el cheat F1)
-	public void CompleteLevel()
+	// Completar nivel (también lo usa el cheat F1): pantalla negra con "Nivel completado" y carga del siguiente
+	public async void CompleteLevel()
 	{
 		if (_completingLevel)
 			return;
@@ -57,94 +57,43 @@ public partial class ExitDoor : Interactable
 
 		GamePause.Request(GetTree(), this);
 
-		_overlay = new CanvasLayer
-		{
-			Layer = 100,
-			ProcessMode = ProcessModeEnum.Always
-		};
-
+		// El texto va en una capa sobre el negro del ScreenFade (capa 99)
+		_overlay = new CanvasLayer { Layer = 100, ProcessMode = ProcessModeEnum.Always };
 		AddChild(_overlay);
 
-		// Fondo negro
-		var black = new ColorRect
-		{
-			Color = Colors.Black,
-			MouseFilter = Control.MouseFilterEnum.Ignore
-		};
-
-		_overlay.AddChild(black);
-
-		black.SetAnchorsAndOffsetsPreset(
-			Control.LayoutPreset.FullRect
-		);
-
-		black.Modulate = new Color(1, 1, 1, 0);
-
-		// Texto de nivel completado
 		var label = new Label
 		{
 			Text = "Nivel completado",
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
-			MouseFilter = Control.MouseFilterEnum.Ignore
+			MouseFilter = Control.MouseFilterEnum.Ignore,
+			Modulate = new Color(1, 1, 1, 0)
 		};
-
-		label.AddThemeFontSizeOverride("font_size", 48);
-
+		label.AddThemeFontSizeOverride("font_size", 36);
 		_overlay.AddChild(label);
+		label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-		label.SetAnchorsAndOffsetsPreset(
-			Control.LayoutPreset.FullRect
-		);
+		ScreenFade fade = ScreenFade.Of(this);
+		await ToSignal(fade.FadeTo(1f, FadeTime), Tween.SignalName.Finished);
 
-		label.Modulate = new Color(1, 1, 1, 0);
+		Tween text = _overlay.CreateTween();
+		text.TweenProperty(label, "modulate:a", 1.0f, 0.4f);
+		text.TweenInterval(TextHoldTime);
+		await ToSignal(text, Tween.SignalName.Finished);
 
-		// Animación
-		Tween tween = _overlay.CreateTween();
-
-		tween.TweenProperty(
-			black,
-			"modulate:a",
-			1.0f,
-			FadeTime
-		);
-
-		tween.TweenProperty(
-			label,
-			"modulate:a",
-			1.0f,
-			0.4f
-		);
-
-		tween.TweenInterval(TextHoldTime);
-
-		tween.TweenCallback(
-			Callable.From(OnFadeFinished)
-		);
-	}
-
-	// Cambiar al siguiente nivel
-	private void OnFadeFinished()
-	{
 		GamePause.Release(GetTree(), this);
 
-		if (!string.IsNullOrEmpty(NextScene))
+		if (!string.IsNullOrEmpty(NextScene) && ResourceLoader.Exists(NextScene))
 		{
-			if (ResourceLoader.Exists(NextScene))
-			{
-				GetTree().ChangeSceneToFile(NextScene);
-				return;
-			}
-
-			GD.PushError(
-				$"ExitDoor: no existe la escena '{NextScene}'."
-			);
+			fade.ChangeScene(NextScene);
+			return;
 		}
 
-		if (GodotObject.IsInstanceValid(_overlay))
-			_overlay.QueueFree();
-
+		// Sin siguiente escena válida: avisa y deja jugar
+		GD.PushError($"ExitDoor: no existe la escena '{NextScene}'.");
+		_overlay.QueueFree();
 		_overlay = null;
 		_completingLevel = false;
+		fade.FadeTo(0f, FadeTime);
 	}
 }
