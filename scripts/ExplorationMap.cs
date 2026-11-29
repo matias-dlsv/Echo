@@ -1,4 +1,3 @@
-
 using Godot;
 using System.Collections.Generic;
 
@@ -10,7 +9,12 @@ public partial class ExplorationMap : CanvasLayer
 	private Player _player;
 	private Control _panel;
 	private Control _map;
-	private Label _hint;
+
+	public bool HasOpenedMap { get; private set; }
+	public bool HasPlacedMark { get; private set; }
+
+	public bool CompletedMapTraining =>
+		HasOpenedMap && HasPlacedMark;
 
 	private bool _open = false;
 
@@ -18,7 +22,7 @@ public partial class ExplorationMap : CanvasLayer
 	private readonly HashSet<Vector2I> _explored = new();
 	private readonly HashSet<Vector2I> _marks = new();
 
-	private Rect2I _bounds;
+	private Rect2I _displayBounds;
 	private Vector2I _playerCell;
 	private Vector2 _mapOrigin;
 	private float _cellSize = 1f;
@@ -37,12 +41,14 @@ public partial class ExplorationMap : CanvasLayer
 		Layer = 50;
 
 		if (Terrain == null)
+		{
 			Terrain = GetParent()
 				.GetNodeOrNull<TileMapLayer>("TileMapLayer");
+		}
 
-		if (Terrain == null)
+		if (Terrain == null || Terrain.TileSet == null)
 		{
-			GD.PushError("ExplorationMap: falta TileMapLayer.");
+			GD.PushError("ExplorationMap: falta TileMapLayer o TileSet.");
 			SetProcess(false);
 			SetProcessInput(false);
 			return;
@@ -50,12 +56,16 @@ public partial class ExplorationMap : CanvasLayer
 
 		BuildTerrain();
 		BuildUI();
+
+		AddToGroup("exploration_map");
 	}
+
+	// ==========================================
+	// TERRENO
+	// ==========================================
 
 	private void BuildTerrain()
 	{
-		_bounds = Terrain.GetUsedRect();
-
 		foreach (Vector2I cell in Terrain.GetUsedCells())
 		{
 			TileData data = Terrain.GetCellTileData(cell);
@@ -83,33 +93,19 @@ public partial class ExplorationMap : CanvasLayer
 		GD.Print($"Mapa: {_floor.Count} casillas transitables.");
 	}
 
+	// ==========================================
+	// INTERFAZ
+	// ==========================================
+
 	private void BuildUI()
 	{
-		_hint = new Label();
-		AddChild(_hint);
-
-		_hint.Text = "[M]  Mapa";
-		_hint.SetAnchorsAndOffsetsPreset(
-			Control.LayoutPreset.BottomRight);
-
-		_hint.OffsetLeft = -210;
-		_hint.OffsetRight = -30;
-		_hint.OffsetTop = -65;
-		_hint.OffsetBottom = -20;
-
-		_hint.HorizontalAlignment = HorizontalAlignment.Right;
-		_hint.AddThemeFontSizeOverride("font_size", 24);
-		_hint.AddThemeColorOverride(
-			"font_color", new Color("#d8c5a0"));
-
-		_hint.MouseFilter = Control.MouseFilterEnum.Ignore;
-
 		_panel = new Control();
 		AddChild(_panel);
 
 		_panel.SetAnchorsAndOffsetsPreset(
 			Control.LayoutPreset.FullRect);
 
+		// Fondo general
 		ColorRect background = new ColorRect();
 		_panel.AddChild(background);
 
@@ -118,59 +114,123 @@ public partial class ExplorationMap : CanvasLayer
 
 		background.Color = new Color("#100e16");
 
+		background.MouseFilter =
+			Control.MouseFilterEnum.Ignore;
+
+		// Titulo
 		Label title = new Label();
 		_panel.AddChild(title);
 
 		title.SetAnchorsAndOffsetsPreset(
 			Control.LayoutPreset.TopWide);
 
-		title.OffsetTop = 25;
+		title.OffsetLeft = 40;
+		title.OffsetRight = -40;
+		title.OffsetTop = 20;
 		title.OffsetBottom = 80;
-		title.Text = "MAPA DEL TEMPLO";
-		title.HorizontalAlignment = HorizontalAlignment.Center;
 
-		title.AddThemeFontSizeOverride("font_size", 36);
+		title.Text = "MAPA DEL TEMPLO";
+
+		title.HorizontalAlignment =
+			HorizontalAlignment.Center;
+
+		title.VerticalAlignment =
+			VerticalAlignment.Center;
+
+		title.AddThemeFontSizeOverride(
+			"font_size", 28);
+
 		title.AddThemeColorOverride(
 			"font_color", new Color("#d8b875"));
 
+		title.MouseFilter =
+			Control.MouseFilterEnum.Ignore;
+
+		// Marco del mapa
+		Panel mapBackground = new Panel();
+		_panel.AddChild(mapBackground);
+
+		mapBackground.SetAnchorsAndOffsetsPreset(
+			Control.LayoutPreset.FullRect);
+
+		mapBackground.OffsetLeft = 65;
+		mapBackground.OffsetRight = -65;
+		mapBackground.OffsetTop = 100;
+		mapBackground.OffsetBottom = -145;
+
+		var mapStyle = new StyleBoxFlat();
+
+		mapStyle.BgColor = new Color("#191621");
+		mapStyle.BorderColor = new Color("#65563e");
+
+		mapStyle.SetBorderWidthAll(2);
+		mapStyle.SetCornerRadiusAll(8);
+
+		mapBackground.AddThemeStyleboxOverride(
+			"panel", mapStyle);
+
+		mapBackground.MouseFilter =
+			Control.MouseFilterEnum.Ignore;
+
+		// Area interactiva
 		_map = new Control();
 		_panel.AddChild(_map);
 
 		_map.SetAnchorsAndOffsetsPreset(
 			Control.LayoutPreset.FullRect);
 
-		_map.OffsetLeft = 60;
-		_map.OffsetRight = -60;
-		_map.OffsetTop = 100;
-		_map.OffsetBottom = -110;
+		_map.OffsetLeft = 85;
+		_map.OffsetRight = -85;
+		_map.OffsetTop = 120;
+		_map.OffsetBottom = -165;
 
-		_map.MouseFilter = Control.MouseFilterEnum.Stop;
+		_map.ClipContents = true;
+
+		_map.MouseFilter =
+			Control.MouseFilterEnum.Stop;
 
 		_map.Draw += DrawMap;
 		_map.GuiInput += OnMapInput;
 		_map.Resized += () => _map.QueueRedraw();
 
+		// Instrucciones inferiores
 		Label footer = new Label();
 		_panel.AddChild(footer);
 
 		footer.SetAnchorsAndOffsetsPreset(
 			Control.LayoutPreset.BottomWide);
 
-		footer.OffsetTop = -90;
-		footer.OffsetBottom = -20;
+		footer.OffsetLeft = 40;
+		footer.OffsetRight = -40;
+		footer.OffsetTop = -125;
+		footer.OffsetBottom = -15;
 
 		footer.Text =
-			"●  Tu posición     |     X  Marca personal\n" +
-			"Clic izquierdo: colocar o eliminar marca     |     M: cerrar";
+			"● Tu posición    X Tu marca\n" +
+			"Clic: marcar / borrar\n" +
+			"M: cerrar mapa";
 
-		footer.HorizontalAlignment = HorizontalAlignment.Center;
-		footer.AddThemeFontSizeOverride("font_size", 22);
+		footer.HorizontalAlignment =
+			HorizontalAlignment.Center;
+
+		footer.VerticalAlignment =
+			VerticalAlignment.Center;
+
+		footer.AddThemeFontSizeOverride(
+			"font_size", 16);
 
 		footer.AddThemeColorOverride(
 			"font_color", new Color("#bcb3c4"));
 
+		footer.MouseFilter =
+			Control.MouseFilterEnum.Ignore;
+
 		_panel.Hide();
 	}
+
+	// ==========================================
+	// EXPLORACION
+	// ==========================================
 
 	public override void _Process(double delta)
 	{
@@ -237,6 +297,10 @@ public partial class ExplorationMap : CanvasLayer
 		}
 	}
 
+	// ==========================================
+	// ABRIR Y CERRAR MAPA
+	// ==========================================
+
 	public override void _Input(InputEvent @event)
 	{
 		if (@event is not InputEventKey key)
@@ -268,12 +332,13 @@ public partial class ExplorationMap : CanvasLayer
 	private void OpenMap()
 	{
 		UpdateExploration();
+		UpdateDisplayBounds();
 
+		HasOpenedMap = true;
 		_open = true;
 
 		GamePause.Request(GetTree(), this);
 
-		_hint.Hide();
 		_panel.Show();
 		_map.QueueRedraw();
 	}
@@ -283,32 +348,78 @@ public partial class ExplorationMap : CanvasLayer
 		_open = false;
 
 		_panel.Hide();
-		_hint.Show();
 
 		GamePause.Release(GetTree(), this);
+	}
+
+	// ==========================================
+	// ZOOM DINAMICO
+	// ==========================================
+
+	private void UpdateDisplayBounds()
+	{
+		Vector2I min = _playerCell;
+		Vector2I max = _playerCell;
+
+		foreach (Vector2I cell in _explored)
+		{
+			min = new Vector2I(
+				Mathf.Min(min.X, cell.X),
+				Mathf.Min(min.Y, cell.Y));
+
+			max = new Vector2I(
+				Mathf.Max(max.X, cell.X),
+				Mathf.Max(max.Y, cell.Y));
+		}
+
+		int width = max.X - min.X + 1;
+		int height = max.Y - min.Y + 1;
+
+		int displayWidth = Mathf.Max(width + 6, 19);
+		int displayHeight = Mathf.Max(height + 6, 19);
+
+		Vector2I start = min - new Vector2I(
+			(displayWidth - width) / 2,
+			(displayHeight - height) / 2
+		);
+
+		_displayBounds = new Rect2I(
+			start,
+			new Vector2I(displayWidth, displayHeight)
+		);
 	}
 
 	private Vector2 CellToMap(Vector2I cell)
 	{
 		return _mapOrigin + new Vector2(
-			(cell.X - _bounds.Position.X) * _cellSize,
-			(cell.Y - _bounds.Position.Y) * _cellSize
+			(cell.X - _displayBounds.Position.X)
+				* _cellSize,
+
+			(cell.Y - _displayBounds.Position.Y)
+				* _cellSize
 		);
 	}
 
+	// ==========================================
+	// DIBUJAR MAPA
+	// ==========================================
+
 	private void DrawMap()
 	{
-		if (_bounds.Size.X <= 0 || _bounds.Size.Y <= 0)
+		if (_displayBounds.Size.X <= 0 ||
+			_displayBounds.Size.Y <= 0 ||
+			_map.Size.X <= 0 ||
+			_map.Size.Y <= 0)
 			return;
 
 		_cellSize = Mathf.Min(
-			_map.Size.X / _bounds.Size.X,
-			_map.Size.Y / _bounds.Size.Y
+			_map.Size.X / _displayBounds.Size.X,
+			_map.Size.Y / _displayBounds.Size.Y
 		);
 
 		Vector2 mapSize = new Vector2(
-			_bounds.Size.X * _cellSize,
-			_bounds.Size.Y * _cellSize
+			_displayBounds.Size.X * _cellSize,
+			_displayBounds.Size.Y * _cellSize
 		);
 
 		_mapOrigin = (_map.Size - mapSize) / 2f;
@@ -354,8 +465,11 @@ public partial class ExplorationMap : CanvasLayer
 				}
 
 				_map.DrawLine(
-					start, end,
-					new Color("#9c8867"), 1.5f);
+					start,
+					end,
+					new Color("#9c8867"),
+					1.5f
+				);
 			}
 		}
 
@@ -365,41 +479,63 @@ public partial class ExplorationMap : CanvasLayer
 			Vector2 center = CellToMap(cell) +
 				Vector2.One * (_cellSize / 2f);
 
-			float radius = Mathf.Max(5f, _cellSize * 0.65f);
+			float radius = Mathf.Clamp(
+				_cellSize * 0.45f,
+				4f,
+				12f
+			);
 
 			Color gold = new Color("#e2b96d");
 
 			_map.DrawLine(
 				center + new Vector2(-radius, -radius),
 				center + new Vector2(radius, radius),
-				gold, 3f, true);
+				gold,
+				3f,
+				true
+			);
 
 			_map.DrawLine(
 				center + new Vector2(-radius, radius),
 				center + new Vector2(radius, -radius),
-				gold, 3f, true);
+				gold,
+				3f,
+				true
+			);
 		}
 
-		// Posición del jugador
+		// Posicion del jugador
 		Vector2 playerPosition = CellToMap(_playerCell) +
 			Vector2.One * (_cellSize / 2f);
 
-		float playerRadius = Mathf.Max(4f, _cellSize * 0.5f);
+		float playerRadius = Mathf.Clamp(
+			_cellSize * 0.30f,
+			4f,
+			9f
+		);
 
+		// Resplandor
 		_map.DrawCircle(
 			playerPosition,
 			playerRadius * 2.2f,
-			new Color(1f, 0.95f, 0.8f, 0.12f));
+			new Color(1f, 0.95f, 0.8f, 0.12f)
+		);
 
+		// Punto central
 		_map.DrawCircle(
 			playerPosition,
 			playerRadius,
-			new Color("#fff4d6"));
+			new Color("#fff4d6")
+		);
 	}
+
+	// ==========================================
+	// MARCAS PERSONALES
+	// ==========================================
 
 	private void OnMapInput(InputEvent @event)
 	{
-		if (!_open)
+		if (!_open || _cellSize <= 0f)
 			return;
 
 		if (@event is not InputEventMouseButton mouse)
@@ -415,19 +551,30 @@ public partial class ExplorationMap : CanvasLayer
 		Vector2I cell = new Vector2I(
 			Mathf.FloorToInt(position.X),
 			Mathf.FloorToInt(position.Y)
-		) + _bounds.Position;
+		) + _displayBounds.Position;
 
 		if (!_explored.Contains(cell))
 			return;
 
 		if (_marks.Contains(cell))
+		{
 			_marks.Remove(cell);
+		}
 		else
+		{
 			_marks.Add(cell);
+
+			// Completa el entrenamiento del mapa.
+			HasPlacedMark = true;
+		}
 
 		_map.QueueRedraw();
 		_map.AcceptEvent();
 	}
+
+	// ==========================================
+	// LIMPIEZA
+	// ==========================================
 
 	public override void _ExitTree()
 	{

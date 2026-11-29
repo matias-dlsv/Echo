@@ -47,6 +47,7 @@ layout_mode = 2
 text = "Moverse ............ WASD / Flechas
 ECHO ............... Espacio
 Interactuar ........ E
+Mapa ............... M
 Pausa .............. P
 Menú principal ..... Backspace
 Salir del juego .... ESC"

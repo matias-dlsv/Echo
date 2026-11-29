@@ -38,6 +38,7 @@
 [ext_resource type="Texture2D" uid="uid://cas3mmmgh2oh" path="res://assets/art/runes/rune_star_carved.png" id="38_txiyo"]
 [ext_resource type="Texture2D" uid="uid://bgrm8837p7a4p" path="res://assets/art/runes/rune_binding_carved.png" id="39_l4nsa"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="42_ye2kf"]
+[ext_resource type="Script" uid="uid://c3dvk2sf2csit" path="res://scripts/ExplorationMap.cs" id="46_lbqyf"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Chest.tscn" id="chest_scene"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Skeleton.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Slime.tscn" id="enemy_slime"]
@@ -1222,3 +1223,7 @@ position = Vector2(-280, -40)
 
 [node name="Route2" type="Marker2D" parent="Slime" unique_id=882788511]
 position = Vector2(360, 40)
+
+[node name="ExplorationMap" type="CanvasLayer" parent="." unique_id=201548319 node_paths=PackedStringArray("Terrain")]
+script = ExtResource("46_lbqyf")
+Terrain = NodePath("../TileMapLayer")

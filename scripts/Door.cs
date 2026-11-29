@@ -13,6 +13,7 @@ public partial class Door : Interactable
 
 	// Condiciones configurables
 	[Export] public bool RequiresEchoTraining = false;
+	[Export] public bool RequiresMapTraining = false;
 	[Export] public bool RequiresKey = false;
 	[Export] public bool RequiresCrystals = false;
 
@@ -32,10 +33,38 @@ public partial class Door : Interactable
 		if (RequiresEchoTraining && !Player.CompletedEchoTraining)
 		{
 			messages.ShowMessage(
-				"Descubre tu poder",
-				"Utiliza el ECHO",
-				"Utiliza tus 3 ECHOS para desbloquear esta puerta.");
+				 "Descubre tu poder",
+					"Utiliza el ECHO",
+					"Utiliza tus 3 ECHOS para desbloquear esta puerta.\n\n" +
+					"Presiona SPACE para activar el ECHO.");
 			return;
+		}
+		// Tutorial del mapa
+		if (RequiresMapTraining)
+		{
+			ExplorationMap map = GetTree()
+				.GetFirstNodeInGroup("exploration_map")
+				as ExplorationMap;
+
+			if (map == null)
+			{
+				GD.PushError(
+					"Door: falta ExplorationMap en el nivel.");
+				return;
+			}
+
+			if (!map.CompletedMapTraining)
+			{
+				messages.ShowMessage(
+					"El mapa del templo",
+					"No pierdas tu camino",
+					"Presiona M para abrir el mapa. " +
+					"Haz clic en una zona explorada para " +
+					"colocar una X. Cierra el mapa con M " +
+					"y vuelve a abrir esta puerta.");
+
+				return;
+			}
 		}
 
 		// 2. Nivel 3: comprobar cristales

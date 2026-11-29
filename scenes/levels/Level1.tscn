@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://d245bs3rbm8gf" path="res://scenes/objects/Cobweb.tscn" id="9_b5f6u"]
 [ext_resource type="Script" uid="uid://cs3ts5byaqa0c" path="res://scripts/LevelController.cs" id="13_mswub"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="14_hybxs"]
+[ext_resource type="Script" uid="uid://c3dvk2sf2csit" path="res://scripts/ExplorationMap.cs" id="18_j7nyf"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Chest.tscn" id="chest_scene"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Skeleton.tscn" id="enemy_skeleton"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Slime.tscn" id="enemy_slime"]
@@ -716,7 +717,7 @@ texture = SubResource("GradientTexture2D_maugy")
 texture_scale = 10.0
 
 [node name="Dog10" parent="." unique_id=109612920 instance=ExtResource("4_b5f6u")]
-position = Vector2(743, -292)
+position = Vector2(780, -334)
 Speed = 200.0
 AttackReach = 60.0
 AttackDepth = 28.0
@@ -728,7 +729,7 @@ AttackReach = 60.0
 AttackDepth = 28.0
 
 [node name="Dog14" parent="." unique_id=1594064235 instance=ExtResource("4_b5f6u")]
-position = Vector2(418, -261)
+position = Vector2(323, -328)
 Speed = 200.0
 AttackReach = 60.0
 AttackDepth = 28.0
@@ -849,3 +850,7 @@ position = Vector2(-225, 0)
 
 [node name="Route2" type="Marker2D" parent="Slime" unique_id=320650500]
 position = Vector2(225, 0)
+
+[node name="ExplorationMap" type="CanvasLayer" parent="." unique_id=1810914420 node_paths=PackedStringArray("Terrain")]
+script = ExtResource("18_j7nyf")
+Terrain = NodePath("../TileMapLayer")
