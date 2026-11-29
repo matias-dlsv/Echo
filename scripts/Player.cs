@@ -136,6 +136,20 @@ public partial class Player : CharacterBody2D
 		shake.TweenProperty(camera, "offset", Vector2.Zero, 0.05f);
 	}
 
+	// ---- Cinemáticas de interacción (ver Cinematic) ----
+	public Camera2D Camera => GetNode<Camera2D>("Camera2D");
+
+	// Con el juego pausado, el sprite y la cámara deben seguir funcionando
+	public void SetCinematic(bool on)
+	{
+		var mode = on ? ProcessModeEnum.Always : ProcessModeEnum.Inherit;
+		GetNode<AnimatedSprite2D>("AnimatedSprite2D").ProcessMode = mode;
+		Camera.ProcessMode = mode;
+	}
+
+	// Anima al jugador mirando hacia dir, corriendo o quieto
+	public void Face(Vector2 dir, bool moving) => _state.UpdateAnimation(moving, dir, 1f);
+
 	// Un Checkpoint guarda dónde reapareces
 	public void SetCheckpoint(Vector2 globalPos) => _state.SetCheckpoint(globalPos);
 

@@ -1,4 +1,5 @@
 using Godot;
+using System.Threading.Tasks;
 
 // Antorcha = checkpoint. Se enciende una sola vez con E: guarda la partida, marca dónde reapareces
 // y deja una luz permanente. Alrededor hay una zona segura (SafeRadius, con un anillo de luz en el borde):
@@ -11,8 +12,12 @@ public partial class Torch : Interactable
 	[Export] public float LightEnergy = 2.0f;
 	[Export] public float RingEnergy = 0.8f;
 	[Export] public bool ExplainOnLight = false;  // tutorial: la primera antorcha explica qué hace
+	[Export] public float StandDistance = 90f;    // cinemática: a cuántos px al costado se para el jugador
+	[Export] public float CinematicZoom = 1.6f;
+	[Export] public Vector2 FocusOffset = new(0f, -40f);  // punto al que mira la cámara, desde la base del brasero
 
 	private const int LitFrames = 4;      // la hoja tiene 1 cuadro apagado y 4 con llama
+	private const float LightDelay = 0.5f;  // segundos entre que prende la llama y sale la luz
 	private const float FrameRate = 8f;   // cuadros de llama por segundo
 	private const float EdgeBand = 8f;    // margen fuera del borde donde los enemigos ya no avanzan hacia dentro
 	private const float PushOutSpeed = 150f;  // velocidad con que se saca a un enemigo que quedó dentro
@@ -27,9 +32,10 @@ public partial class Torch : Interactable
 	private float _lightFactor;  // 0 = luz apagada, 1 = plena (sube al encender)
 	private float _time;
 	private Tween _igniteTween;
+	private bool _used;  // ya se usó: evita interactuar otra vez mientras corre la cinemática (Lit aún es false)
 
 	protected override string DefaultPrompt => "Presiona E para encender";
-	protected override bool CanInteract => !Lit;
+	protected override bool CanInteract => !Lit && !_used;
 
 	public override void _Ready()
 	{
@@ -89,23 +95,27 @@ public partial class Torch : Interactable
 		return false;
 	}
 
-	// Corrige la velocidad de un enemigo para que no entre a ninguna zona segura: contra el borde se desliza
-	// por fuera (se quita la parte de la velocidad que apunta hacia dentro) y si ya está dentro se le empuja hacia fuera.
+	// Corrige la velocidad de un enemigo para que no entre a ninguna zona segura
 	public static Vector2 KeepOut(SceneTree tree, Vector2 position, Vector2 velocity)
 	{
 		foreach (Node node in tree.GetNodesInGroup("torches"))
-		{
-			if (node is not Torch { Lit: true } torch) continue;
+			if (node is Torch { Lit: true } torch)
+				velocity = PushOut(position, velocity, torch.GlobalPosition, torch.SafeRadius);
+		return velocity;
+	}
 
-			Vector2 away = position - torch.GlobalPosition;
-			float distance = away.Length();
-			if (distance > torch.SafeRadius + EdgeBand) continue;
+	// Contra el borde de un círculo (centro, radio) se desliza por fuera (se quita la parte de la velocidad
+	// que apunta hacia dentro) y si ya está dentro se le empuja hacia fuera. También lo usa Chest.
+	public static Vector2 PushOut(Vector2 position, Vector2 velocity, Vector2 center, float radius)
+	{
+		Vector2 away = position - center;
+		float distance = away.Length();
+		if (distance > radius + EdgeBand) return velocity;
 
-			Vector2 normal = distance > 1f ? away / distance : Vector2.Down;
-			float inward = velocity.Dot(normal);
-			if (inward < 0f) velocity -= normal * inward;
-			if (distance < torch.SafeRadius) velocity += normal * PushOutSpeed;
-		}
+		Vector2 normal = distance > 1f ? away / distance : Vector2.Down;
+		float inward = velocity.Dot(normal);
+		if (inward < 0f) velocity -= normal * inward;
+		if (distance < radius) velocity += normal * PushOutSpeed;
 		return velocity;
 	}
 
@@ -123,9 +133,8 @@ public partial class Torch : Interactable
 			}
 		}
 
-		// Encender la antorcha actual.
-		Tween rise = SetLit(animate: true);
-
+		// Guardar al tiro; la llama se enciende recién cuando el jugador ya está a su lado
+		_used = true;
 		Vector2 spawn = _spawn.GlobalPosition;
 		Player.SetCheckpoint(spawn);
 
@@ -133,19 +142,25 @@ public partial class Torch : Interactable
 		save.MarkTorchLit(this);
 		save.SaveCheckpoint(spawn);
 
-		GetNode<AudioManager>("/root/AudioManager")
-			.PlaySound(IgniteSound, IgniteVolumeDb);
-
-		ShowCornerIcon();
-
-		// Mantener el mensaje original del tutorial.
-		if (ExplainOnLight)
-			rise.TweenCallback(Callable.From(() => MessageBox.Of(this).ShowMessage(
-				"Antorcha encendida",
-				"Tu progreso queda guardado",
-				"Si mueres, volverás a la última antorcha que encendiste. Las criaturas no pueden entrar al círculo de luz.")));
+		_ = Cinematic.Play(this, Player, GlobalPosition + FocusOffset, CinematicZoom, StandDistance, Ignite);
 	}
 
+	// Parte de la cinemática: la llama sube, suena, aparece el ícono y (en el tutorial) el mensaje
+	private async Task Ignite()
+	{
+		Tween rise = SetLit(animate: true);
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(IgniteSound, IgniteVolumeDb);
+		ShowCornerIcon();
+		await ToSignal(rise, Tween.SignalName.Finished);
+
+		if (ExplainOnLight)
+			await Cinematic.ShowMessage(this,
+				"Antorcha encendida",
+				"Tu progreso queda guardado",
+				"Si mueres, volverás a la última antorcha que encendiste. Las criaturas no pueden entrar al círculo de luz.");
+		else
+			await Cinematic.Wait(this, 0.4);
+	}
 
 	// Deja la antorcha encendida. También lo usa SaveGame al continuar (sin animación).
 	
@@ -154,6 +169,7 @@ public partial class Torch : Interactable
 		_igniteTween?.Kill();
 
 		Lit = true;
+		_used = true;
 
 		_light.Enabled = true;
 		_ring.Enabled = true;
@@ -166,7 +182,9 @@ public partial class Torch : Interactable
 
 		_lightFactor = 0f;
 
+		// Primero prende la llama y, un momento después, sale la luz
 		_igniteTween = CreateTween();
+		_igniteTween.TweenInterval(LightDelay);
 
 		_igniteTween.TweenMethod(
 			Callable.From<float>(v => _lightFactor = v),
@@ -187,6 +205,7 @@ public partial class Torch : Interactable
 
 		// Permitir que vuelva a encenderse.
 		Lit = false;
+		_used = false;
 
 		// Restaurar apariencia apagada.
 		_lightFactor = 0f;
@@ -228,7 +247,7 @@ public partial class Torch : Interactable
 	// Ícono de la antorcha en la esquina superior derecha: aparece, se queda un momento y se desvanece
 	private void ShowCornerIcon()
 	{
-		var layer = new CanvasLayer { Layer = 90 };
+		var layer = new CanvasLayer { Layer = 90, ProcessMode = ProcessModeEnum.Always };  // se anima aunque el juego esté pausado
 		GetTree().CurrentScene.AddChild(layer);
 
 		var icon = new TextureRect

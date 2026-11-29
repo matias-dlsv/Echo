@@ -1,4 +1,5 @@
 using Godot;
+using System.Threading.Tasks;
 
 // Puerta de salida: pide las llaves del nivel, hace un fundido a negro y carga el siguiente nivel.
 public partial class ExitDoor : Interactable
@@ -7,6 +8,10 @@ public partial class ExitDoor : Interactable
 
 	[Export(PropertyHint.File, "*.tscn")]
 	public string NextScene = "";
+
+	[Export] public float StandDistance = 130f;  // cinemática: a cuántos px al costado se para el jugador
+	[Export] public float CinematicZoom = 1.8f;
+	[Export] public Texture2D KeyTexture;  // la llave que vuela al candado (hoja del tileset)
 
 	[Export] public float FadeTime = 1.0f;
 	[Export] public float TextHoldTime = 1.5f;
@@ -40,7 +45,32 @@ public partial class ExitDoor : Interactable
 			return;
 		}
 
-		CompleteLevel();
+		_completingLevel = true;  // no se puede interactuar dos veces
+		_ = Cinematic.Play(this, Player, _lock.GlobalPosition, CinematicZoom, StandDistance, async () =>
+		{
+			await FlyKey();
+			_completingLevel = false;  // CompleteLevel lo vuelve a marcar
+			await CompleteLevel();
+		}, lightFocus: true);
+	}
+
+	// Una llave sale del jugador y vuela hasta el candado
+	private async Task FlyKey()
+	{
+		var key = new Sprite2D
+		{
+			Texture = new AtlasTexture { Atlas = KeyTexture, Region = new Rect2(145.6f, 147f, 14.4f, 13f) },
+			TextureFilter = TextureFilterEnum.Nearest,
+			Scale = Vector2.One * 3f,
+			ZIndex = 10,
+			GlobalPosition = Player.GlobalPosition + new Vector2(0f, -20f)
+		};
+		GetTree().CurrentScene.AddChild(key);
+
+		Tween fly = Cinematic.NewTween(this);
+		fly.TweenProperty(key, "global_position", _lock.GlobalPosition, 0.6f);
+		await ToSignal(fly, Tween.SignalName.Finished);
+		key.QueueFree();
 	}
 
 	// Aviso cuando faltan llaves
@@ -57,7 +87,7 @@ public partial class ExitDoor : Interactable
 	}
 
 	// Completar nivel (también lo usa el cheat F1): pantalla negra con "Nivel completado" y carga del siguiente
-	public async void CompleteLevel()
+	public async Task CompleteLevel()
 	{
 		if (_completingLevel)
 			return;
