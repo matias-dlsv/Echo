@@ -19,7 +19,7 @@ Todos los archivos están en `assets/audio/`.
 | Llaves y puertas | `objects/key_pickup.ogg`, `objects/door_*.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
 | Checkpoint | `objects/checkpoint.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | Antorcha | `objects/torch_ignite.ogg` | [flare ignition](https://opengameart.org/content/flare-ignition) (convertido de FLAC a OGG) | POR CONFIRMAR | CC0 (por confirmar) |
-| Cofre | `objects/chest_open.wav` | Sintetizado para el juego (script propio) | Equipo | Propio |
+| Cofre | `objects/chest_open.wav` | [Open chest](https://opengameart.org/content/open-chest) (recortado a 1.3 s con fundido final) | spookymodem | CC-BY 3.0 |
 
 ## Créditos de arte
 
@@ -27,3 +27,5 @@ Todos los archivos están en `assets/audio/`.
 | --- | --- | --- | --- | --- |
 | Candado de la puerta de salida | `assets/art/padlock/old_padlock_grey.png` | [Pixel Art Padlock Pack - Animated](https://karsiori.itch.io/pixel-art-padlock-pack-animated) (Old Padlock, GREY) | karsiori | CC0 |
 | Brasero de las antorchas | `assets/art/torch/brazier.png` | [Brazier giff pixelart](https://opengameart.org/content/brazier-giff-pixelart) (se quitó la llama para el brasero apagado) | trexman1234 | CC-BY 4.0 |
+| Cofre | `assets/art/chest/chest_sheet.png` | [Chest animation](https://opengameart.org/node/139208) | saint11 | CC0 |
+| Pergamino del letrero | `assets/art/sign/parchment.png` | [Pixel art dungeon items](https://opengameart.org/content/pixel-art-dungeon-items) (recorte del pergamino con borde negro) | SpinachChicken | CC0 |
