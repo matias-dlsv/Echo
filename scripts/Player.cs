@@ -27,6 +27,7 @@ public partial class Player : CharacterBody2D
 	// ---- Lo que leen otros scripts ----
 	public bool IsEchoBoosted => _echo != null && _echo.IsBoosted;  // el esqueleto se congela con esta luz
 	public bool IsDying => _isDying;
+	public EchoController Echo => _echo;  // el HUD lee su enfriamiento
 
 	// Pies del jugador: los enemigos miden el ataque y la profundidad desde aquí.
 	// El origen está en el centro del cuerpo; los pies quedan 25 px más abajo (sprite de 32 px a escala 5).
@@ -88,6 +89,13 @@ public partial class Player : CharacterBody2D
 	{
 		if (_isDying)
 			return;
+
+		if (!_echo.IsReady)
+		{
+			_echo.Deny();
+			_audio.PlayEchoDenied();
+			return;
+		}
 
 		bool loud = _echo.Activate();
 		if (loud) _audio.PlayEcho();
@@ -199,8 +207,8 @@ public partial class Player : CharacterBody2D
 				_tutorialDeathTipShown = true;
 
 				MessageBox.Of(this).ShowMessage(
-					"USA EL ECHO A TU FAVOR",
-					"CONSEJO DE SUPERVIVENCIA",
+					"Usa el ECHO a tu favor",
+					"Consejo de supervivencia",
 					"El tercer ECHO genera un sonido que atrae a las criaturas. Úsalo para alejarlas de tu camino y escapar."
 				);
 			}

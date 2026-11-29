@@ -12,9 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://cfnh24ow705cm" path="res://scenes/objects/RunePuzzle.tscn" id="10_15ie6"]
 [ext_resource type="PackedScene" uid="uid://d245bs3rbm8gf" path="res://scenes/objects/Cobweb.tscn" id="11_c5wr5"]
 [ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="12_12af4"]
-[ext_resource type="Script" uid="uid://duu42bgvtm2v2" path="res://scripts/KeyCounter.cs" id="13_8e4a6"]
 [ext_resource type="Script" uid="uid://bipaj2soetvo7" path="res://scripts/CrystalCounter.cs" id="13_nnj4a"]
-[ext_resource type="Script" uid="uid://xe5ynmby5bll" path="res://scripts/EchoCounter.cs" id="14_okxo1"]
 [ext_resource type="Script" uid="uid://cs3ts5byaqa0c" path="res://scripts/LevelController.cs" id="15_k0rhr"]
 [ext_resource type="PackedScene" uid="uid://dybtnbya1x8tb" path="res://scenes/objects/RuneTile.tscn" id="16_18erd"]
 [ext_resource type="Texture2D" uid="uid://dy1j66ylmyu4m" path="res://assets/art/runes/rune_ice_glow.png" id="17_15ie6"]
@@ -52,6 +50,7 @@
 [ext_resource type="Texture2D" uid="uid://bgrm8837p7a4p" path="res://assets/art/runes/rune_binding_carved.png" id="41_j6ibo"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="42_xboit"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="hud_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_peg2e")
@@ -2228,45 +2227,27 @@ scale = Vector2(1.6, 1.6)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1847125468]
 
+[node name="Hud" parent="HUD" instance=ExtResource("hud_scene")]
+TotalKeys = 1
+
 [node name="CrystalCounter" type="Label" parent="HUD" unique_id=1000360149 node_paths=PackedStringArray("CrystalBlue", "CrystalYellow", "CrystalPurple")]
 offset_left = 20.0
-offset_top = 20.0
+offset_top = 135.0
 offset_right = 228.0
-offset_bottom = 43.0
+offset_bottom = 158.0
 theme_override_fonts/font = ExtResource("12_12af4")
-text = "CRYSTALS: 0/3"
+text = "Cristales: 0/3"
 script = ExtResource("13_nnj4a")
 CrystalBlue = NodePath("../../CrystalBlue")
 CrystalYellow = NodePath("../../CrystalYellow")
 CrystalPurple = NodePath("../../CrystalPurple")
 
-[node name="KeyCounter" type="Label" parent="HUD" unique_id=1116107584 node_paths=PackedStringArray("Player")]
-offset_left = 20.0
-offset_top = 37.0
-offset_right = 228.0
-offset_bottom = 77.55173
-theme_override_fonts/font = ExtResource("12_12af4")
-theme_override_font_sizes/font_size = 16
-text = "KEYS: 0/3"
-script = ExtResource("13_8e4a6")
-Player = NodePath("../../CharacterBody2D")
-TotalKeys = 1
 
-[node name="EchoCounter" type="Label" parent="HUD" unique_id=2072028977 node_paths=PackedStringArray("Player")]
-offset_left = 20.0
-offset_top = 55.0
-offset_right = 272.0
-offset_bottom = 94.0
-theme_override_fonts/font = ExtResource("12_12af4")
-theme_override_font_sizes/font_size = 16
-text = "ECHO: 0/3"
-script = ExtResource("14_okxo1")
-Player = NodePath("../../CharacterBody2D")
 
 [node name="WelcomeSign" parent="." instance=ExtResource("sign_scene")]
 position = Vector2(4010, 3580)
-Title = "EL ÚLTIMO ECO"
-Subtitle = "DESPIERTA LOS TRES CRISTALES"
+Title = "El último eco"
+Subtitle = "Despierta los tres cristales"
 Body = "Tres cristales mantienen sellado el camino hacia la llave. Descubre sus runas, despierta su poder y consigue la llave para escapar del templo."
 
 [node name="LevelController" type="Node" parent="." unique_id=738670598]

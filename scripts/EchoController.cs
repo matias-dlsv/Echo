@@ -6,11 +6,16 @@ public partial class EchoController : PointLight2D
 {
 	[Signal]
 	public delegate void EchoActivatedEventHandler(Vector2 origin, float radius);
+	[Signal]
+	public delegate void EchoDeniedEventHandler();  // se apretó el ECHO durante el enfriamiento
 	[Export] public float[] LightBoostMultipliers = { 1.5f, 2.5f, 4.0f };
 	[Export] public float BoostDuration = 1.0f;
 	[Export] public float TransitionTime = 0.15f;
 	[Export] public int LoudEchoIndex = 2;            // cuál echo hace ruido (0 = primero, 2 = tercero)
 	[Export] public float LightRadiusPerScale = 123f; // px globales de luz por cada 1.0 de TextureScale (estimación)
+	[Export] public float ShortCooldown = 1.5f;       // espera tras el 1.º y el 2.º echo
+	[Export] public float LongCooldown = 5f;          // espera tras el 3.º (el ruidoso)
+	[Export] public float WaveTime = 0.8f;            // lo que tarda la onda en llegar al borde
 
 	// true mientras dura un echo que hace ruido
 	public bool IsEchoLoud { get; private set; }
@@ -24,6 +29,15 @@ public partial class EchoController : PointLight2D
 	private float _baseScale = 1f;
 	private int _chargeIndex;
 	public int EchoCount => _chargeIndex;
+
+	// Enfriamiento: 1 = listo, 0 = recién usado
+	public bool IsReady => _cooldownLeft <= 0f;
+	public float CooldownRatio => _cooldownTotal <= 0f ? 1f : 1f - Mathf.Clamp(_cooldownLeft / _cooldownTotal, 0f, 1f);
+	private float _cooldownLeft;
+	private float _cooldownTotal;
+
+	private PointLight2D _wave;  // anillo de luz que se expande con cada echo
+	private Tween _waveTween;
 	// Cuenta los ECHOS utilizados desde el último reinicio
 	public int TotalEchoesUsed { get; private set; } = 0;
 
@@ -34,7 +48,16 @@ public partial class EchoController : PointLight2D
 	public override void _Ready()
 	{
 		_baseScale = TextureScale;
+		CreateWave();
 	}
+
+	public override void _Process(double delta)
+	{
+		if (_cooldownLeft > 0f) _cooldownLeft -= (float)delta;
+	}
+
+	// Avisa que se apretó el ECHO sin estar listo (sonido e ícono parpadeando)
+	public void Deny() => EmitSignal(SignalName.EchoDenied);
 
 	// Lanza el siguiente echo. Devuelve true si este echo hace ruido.
 	public bool Activate()
@@ -54,6 +77,12 @@ public partial class EchoController : PointLight2D
 		_tween.TweenProperty(this, "texture_scale", _baseScale, TransitionTime * 2);
 		_tween.TweenCallback(Callable.From(() => { IsEchoLoud = false; }));
 
+		// Enfriamiento corto entre ecos y largo tras el último del ciclo
+		_cooldownTotal = _chargeIndex == LightBoostMultipliers.Length - 1 ? LongCooldown : ShortCooldown;
+		_cooldownLeft = _cooldownTotal;
+
+		StartWave(echoRadius, loud);
+
 		_chargeIndex = (_chargeIndex + 1) % LightBoostMultipliers.Length;
 		TotalEchoesUsed++;
 		return loud;
@@ -66,6 +95,59 @@ public partial class EchoController : PointLight2D
 		TextureScale = _baseScale;
 		IsEchoLoud = false;
 		_chargeIndex = 0;
+		_cooldownLeft = 0f;
+		_waveTween?.Kill();
+		_wave.Enabled = false;
+	}
+
+	// Luz con forma de anillo (negro al centro, borde claro): al crecer parece una onda de sonar
+	private void CreateWave()
+	{
+		var gradient = new Gradient
+		{
+			Offsets = new[] { 0f, 0.7f, 0.85f, 1f },
+			Colors = new[] { Colors.Black, Colors.Black, Colors.White, Colors.Black }
+		};
+		var texture = new GradientTexture2D
+		{
+			Gradient = gradient,
+			Fill = GradientTexture2D.FillEnum.Radial,
+			FillFrom = new Vector2(0.5f, 0.5f),
+			FillTo = new Vector2(1f, 0.5f),
+			Width = 256,
+			Height = 256
+		};
+
+		_wave = new PointLight2D
+		{
+			Texture = texture,
+			Enabled = false,
+			ShadowEnabled = ShadowEnabled,
+			ShadowFilter = ShadowFilter,
+			RangeItemCullMask = RangeItemCullMask,
+			ShadowItemCullMask = ShadowItemCullMask
+		};
+		AddChild(_wave);
+	}
+
+	// La onda nace en el jugador y llega al radio del echo mientras se apaga; la ruidosa es roja y más fuerte
+	private void StartWave(float radius, bool loud)
+	{
+		_waveTween?.Kill();
+
+		// Radio en px globales = mitad de la textura (128) * escala de la luz * escala del jugador; el anillo brilla al 85 %
+		float fullScale = radius / (0.85f * 128f * Mathf.Abs(GlobalScale.X));
+		_wave.Color = loud ? new Color(1f, 0.35f, 0.25f) : new Color(1f, 0.85f, 0.55f);
+		float energy = loud ? 2.5f : 1.5f;
+
+		_wave.TextureScale = fullScale * 0.1f;
+		_wave.Energy = energy;
+		_wave.Enabled = true;
+
+		_waveTween = CreateTween().SetParallel();
+		_waveTween.TweenProperty(_wave, "texture_scale", fullScale, WaveTime).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+		_waveTween.TweenProperty(_wave, "energy", 0f, WaveTime);
+		_waveTween.Chain().TweenCallback(Callable.From(() => _wave.Enabled = false));
 	}
 
 	private void KillTween()

@@ -20,6 +20,6 @@ public partial class CrystalCounter : Label
 		if (CrystalPurple != null && CrystalPurple.IsActivated)
 			activated++;
 
-		Text = $"CRYSTALS: {activated}/3";
+		Text = $"Cristales: {activated}/3";
 	}
 }

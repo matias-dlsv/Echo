@@ -34,6 +34,10 @@ public partial class AudioController : Node
 		_echoSound?.Play();
 	}
 
+	// Sonido corto y grave cuando se aprieta el ECHO en enfriamiento
+	public void PlayEchoDenied() =>
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(AudioManager.Focus, -4f, 0.5f);
+
 	public void PlayDeathHit() => GetNode<AudioManager>("/root/AudioManager").PlaySound(DeathHit);
 	public void PlayDeathFall() => GetNode<AudioManager>("/root/AudioManager").PlaySound(DeathFall);
 

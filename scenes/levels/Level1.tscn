@@ -9,9 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dxeylkog3hvit" path="res://scenes/objects/KeyPickup.tscn" id="7_p1hux"]
 [ext_resource type="PackedScene" uid="uid://duoopuih5wicf" path="res://scenes/objects/ExitDoor.tscn" id="8_of57s"]
 [ext_resource type="PackedScene" uid="uid://d245bs3rbm8gf" path="res://scenes/objects/Cobweb.tscn" id="9_b5f6u"]
-[ext_resource type="Script" uid="uid://duu42bgvtm2v2" path="res://scripts/KeyCounter.cs" id="10_tqoya"]
 [ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="10_wscrc"]
-[ext_resource type="Script" uid="uid://xe5ynmby5bll" path="res://scripts/EchoCounter.cs" id="12_mswub"]
 [ext_resource type="Script" uid="uid://cs3ts5byaqa0c" path="res://scripts/LevelController.cs" id="13_mswub"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="14_hybxs"]
 [ext_resource type="Script" path="res://scripts/NavigationBaker.cs" id="nav_baker"]
@@ -19,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/Slime.tscn" id="enemy_slime"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Chest.tscn" id="chest_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="hud_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_p1hux")
@@ -730,32 +729,14 @@ position = Vector2(1498, -197)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1020864727]
 
-[node name="KeyCounter" type="Label" parent="HUD" unique_id=1044547691 node_paths=PackedStringArray("Player")]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 228.0
-offset_bottom = 60.551723
-theme_override_fonts/font = ExtResource("10_wscrc")
-theme_override_font_sizes/font_size = 25
-text = "KEYS: 0/2"
-script = ExtResource("10_tqoya")
-Player = NodePath("../../CharacterBody2D")
+[node name="Hud" parent="HUD" instance=ExtResource("hud_scene")]
 TotalKeys = 2
 
-[node name="EchoCounter" type="Label" parent="HUD" unique_id=26803438 node_paths=PackedStringArray("Player")]
-offset_left = 20.0
-offset_top = 55.0
-offset_right = 272.0
-offset_bottom = 94.0
-theme_override_fonts/font = ExtResource("10_wscrc")
-theme_override_font_sizes/font_size = 25
-text = "ECHO: 0/3"
-script = ExtResource("12_mswub")
-Player = NodePath("../../CharacterBody2D")
+
 
 [node name="WelcomeSign" parent="." instance=ExtResource("sign_scene")]
 position = Vector2(660, 1180)
-Title = "UNA NUEVA ZONA"
+Title = "Una nueva zona"
 Subtitle = "Encuentra las 2 llaves"
 Body = "Ten cuidado con los monstruos y las trampas ocultas. Utiliza ECHO para descubrir el camino y avanzar con seguridad."
 

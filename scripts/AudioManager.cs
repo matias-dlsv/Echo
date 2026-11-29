@@ -17,7 +17,7 @@ public partial class AudioManager : Node
 	private static readonly AudioStream MenuMusic = Looped("res://assets/audio/music/menu_dark_cavern_ambient.ogg");
 	private static readonly AudioStream LevelMusic = Looped("res://assets/audio/music/level_dungeon_ambience.ogg");
 	private static readonly AudioStream Click = GD.Load<AudioStream>("res://assets/audio/ui/click.ogg");
-	private static readonly AudioStream Focus = GD.Load<AudioStream>("res://assets/audio/ui/focus.ogg");
+	public static readonly AudioStream Focus = GD.Load<AudioStream>("res://assets/audio/ui/focus.ogg");
 	public static readonly AudioStream LandingConfirm = GD.Load<AudioStream>("res://assets/audio/ui/landing_confirm.ogg");
 
 	private AudioStreamPlayer _music;
@@ -94,11 +94,11 @@ public partial class AudioManager : Node
 
 	// Sonido sin posición (interfaz, llaves, puertas): un reproductor temporal que se borra al terminar.
 	// Sin sonido asignado en el Inspector no hace nada (si no, el reproductor nunca terminaría).
-	public void PlaySound(AudioStream stream, float volumeDb = 0f)
+	public void PlaySound(AudioStream stream, float volumeDb = 0f, float pitch = 1f)
 	{
 		if (stream == null) return;
 
-		var player = new AudioStreamPlayer { Stream = stream, Bus = SfxBus, VolumeDb = volumeDb };
+		var player = new AudioStreamPlayer { Stream = stream, Bus = SfxBus, VolumeDb = volumeDb, PitchScale = pitch };
 		AddChild(player);
 		player.Finished += player.QueueFree;
 		player.Play();
