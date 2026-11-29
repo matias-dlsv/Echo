@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-// Guardado de partida (Autoload): escena, posición del último checkpoint, llaves recogidas y antorchas encendidas.
+// Guardado de partida (Autoload): escena, posición del último checkpoint, llaves recogidas, antorchas encendidas y mapa explorado.
 // Se guarda al tocar un checkpoint, al encender una antorcha y al entrar a un nivel. Lo hecho después no se guarda.
 public partial class SaveGame : Node
 {
@@ -62,6 +62,11 @@ public partial class SaveGame : Node
 		file.SetValue(Section, "position", position);
 		file.SetValue(Section, "keys", _collectedKeys.ToArray());
 		file.SetValue(Section, "torches", _litTorches.ToArray());
+		if (GetTree().GetFirstNodeInGroup("exploration_map") is ExplorationMap map)
+		{
+			file.SetValue(Section, "explored", map.GetExplored());
+			file.SetValue(Section, "marks", map.GetMarks());
+		}
 		file.Save(SavePath);
 	}
 
@@ -102,6 +107,15 @@ public partial class SaveGame : Node
 			else node?.QueueFree();
 			player.AddKey();
 			_collectedKeys.Add(path);
+		}
+
+		// El mapa vuelve a como estaba en el checkpoint
+		if (GetTree().GetFirstNodeInGroup("exploration_map") is ExplorationMap map)
+		{
+			var empty = new Godot.Collections.Array<Vector2I>();
+			map.Restore(
+				(Godot.Collections.Array<Vector2I>)file.GetValue(Section, "explored", empty),
+				(Godot.Collections.Array<Vector2I>)file.GetValue(Section, "marks", empty));
 		}
 
 		// Las antorchas ya encendidas siguen encendidas, sin animación ni sonido

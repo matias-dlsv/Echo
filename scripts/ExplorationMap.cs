@@ -1,3 +1,4 @@
+// Mapa de exploración del nivel: se revela al caminar, se abre con M y permite poner marcas.
 using Godot;
 using System.Collections.Generic;
 
@@ -129,7 +130,7 @@ public partial class ExplorationMap : CanvasLayer
 		title.OffsetTop = 20;
 		title.OffsetBottom = 80;
 
-		title.Text = "MAPA DEL TEMPLO";
+		title.Text = "Mapa del templo";
 
 		title.HorizontalAlignment =
 			HorizontalAlignment.Center;
@@ -193,8 +194,8 @@ public partial class ExplorationMap : CanvasLayer
 		_map.GuiInput += OnMapInput;
 		_map.Resized += () => _map.QueueRedraw();
 
-		// Instrucciones inferiores
-		Label footer = new Label();
+		// Pie: leyenda con los mismos íconos del mapa, y debajo los controles
+		var footer = new VBoxContainer();
 		_panel.AddChild(footer);
 
 		footer.SetAnchorsAndOffsetsPreset(
@@ -204,28 +205,65 @@ public partial class ExplorationMap : CanvasLayer
 		footer.OffsetRight = -40;
 		footer.OffsetTop = -125;
 		footer.OffsetBottom = -15;
+		footer.Alignment = BoxContainer.AlignmentMode.Center;
+		footer.AddThemeConstantOverride("separation", 14);
+		footer.MouseFilter = Control.MouseFilterEnum.Ignore;
 
-		footer.Text =
-			"● Tu posición    X Tu marca\n" +
-			"Clic: marcar / borrar\n" +
-			"M: cerrar mapa";
+		var legend = new HBoxContainer();
+		legend.Alignment = BoxContainer.AlignmentMode.Center;
+		legend.AddThemeConstantOverride("separation", 48);
+		footer.AddChild(legend);
 
-		footer.HorizontalAlignment =
-			HorizontalAlignment.Center;
+		AddLegendItem(legend, DrawPlayerIcon, "Tu posición");
+		AddLegendItem(legend, DrawMarkIcon, "Tu marca");
 
-		footer.VerticalAlignment =
-			VerticalAlignment.Center;
+		Label controls = new Label();
+		footer.AddChild(controls);
 
-		footer.AddThemeFontSizeOverride(
-			"font_size", 16);
-
-		footer.AddThemeColorOverride(
+		controls.Text = "Clic: poner o quitar marca    M: cerrar";
+		controls.HorizontalAlignment = HorizontalAlignment.Center;
+		controls.AddThemeFontSizeOverride("font_size", 14);
+		controls.AddThemeColorOverride(
 			"font_color", new Color("#bcb3c4"));
-
-		footer.MouseFilter =
-			Control.MouseFilterEnum.Ignore;
+		controls.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		_panel.Hide();
+	}
+
+	// Ítem de la leyenda: ícono dibujado con la misma función que el mapa + texto
+	private void AddLegendItem(
+		Control parent, System.Action<CanvasItem, Vector2, float> drawIcon, string text)
+	{
+		var item = new HBoxContainer();
+		item.AddThemeConstantOverride("separation", 12);
+		parent.AddChild(item);
+
+		var icon = new Control { CustomMinimumSize = new Vector2(28, 28) };
+		icon.MouseFilter = Control.MouseFilterEnum.Ignore;
+		icon.Draw += () => drawIcon(icon, icon.Size / 2f, 9f);
+		item.AddChild(icon);
+
+		var label = new Label { Text = text };
+		label.AddThemeFontSizeOverride("font_size", 14);
+		label.AddThemeColorOverride("font_color", new Color("#bcb3c4"));
+		label.MouseFilter = Control.MouseFilterEnum.Ignore;
+		item.AddChild(label);
+	}
+
+	// Jugador: punto claro con anillo oscuro y halo
+	private static void DrawPlayerIcon(CanvasItem canvas, Vector2 center, float radius)
+	{
+		canvas.DrawCircle(center, radius * 1.9f, new Color(1f, 0.95f, 0.8f, 0.15f));
+		canvas.DrawCircle(center, radius * 1.2f, new Color("#100e16"));
+		canvas.DrawCircle(center, radius, new Color("#fff4d6"));
+	}
+
+	// Marca: X dorada
+	private static void DrawMarkIcon(CanvasItem canvas, Vector2 center, float radius)
+	{
+		var gold = new Color("#e2b96d");
+		canvas.DrawLine(center + new Vector2(-radius, -radius), center + new Vector2(radius, radius), gold, 3f, true);
+		canvas.DrawLine(center + new Vector2(-radius, radius), center + new Vector2(radius, -radius), gold, 3f, true);
 	}
 
 	// ==========================================
@@ -485,23 +523,7 @@ public partial class ExplorationMap : CanvasLayer
 				12f
 			);
 
-			Color gold = new Color("#e2b96d");
-
-			_map.DrawLine(
-				center + new Vector2(-radius, -radius),
-				center + new Vector2(radius, radius),
-				gold,
-				3f,
-				true
-			);
-
-			_map.DrawLine(
-				center + new Vector2(-radius, radius),
-				center + new Vector2(radius, -radius),
-				gold,
-				3f,
-				true
-			);
+			DrawMarkIcon(_map, center, radius);
 		}
 
 		// Posicion del jugador
@@ -514,19 +536,7 @@ public partial class ExplorationMap : CanvasLayer
 			9f
 		);
 
-		// Resplandor
-		_map.DrawCircle(
-			playerPosition,
-			playerRadius * 2.2f,
-			new Color(1f, 0.95f, 0.8f, 0.12f)
-		);
-
-		// Punto central
-		_map.DrawCircle(
-			playerPosition,
-			playerRadius,
-			new Color("#fff4d6")
-		);
+		DrawPlayerIcon(_map, playerPosition, playerRadius);
 	}
 
 	// ==========================================
@@ -570,6 +580,30 @@ public partial class ExplorationMap : CanvasLayer
 
 		_map.QueueRedraw();
 		_map.AcceptEvent();
+	}
+
+	// ==========================================
+	// GUARDADO Y CHEAT
+	// ==========================================
+
+	// Lo usa SaveGame: celdas exploradas y marcas del jugador
+	public Godot.Collections.Array<Vector2I> GetExplored() => new(_explored);
+
+	public Godot.Collections.Array<Vector2I> GetMarks() => new(_marks);
+
+	// Lo usa SaveGame al continuar: devuelve el mapa al estado guardado
+	public void Restore(IEnumerable<Vector2I> explored, IEnumerable<Vector2I> marks)
+	{
+		_explored.UnionWith(explored);
+		_marks.UnionWith(marks);
+		_map?.QueueRedraw();
+	}
+
+	// Lo usa el cheat F6: explora todo el nivel
+	public void RevealAll()
+	{
+		_explored.UnionWith(_floor);
+		_map?.QueueRedraw();
 	}
 
 	// ==========================================
