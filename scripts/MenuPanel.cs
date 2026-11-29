@@ -12,6 +12,21 @@ public partial class MenuPanel : Control
 		_backButton = GetNode<Button>("Center/Panel/VBox/BackButton");
 		_backButton.Pressed += Close;
 		Hide();
+		KeepFocusInside(_backButton);
+	}
+
+	// Las flechas recorren los controles en orden y se detienen en los extremos (sin dar la vuelta)
+	protected void KeepFocusInside(params Control[] controls)
+	{
+		for (int i = 0; i < controls.Length; i++)
+		{
+			Control up = controls[Mathf.Max(i - 1, 0)];
+			Control down = controls[Mathf.Min(i + 1, controls.Length - 1)];
+			controls[i].FocusNeighborTop = controls[i].GetPathTo(up);
+			controls[i].FocusNeighborBottom = controls[i].GetPathTo(down);
+			controls[i].FocusNeighborLeft = controls[i].GetPathTo(controls[i]);
+			controls[i].FocusNeighborRight = controls[i].GetPathTo(controls[i]);
+		}
 	}
 
 	// El botón del menú abre el panel, y al cerrarlo el foco vuelve a ese botón

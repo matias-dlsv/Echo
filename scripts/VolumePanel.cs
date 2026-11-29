@@ -10,18 +10,38 @@ public partial class VolumePanel : MenuPanel
 	{
 		base._Ready();
 		_audio = GetNode<AudioManager>("/root/AudioManager");
-		Bind("Center/Panel/VBox/MusicSlider", AudioManager.MusicBus);
-		Bind("Center/Panel/VBox/SfxSlider", AudioManager.SfxBus);
+		Bind("Center/Panel/VBox/MusicSlider", "Center/Panel/VBox/MusicLabel", AudioManager.MusicBus, "Música");
+		Bind("Center/Panel/VBox/SfxSlider", "Center/Panel/VBox/SfxLabel", AudioManager.SfxBus, "Efectos");
+		KeepFocusInside(
+			GetNode<Control>("Center/Panel/VBox/MusicSlider"),
+			GetNode<Control>("Center/Panel/VBox/SfxSlider"),
+			GetNode<Control>("Center/Panel/VBox/BackButton"));
 	}
 
-	private void Bind(string path, string bus)
+	// Enlaza un deslizador con su bus y resalta su fila (etiqueta dorada y marcador) mientras tiene el foco
+	private void Bind(string sliderPath, string labelPath, string bus, string name)
 	{
-		var slider = GetNode<HSlider>(path);
+		var slider = GetNode<HSlider>(sliderPath);
+		var label = GetNode<Label>(labelPath);
 		slider.Value = _audio.GetVolume(bus);
 		slider.ValueChanged += value =>
 		{
 			_audio.SetVolume(bus, (float)value);
 			_audio.SaveVolumes();
 		};
+
+		void Highlight()
+		{
+			bool focused = slider.HasFocus();
+			label.Text = focused ? $"> {name} <" : name;
+			label.AddThemeColorOverride("font_color", focused ? Gold : Dim);
+			slider.Modulate = focused ? Colors.White : new Color(0.45f, 0.45f, 0.45f);
+		}
+		slider.FocusEntered += Highlight;
+		slider.FocusExited += Highlight;
+		Highlight();
 	}
+
+	private static readonly Color Gold = new(0.85f, 0.71f, 0.43f);
+	private static readonly Color Dim = new(0.5f, 0.48f, 0.45f);
 }
