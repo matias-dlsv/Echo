@@ -18,6 +18,8 @@
 [ext_resource type="Script" uid="uid://jamjipfwsqc" path="res://scripts/NavigationBaker.cs" id="nav_baker"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Sign.tscn" id="sign_scene"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Torch.tscn" id="torch_scene"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Jar.tscn" id="jar_scene"]
+[ext_resource type="PackedScene" path="res://scenes/objects/SpikeBarrier.tscn" id="barrier_scene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_p1hux")
@@ -572,41 +574,6 @@ scale = Vector2(5, 5)
 tile_map_data = PackedByteArray("AAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAANAAIAAAAGAAYAAFANAAMAAAAHAAYAAFAHABAAAAAHAAMAAAAGABAAAAAGAAMAAAAGAAAAAAAGAAYAAAAHAAAAAAAHAAYAAAAZAAAAAAAGAAYAAAAaAAAAAAAHAAYAAAANAPH/AAAGAAYAAFANAPL/AAAHAAYAAFAGAAsAAAAGAAYAAAAHAAsAAAAHAAYAAAAFAAoAAAABAAUAAGAFAAsAAAAAAAUAAGAIAAsAAAADAAUAAFAIAAoAAAACAAUAAFAFAAkAAAACAAUAAGAFAAgAAAADAAUAAGAIAAkAAAABAAUAAFAIAAgAAAAAAAUAAFAGAAgAAAACAAQAAAAHAAgAAAADAAQAAAAGAAkAAAAIAAcAAAAHAAkAAAAIAAcAAAAGAAoAAAAIAAcAAAAHAAoAAAAIAAcAAAA=")
 tile_set = SubResource("TileSet_maugy")
 
-[node name="Dog" parent="." unique_id=743155501 instance=ExtResource("4_b5f6u")]
-position = Vector2(466, 510)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog2" parent="." unique_id=65033551 instance=ExtResource("4_b5f6u")]
-position = Vector2(817, 583)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Route1" type="Marker2D" parent="Dog2" unique_id=1794940112]
-
-[node name="Route2" type="Marker2D" parent="Dog2" unique_id=817221588]
-position = Vector2(-500, 0)
-
-[node name="Dog3" parent="." unique_id=826237663 instance=ExtResource("4_b5f6u")]
-position = Vector2(203, 395)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog4" parent="." unique_id=1876691530 instance=ExtResource("4_b5f6u")]
-position = Vector2(210, 866)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog5" parent="." unique_id=357516386 instance=ExtResource("4_b5f6u")]
-position = Vector2(803, 955)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
 [node name="Door" parent="." unique_id=103686606 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
 position = Vector2(559, 58)
 rotation = -0.010955915
@@ -651,30 +618,6 @@ position = Vector2(-4.428986, 132.02039)
 [node name="Chest" parent="." unique_id=932884421 instance=ExtResource("chest_scene")]
 position = Vector2(1235, -521)
 
-[node name="Dog6" parent="." unique_id=639208676 instance=ExtResource("4_b5f6u")]
-position = Vector2(1359, -447)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog7" parent="." unique_id=1155292396 instance=ExtResource("4_b5f6u")]
-position = Vector2(1253, -331)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog8" parent="." unique_id=2024603120 instance=ExtResource("4_b5f6u")]
-position = Vector2(1374, -322)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog9" parent="." unique_id=693459986 instance=ExtResource("4_b5f6u")]
-position = Vector2(2550, -1075)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
 [node name="Door4" parent="." unique_id=1137359444 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
 position = Vector2(2085, 14)
 Destination = NodePath("Marker2D")
@@ -714,59 +657,6 @@ energy = 8.0
 texture = SubResource("GradientTexture2D_maugy")
 texture_scale = 10.0
 
-[node name="Dog10" parent="." unique_id=109612920 instance=ExtResource("4_b5f6u")]
-position = Vector2(780, -334)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog13" parent="." unique_id=809763318 instance=ExtResource("4_b5f6u")]
-position = Vector2(829, -632)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog14" parent="." unique_id=1594064235 instance=ExtResource("4_b5f6u")]
-position = Vector2(323, -328)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog15" parent="." unique_id=1705391622 instance=ExtResource("4_b5f6u")]
-position = Vector2(181, -680)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog16" parent="." unique_id=379308914 instance=ExtResource("4_b5f6u")]
-position = Vector2(608, -822)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Route1" type="Marker2D" parent="Dog16" unique_id=109236097]
-
-[node name="Route2" type="Marker2D" parent="Dog16" unique_id=1206553559]
-position = Vector2(350, 0)
-
-[node name="Route3" type="Marker2D" parent="Dog16" unique_id=1313369734]
-position = Vector2(350, 300)
-
-[node name="Route4" type="Marker2D" parent="Dog16" unique_id=185452250]
-position = Vector2(0, 300)
-
-[node name="Dog17" parent="." unique_id=1169725754 instance=ExtResource("4_b5f6u")]
-position = Vector2(210, -1161)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
-[node name="Dog18" parent="." unique_id=1759669631 instance=ExtResource("4_b5f6u")]
-position = Vector2(935, -989)
-Speed = 200.0
-AttackReach = 60.0
-AttackDepth = 28.0
-
 [node name="Door6" parent="." unique_id=895907299 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
 position = Vector2(2079, 82)
 Destination = NodePath("Marker2D")
@@ -775,30 +665,6 @@ LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door6" unique_id=17996425]
 position = Vector2(3, -138)
-
-[node name="Cobweb" parent="." unique_id=8426911 instance=ExtResource("9_b5f6u")]
-position = Vector2(747, 759)
-
-[node name="Cobweb2" parent="." unique_id=1076653876 instance=ExtResource("9_b5f6u")]
-position = Vector2(909, 600)
-
-[node name="Cobweb3" parent="." unique_id=2022156642 instance=ExtResource("9_b5f6u")]
-position = Vector2(588, 279)
-
-[node name="Cobweb4" parent="." unique_id=479267221 instance=ExtResource("9_b5f6u")]
-position = Vector2(508, -519)
-
-[node name="Cobweb5" parent="." unique_id=2121672953 instance=ExtResource("9_b5f6u")]
-position = Vector2(1013, -929)
-
-[node name="Cobweb6" parent="." unique_id=1204333179 instance=ExtResource("9_b5f6u")]
-position = Vector2(2283, -1072)
-
-[node name="Cobweb7" parent="." unique_id=869596321 instance=ExtResource("9_b5f6u")]
-position = Vector2(1732, -442)
-
-[node name="Cobweb8" parent="." unique_id=844819425 instance=ExtResource("9_b5f6u")]
-position = Vector2(1498, -197)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1020864727]
 
@@ -814,40 +680,189 @@ Body = "Ten cuidado con los monstruos y las trampas ocultas. Utiliza ECHO para d
 [node name="LevelController" type="Node" parent="." unique_id=1639612591]
 script = ExtResource("13_mswub")
 
-[node name="SpikeTrap" parent="." unique_id=1223865697 instance=ExtResource("14_hybxs")]
-position = Vector2(288.00003, -600)
+[node name="Dog" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(200, 330)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Route1" type="Marker2D" parent="Dog"]
+
+[node name="Route2" type="Marker2D" parent="Dog"]
+position = Vector2(600, 0)
+
+[node name="Dog2" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(880, 520)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Route1" type="Marker2D" parent="Dog2"]
+
+[node name="Route2" type="Marker2D" parent="Dog2"]
+position = Vector2(0, 660)
+
+[node name="Dog3" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(240, 750)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Dog4" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(250, -700)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Route1" type="Marker2D" parent="Dog4"]
+
+[node name="Route2" type="Marker2D" parent="Dog4"]
+position = Vector2(600, 0)
+
+[node name="Dog5" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(820, -1150)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Route1" type="Marker2D" parent="Dog5"]
+
+[node name="Route2" type="Marker2D" parent="Dog5"]
+position = Vector2(0, 300)
+
+[node name="Dog6" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(180, -560)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Dog7" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(2040, -980)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Route1" type="Marker2D" parent="Dog7"]
+
+[node name="Route2" type="Marker2D" parent="Dog7"]
+position = Vector2(0, 220)
+
+[node name="Dog8" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(1500, -440)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Route1" type="Marker2D" parent="Dog8"]
+
+[node name="Route2" type="Marker2D" parent="Dog8"]
+position = Vector2(180, 0)
+
+[node name="Dog9" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(1300, -110)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Dog10" parent="." instance=ExtResource("4_b5f6u")]
+position = Vector2(1500, 240)
+Speed = 200.0
+AttackReach = 60.0
+AttackDepth = 28.0
+
+[node name="Skeleton" parent="." instance=ExtResource("enemy_skeleton")]
+position = Vector2(560, -1000)
+
+[node name="Skeleton2" parent="." instance=ExtResource("enemy_skeleton")]
+position = Vector2(2450, -1120)
+
+[node name="Slime" parent="." instance=ExtResource("enemy_slime")]
+position = Vector2(1420, -290)
+
+[node name="Route1" type="Marker2D" parent="Slime"]
+
+[node name="Route2" type="Marker2D" parent="Slime"]
+position = Vector2(260, 0)
+
+[node name="Route3" type="Marker2D" parent="Slime"]
+position = Vector2(260, 160)
+
+[node name="Route4" type="Marker2D" parent="Slime"]
+position = Vector2(0, 160)
+
+[node name="SpikeTrap" parent="." instance=ExtResource("14_hybxs")]
+position = Vector2(256, -880)
 scale = Vector2(1.4, 1.4)
 
-[node name="SpikeTrap2" parent="." unique_id=962017013 instance=ExtResource("14_hybxs")]
-position = Vector2(672, -672)
+[node name="SpikeTrap2" parent="." instance=ExtResource("14_hybxs")]
+position = Vector2(400, -1024)
 scale = Vector2(1.4, 1.4)
 
-[node name="SpikeTrap4" parent="." unique_id=1052211301 instance=ExtResource("14_hybxs")]
-position = Vector2(480, -864)
-scale = Vector2(1.4, 1.4)
+[node name="SpikeBarrier1" parent="." instance=ExtResource("barrier_scene")]
+position = Vector2(1600, -1200)
+Height = 160.0
 
-[node name="SpikeTrap5" parent="." unique_id=1348631728 instance=ExtResource("14_hybxs")]
-position = Vector2(672, -1184)
-scale = Vector2(1.4, 1.4)
+[node name="SpikeBarrier2" parent="." instance=ExtResource("barrier_scene")]
+position = Vector2(1280, 160)
+Height = 160.0
+
+[node name="Cobweb" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(747, 759)
+
+[node name="Cobweb2" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(909, 600)
+
+[node name="Cobweb3" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(588, 279)
+
+[node name="Cobweb4" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(508, -519)
+
+[node name="Cobweb5" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(1013, -929)
+
+[node name="Cobweb6" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(2283, -1072)
+
+[node name="Cobweb7" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(1732, -442)
+
+[node name="Cobweb8" parent="." instance=ExtResource("9_b5f6u")]
+position = Vector2(1498, -197)
+
+[node name="Jar1" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(800, 920)
+
+[node name="Jar2" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(120, -800)
+
+[node name="Jar3" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(1960, -1000)
+
+[node name="Jar4" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(760, 120)
+
+[node name="Jar5" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(1680, 240)
+
+[node name="Jar6" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(960, -600)
+
+[node name="Jar7" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(1800, -240)
+
+[node name="Jar8" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(160, 520)
+
+[node name="Jar9" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(1240, -120)
+
+[node name="Jar10" parent="." instance=ExtResource("jar_scene")]
+position = Vector2(960, -840)
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=89813215 node_paths=PackedStringArray("Ground")]
 script = ExtResource("nav_baker")
 Ground = NodePath("../TileMapLayer")
-
-[node name="Skeleton" parent="." unique_id=949666938 instance=ExtResource("enemy_skeleton")]
-position = Vector2(1840, -1120)
-
-[node name="Skeleton2" parent="." unique_id=1447316960 instance=ExtResource("enemy_skeleton")]
-position = Vector2(451, -935)
-
-[node name="Slime" parent="." unique_id=935150451 instance=ExtResource("enemy_slime")]
-position = Vector2(1525, -340)
-
-[node name="Route1" type="Marker2D" parent="Slime" unique_id=442789370]
-position = Vector2(-225, 0)
-
-[node name="Route2" type="Marker2D" parent="Slime" unique_id=320650500]
-position = Vector2(225, 0)
 
 [node name="ExplorationMap" type="CanvasLayer" parent="." unique_id=1810914420 node_paths=PackedStringArray("Terrain")]
 script = ExtResource("18_j7nyf")
