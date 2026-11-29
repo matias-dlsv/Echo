@@ -779,8 +779,6 @@ position = Vector2(5.3962135, 208.0167)
 position = Vector2(2800, -1163)
 RequiredKeys = 3
 NextScene = "uid://c8msknxqkfu81"
-OpenSound = null
-LockedSound = null
 
 [node name="DoorGlow" type="PointLight2D" parent="ExitDoor" unique_id=797127452]
 position = Vector2(1, 14)

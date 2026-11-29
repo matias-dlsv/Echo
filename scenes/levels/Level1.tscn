@@ -622,7 +622,7 @@ position = Vector2(1145, -1116)
 rotation = 1.5855818
 
 [node name="Torch1" parent="." unique_id=13884896 instance=ExtResource("torch_scene")]
-position = Vector2(553, -268)
+position = Vector2(553, -338)
 
 [node name="Torch2" parent="." unique_id=594101123 instance=ExtResource("torch_scene")]
 position = Vector2(2044.0001, -415)
@@ -706,8 +706,6 @@ position = Vector2(-5.2902493, 99.98508)
 [node name="ExitDoor" parent="." unique_id=548455410 instance=ExtResource("8_of57s")]
 position = Vector2(562, 926)
 NextScene = "uid://h8l4fx63s3i6"
-OpenSound = null
-LockedSound = null
 
 [node name="DoorGlow" type="PointLight2D" parent="ExitDoor" unique_id=564009686]
 enabled = false
