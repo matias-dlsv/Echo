@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b4sj130cqrw7j"]
 
+[ext_resource type="Script" path="res://scripts/FootShadow.cs" id="shadow_script"]
 [ext_resource type="Script" uid="uid://os35cq23fcb" path="res://scripts/Dog.cs" id="1_dog"]
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/dog_growl.ogg" id="2_kfgut"]
 [ext_resource type="AudioStream" path="res://assets/audio/enemies/dog_snarl.ogg" id="4_snarl"]
@@ -29,6 +30,11 @@ bus = &"Sfx"
 stream = ExtResource("4_snarl")
 max_distance = 1200.0
 bus = &"Sfx"
+
+[node name="FootShadow" type="Node2D" parent="."]
+script = ExtResource("shadow_script")
+Radius = Vector2(38, 12)
+Alpha = 0.4
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1281386830]
 position = Vector2(0, -50)
