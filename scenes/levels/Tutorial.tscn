@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="3_6iio1"]
 [ext_resource type="PackedScene" uid="uid://b4sj130cqrw7j" path="res://scenes/characters/Dog.tscn" id="4_l02f5"]
 [ext_resource type="PackedScene" uid="uid://bcmhex722b8qb" path="res://scenes/objects/Door.tscn" id="5_2mh3o"]
-[ext_resource type="PackedScene" uid="uid://c4pqkueynn7yj" path="res://scenes/objects/Checkpoint.tscn" id="6_d4rgf"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Torch.tscn" id="torch_scene"]
 [ext_resource type="PackedScene" uid="uid://dxeylkog3hvit" path="res://scenes/objects/KeyPickup.tscn" id="7_ui1wm"]
 [ext_resource type="PackedScene" uid="uid://duoopuih5wicf" path="res://scenes/objects/ExitDoor.tscn" id="8_l6kb6"]
 [ext_resource type="PackedScene" uid="uid://d245bs3rbm8gf" path="res://scenes/objects/Cobweb.tscn" id="9_70st3"]
@@ -580,7 +580,7 @@ position = Vector2(1004, -76)
 [node name="Door" parent="." unique_id=103686606 node_paths=PackedStringArray("Destination") instance=ExtResource("5_2mh3o")]
 position = Vector2(1038.0001, 218)
 rotation = -0.010955915
-Destination = NodePath("../Checkpoint2")
+Destination = NodePath("../Arrival2")
 
 [node name="Door2" parent="." unique_id=1702573531 node_paths=PackedStringArray("Destination") instance=ExtResource("5_2mh3o")]
 position = Vector2(1039.0001, 172.99998)
@@ -599,11 +599,12 @@ RequiresEchoTraining = true
 [node name="Marker2D" type="Marker2D" parent="Door3" unique_id=672178244]
 position = Vector2(-3.1889167, -74.03937)
 
-[node name="Checkpoint" parent="." unique_id=1745227266 instance=ExtResource("6_d4rgf")]
-position = Vector2(556, 1187)
-
-[node name="Checkpoint2" parent="." unique_id=1701988724 instance=ExtResource("6_d4rgf")]
+[node name="Arrival2" type="Marker2D" parent="." unique_id=1701988724]
 position = Vector2(1040, 127)
+
+[node name="Torch" parent="." instance=ExtResource("torch_scene")]
+position = Vector2(1040, 520)
+ExplainOnLight = true
 
 [node name="KeyPickup" parent="." unique_id=1127419612 instance=ExtResource("7_ui1wm")]
 position = Vector2(217, 593)
