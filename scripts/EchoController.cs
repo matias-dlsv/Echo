@@ -16,6 +16,8 @@ public partial class EchoController : PointLight2D
 	[Export] public float ShortCooldown = 1.5f;       // espera tras el 1.º y el 2.º echo
 	[Export] public float LongCooldown = 5f;          // espera tras el 3.º (el ruidoso)
 	[Export] public float WaveTime = 0.8f;            // lo que tarda la onda en llegar al borde
+	[Export] public float FlickerAmount = 0.06f;      // parpadeo de la luz: fracción de su energía que varía
+	[Export] public int DustCount = 25;               // partículas de polvo alrededor del jugador
 
 	// true mientras dura un echo que hace ruido
 	public bool IsEchoLoud { get; private set; }
@@ -36,6 +38,8 @@ public partial class EchoController : PointLight2D
 	private float _cooldownLeft;
 	private float _cooldownTotal;
 
+	private float _baseEnergy;
+
 	private PointLight2D _wave;  // anillo de luz que se expande con cada echo
 	private Tween _waveTween;
 	// Cuenta los ECHOS utilizados desde el último reinicio
@@ -48,12 +52,18 @@ public partial class EchoController : PointLight2D
 	public override void _Ready()
 	{
 		_baseScale = TextureScale;
+		_baseEnergy = Energy;
 		CreateWave();
+		CreateDust();
 	}
 
 	public override void _Process(double delta)
 	{
 		if (_cooldownLeft > 0f) _cooldownLeft -= (float)delta;
+
+		// Parpadeo suave: dos senos de distinta frecuencia se ven irregulares sin ser bruscos
+		float t = Time.GetTicksMsec() / 1000f;
+		Energy = _baseEnergy * (1f + FlickerAmount * (Mathf.Sin(t * 7.3f) * 0.6f + Mathf.Sin(t * 12.9f + 1.7f) * 0.4f));
 	}
 
 	// Avisa que se apretó el ECHO sin estar listo (sonido e ícono parpadeando)
@@ -98,6 +108,30 @@ public partial class EchoController : PointLight2D
 		_cooldownLeft = 0f;
 		_waveTween?.Kill();
 		_wave.Enabled = false;
+	}
+
+	// Polvo flotando alrededor del jugador, en coordenadas del mundo: solo se ve donde llega la luz
+	private void CreateDust()
+	{
+		float radius = LightRadius / Mathf.Abs(GlobalScale.X);  // radio de la luz en unidades locales
+		var dust = new CpuParticles2D
+		{
+			Amount = DustCount,
+			Lifetime = 5f,
+			Preprocess = 5f,
+			LocalCoords = false,
+			EmissionShape = CpuParticles2D.EmissionShapeEnum.Sphere,
+			EmissionSphereRadius = radius,
+			Direction = Vector2.Up,
+			Spread = 180f,
+			Gravity = Vector2.Zero,
+			InitialVelocityMin = 1f,
+			InitialVelocityMax = 4f,
+			ScaleAmountMin = 1.5f,
+			ScaleAmountMax = 3f,
+			Color = new Color(1f, 0.9f, 0.8f, 0.5f)
+		};
+		AddChild(dust);
 	}
 
 	// Luz con forma de anillo (negro al centro, borde claro): al crecer parece una onda de sonar

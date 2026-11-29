@@ -105,7 +105,10 @@ public partial class Player : CharacterBody2D
 	private void OnEchoActivated(Vector2 origin, float radius)
 	{
 		if (_echo.IsEchoLoud)
+		{
 			GetTree().CallGroup("listeners", "HearNoise", origin, radius);
+			Shake(10f, 0.3f);
+		}
 	}
 
 	// ---- API pública (otros scripts llaman esto) ----
@@ -114,6 +117,23 @@ public partial class Player : CharacterBody2D
 	public void TakeHit()
 	{
 		if (!Cheats.Invincible) Die();
+	}
+
+	// Sacude la cámara un momento (el tercer ECHO, que hace ruido)
+	public void Shake(float amount, float time)
+	{
+		var camera = GetNodeOrNull<Camera2D>("Camera2D");
+		if (camera == null) return;
+
+		Tween shake = CreateTween();
+		const int steps = 8;
+		for (int i = 0; i < steps; i++)
+		{
+			float fade = 1f - (float)i / steps;
+			var offset = new Vector2((float)GD.RandRange(-1.0, 1.0), (float)GD.RandRange(-1.0, 1.0)) * amount * fade;
+			shake.TweenProperty(camera, "offset", offset, time / steps);
+		}
+		shake.TweenProperty(camera, "offset", Vector2.Zero, 0.05f);
 	}
 
 	// Un Checkpoint guarda dónde reapareces
