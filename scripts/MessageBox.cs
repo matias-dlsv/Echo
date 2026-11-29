@@ -24,6 +24,9 @@ public partial class MessageBox : CanvasLayer
 	private Control _prompt;
 	private Label _promptLabel;
 	private float _promptAlpha;  // opacidad actual (0 a 1)
+	private string _lastPromptText = "";
+	private float _promptShownTime;  // cuánto lleva visible el aviso actual
+	private const float MinPromptTime = 1.2f;  // tiempo mínimo en pantalla (s)
 
 	// Acceso corto desde cualquier nodo
 	public static MessageBox Of(Node node) => node.GetNode<MessageBox>("/root/MessageBox");
@@ -62,14 +65,24 @@ public partial class MessageBox : CanvasLayer
 
 	public void HideInteractPrompt(object owner) => _prompts.RemoveAll(p => p.Owner == owner);
 
-	// El aviso aparece y se va con fundido, y se esconde mientras el juego está pausado (mensaje, fundido de puerta...)
+	// El aviso aparece y se va con fundido, y se esconde mientras el juego está pausado (mensaje, fundido de puerta...).
+	// Una vez visible se queda al menos MinPromptTime, aunque el jugador ya haya recogido el objeto o se haya ido.
 	public override void _Process(double delta)
 	{
-		bool show = _prompts.Count > 0 && !GamePause.IsPaused;
-		_promptAlpha = Mathf.MoveToward(_promptAlpha, show ? 1f : 0f, (float)delta * 6f);
+		float dt = (float)delta;
+		bool active = _prompts.Count > 0;
+		if (active) _lastPromptText = _prompts[^1].Text;
+
+		bool lingering = !active && _promptAlpha > 0f && _promptShownTime < MinPromptTime;
+		bool show = (active || lingering) && !GamePause.IsPaused;
+
+		if (show) _promptShownTime += dt;
+		else if (_promptAlpha <= 0f) _promptShownTime = 0f;
+
+		_promptAlpha = Mathf.MoveToward(_promptAlpha, show ? 1f : 0f, dt * (show ? 6f : 3f));
 
 		_prompt.Visible = _promptAlpha > 0f;
-		if (_prompts.Count > 0) _promptLabel.Text = _prompts[^1].Text;
+		_promptLabel.Text = _lastPromptText;
 		_prompt.Modulate = new Color(1, 1, 1, _promptAlpha);
 	}
 
@@ -100,6 +113,8 @@ public partial class MessageBox : CanvasLayer
 	{
 		_queue.Clear();
 		_prompts.Clear();
+		_promptAlpha = 0f;
+		_promptShownTime = 0f;
 		_current = null;
 		_dialog.Hide();
 		_noticeTween?.Kill();

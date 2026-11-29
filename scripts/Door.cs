@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 // Puerta: teletransporta al jugador al destino. Puede exigir el entrenamiento del echo, una llave o los 3 cristales.
 public partial class Door : Interactable
@@ -13,6 +14,7 @@ public partial class Door : Interactable
 
 	// Condiciones configurables
 	[Export] public bool RequiresEchoTraining = false;
+	[Export] public bool RequiresTorchTraining = false;
 	[Export] public bool RequiresMapTraining = false;
 	[Export] public bool RequiresKey = false;
 	[Export] public bool RequiresCrystals = false;
@@ -37,6 +39,16 @@ public partial class Door : Interactable
 					"Utiliza el ECHO",
 					"Utiliza tus 3 ECHOS para desbloquear esta puerta.\n\n" +
 					"Presiona SPACE para activar el ECHO.");
+			return;
+		}
+		// Tutorial de la antorcha: antes de seguir hay que haber encendido alguna (es donde reaparecerás)
+		if (RequiresTorchTraining && !GetTree().GetNodesInGroup("torches").OfType<Torch>().Any(t => t.Lit))
+		{
+			messages.ShowMessage(
+				"La antorcha",
+				"Enciende una antorcha",
+				"Si mueres, reaparecerás en la última antorcha que enciendas, y su luz te protege de los monstruos.\n\n" +
+				"Acércate a la antorcha y presiona E para encenderla antes de cruzar.");
 			return;
 		}
 		// Tutorial del mapa
