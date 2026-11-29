@@ -18,3 +18,4 @@ Todos los archivos están en `assets/audio/`.
 | Pasos y muerte | `player/footstep_*.ogg`, `player/death_*.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | Llaves y puertas | `objects/key_pickup.ogg`, `objects/door_*.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
 | Checkpoint | `objects/checkpoint.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| Cofre | `objects/chest_open.wav` | Sintetizado para el juego (script propio) | Equipo | Propio |
