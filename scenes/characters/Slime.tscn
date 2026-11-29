@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Slime.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cgb21jgpfbj7j" path="res://assets/art/cute_fantasy/enemies/slime_green.png" id="2_tex"]
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_0"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_1"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_2"]
+atlas = ExtResource("2_tex")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_3"]
+atlas = ExtResource("2_tex")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_0"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_1"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_2"]
+atlas = ExtResource("2_tex")
+region = Rect2(128, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_3"]
+atlas = ExtResource("2_tex")
+region = Rect2(192, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_4"]
+atlas = ExtResource("2_tex")
+region = Rect2(256, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_5"]
+atlas = ExtResource("2_tex")
+region = Rect2(320, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_6"]
+atlas = ExtResource("2_tex")
+region = Rect2(384, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_move_7"]
+atlas = ExtResource("2_tex")
+region = Rect2(448, 64, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_main"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_move_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_move_7")
+}],
+"loop": true,
+"name": &"move",
+"speed": 10.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
+radius = 16.0
+height = 80.0
+
+[node name="Slime" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Speed = 110.0
+PatrolPause = 0.5
+AttackReach = 65.0
+AttackDepth = 30.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14.0)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_feet")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -50.0)
+scale = Vector2(5, 5)
+sprite_frames = SubResource("SpriteFrames_main")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 16.0
+target_desired_distance = 24.0
+radius = 34.0
+neighbor_distance = 300.0
+avoidance_enabled = true
