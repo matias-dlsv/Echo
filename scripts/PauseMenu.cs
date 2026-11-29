@@ -7,15 +7,14 @@ public partial class PauseMenu : CanvasLayer
 	{
 		ProcessMode = ProcessModeEnum.Always;  // debe funcionar justamente cuando el juego está pausado
 		Hide();
+		VisibilityChanged += () => GetNode<AudioManager>("/root/AudioManager").SetPaused(Visible);  // la música baja con el menú abierto
 
 		GetNode<Button>("Menu/ResumeButton").Pressed += Close;
 		GetNode<Button>("Menu/QuitButton").Pressed += () =>
 			GetNode<GlobalInput>("/root/GlobalInput").GoToMainMenu();
 
-		var controls = GetNode<ControlsPanel>("ControlsPanel");
-		var controlsButton = GetNode<Button>("Menu/ControlsButton");
-		controlsButton.Pressed += controls.Open;
-		controls.Closed += () => controlsButton.GrabFocus();
+		GetNode<MenuPanel>("ControlsPanel").BindButton(GetNode<Button>("Menu/ControlsButton"));
+		GetNode<MenuPanel>("VolumePanel").BindButton(GetNode<Button>("Menu/VolumeButton"));
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -46,7 +45,8 @@ public partial class PauseMenu : CanvasLayer
 
 	private void Close()
 	{
-		GetNode<ControlsPanel>("ControlsPanel").Hide();
+		GetNode<Control>("ControlsPanel").Hide();
+		GetNode<Control>("VolumePanel").Hide();
 		Hide();
 		GetTree().Paused = false;
 	}

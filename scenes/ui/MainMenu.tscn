@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bmhyr56u7ftt6" path="res://scripts/MainMenu.cs" id="1_nn17b"]
 [ext_resource type="PackedScene" uid="uid://cg60nx34gxkwy" path="res://scenes/ui/ControlsPanel.tscn" id="2_lnxie"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VolumePanel.tscn" id="3_vol"]
 
 [node name="MainMenu" type="Control" unique_id=703973102]
 layout_mode = 3
@@ -72,9 +73,16 @@ text = "Continuar"
 layout_mode = 2
 text = "Controles"
 
+[node name="VolumeButton" type="Button" parent="Menu"]
+layout_mode = 2
+text = "Volumen"
+
 [node name="QuitButton" type="Button" parent="Menu" unique_id=663299507]
 layout_mode = 2
 text = "Salir"
 
 [node name="ControlsPanel" parent="." unique_id=256023865 instance=ExtResource("2_lnxie")]
+layout_mode = 1
+
+[node name="VolumePanel" parent="." instance=ExtResource("3_vol")]
 layout_mode = 1

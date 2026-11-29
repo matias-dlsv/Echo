@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://da1rehw3rim6f" path="res://scripts/PauseMenu.cs" id="1_57h85"]
 [ext_resource type="PackedScene" uid="uid://cg60nx34gxkwy" path="res://scenes/ui/ControlsPanel.tscn" id="2_3mybc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VolumePanel.tscn" id="3_vol"]
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1848060238]
 layer = 100
@@ -42,8 +43,14 @@ text = "Reanudar"
 layout_mode = 2
 text = "Controles"
 
+[node name="VolumeButton" type="Button" parent="Menu"]
+layout_mode = 2
+text = "Volumen"
+
 [node name="QuitButton" type="Button" parent="Menu" unique_id=815894395]
 layout_mode = 2
 text = "Salir al menu"
 
 [node name="ControlsPanel" parent="." unique_id=256023865 instance=ExtResource("2_3mybc")]
+
+[node name="VolumePanel" parent="." instance=ExtResource("3_vol")]

@@ -26,10 +26,8 @@ public partial class MainMenu : Control
 		continueButton.Disabled = !_save.HasSave;
 		continueButton.Pressed += _save.Continue;
 
-		var controls = GetNode<ControlsPanel>("ControlsPanel");
-		var controlsButton = GetNode<Button>("Menu/ControlsButton");
-		controlsButton.Pressed += controls.Open;
-		controls.Closed += () => controlsButton.GrabFocus();
+		GetNode<MenuPanel>("ControlsPanel").BindButton(GetNode<Button>("Menu/ControlsButton"));
+		GetNode<MenuPanel>("VolumePanel").BindButton(GetNode<Button>("Menu/VolumeButton"));
 
 		_menu.Hide();
 		_landing.Show();
@@ -49,6 +47,7 @@ public partial class MainMenu : Control
 	private void ShowMenu()
 	{
 		_menuShown = true;
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(AudioManager.LandingConfirm);
 		_menu.Modulate = new Color(1, 1, 1, 0);
 		_menu.Show();
 
