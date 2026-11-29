@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // Cheats (Autoload). F1: completar nivel, F2: +1 llave (cicla hasta las que pide la salida),
-// F3: invencible, F4: luz total, F5: mapa completo, F6: activar/desactivar los cristales. F3 y F4 se mantienen entre niveles.
+// F3: invencible, F4: luz total, F5: mapa completo (se activa y se apaga), F6: activar/desactivar los cristales. F3, F4 y F5 se mantienen entre niveles.
 public partial class Cheats : CanvasLayer
 {
 	// Lo leen Player y PhysicsController
@@ -11,6 +11,9 @@ public partial class Cheats : CanvasLayer
 
 	// Lo lee el esqueleto: con luz total queda siempre iluminado (congelado)
 	public static bool FullLight { get; private set; }
+
+	// Lo lee ExplorationMap: dibuja todo el piso sin tocar lo que el jugador exploró
+	public static bool FullMap { get; private set; }
 	private Label _label;  // muestra los cheats activos
 
 	public override void _Ready()
@@ -45,12 +48,19 @@ public partial class Cheats : CanvasLayer
 			case Key.F2: CycleKeys(player); break;
 			case Key.F3: Invincible = !Invincible; break;
 			case Key.F4: FullLight = !FullLight; ApplyFullLight(); break;
-			case Key.F5: (GetTree().GetFirstNodeInGroup("exploration_map") as ExplorationMap)?.RevealAll(); break;
+			case Key.F5: ToggleFullMap(); break;
 			case Key.F6: ToggleCrystals(); break;
 			default: return;
 		}
 
 		GetViewport().SetInputAsHandled();
+		UpdateLabel();
+	}
+
+	// F5: lo llama también el mapa, que con el juego en pausa no recibe las teclas de este nodo
+	public void ToggleFullMap()
+	{
+		FullMap = !FullMap;
 		UpdateLabel();
 	}
 
@@ -88,6 +98,7 @@ public partial class Cheats : CanvasLayer
 		var active = new List<string>();
 		if (Invincible) active.Add("Invencible");
 		if (FullLight) active.Add("Luz total");
+		if (FullMap) active.Add("Mapa completo");
 		_label.Text = string.Join("  ·  ", active);
 	}
 

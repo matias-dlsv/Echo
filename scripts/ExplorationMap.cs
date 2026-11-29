@@ -67,8 +67,24 @@ public partial class ExplorationMap : CanvasLayer
 
 	private void BuildTerrain()
 	{
+		// La baldosa de relleno que cubre todo lo que no es sala es, por lejos, la más usada: no es piso
+		var uses = new Dictionary<(int, Vector2I), int>();
 		foreach (Vector2I cell in Terrain.GetUsedCells())
 		{
+			var key = (Terrain.GetCellSourceId(cell), Terrain.GetCellAtlasCoords(cell));
+			uses[key] = uses.GetValueOrDefault(key) + 1;
+		}
+
+		var filler = (-1, Vector2I.Zero);
+		int total = Terrain.GetUsedCells().Count;
+		foreach (var pair in uses)
+			if (pair.Value > total / 2) filler = pair.Key;
+
+		foreach (Vector2I cell in Terrain.GetUsedCells())
+		{
+			if ((Terrain.GetCellSourceId(cell), Terrain.GetCellAtlasCoords(cell)) == filler)
+				continue;
+
 			TileData data = Terrain.GetCellTileData(cell);
 
 			if (data == null)
@@ -347,6 +363,16 @@ public partial class ExplorationMap : CanvasLayer
 		if (!key.Pressed || key.Echo)
 			return;
 
+		// El mapa abierto pausa el juego: el cheat F5 se atiende aquí para poder usarlo con el mapa a la vista
+		if (key.Keycode == Key.F5 && _open)
+		{
+			GetNode<Cheats>("/root/Cheats").ToggleFullMap();
+			UpdateDisplayBounds();
+			_map.QueueRedraw();
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
 		if (key.Keycode != Key.M)
 			return;
 
@@ -399,7 +425,7 @@ public partial class ExplorationMap : CanvasLayer
 		Vector2I min = _playerCell;
 		Vector2I max = _playerCell;
 
-		foreach (Vector2I cell in _explored)
+		foreach (Vector2I cell in Shown)
 		{
 			min = new Vector2I(
 				Mathf.Min(min.X, cell.X),
@@ -462,8 +488,8 @@ public partial class ExplorationMap : CanvasLayer
 
 		_mapOrigin = (_map.Size - mapSize) / 2f;
 
-		// Terreno descubierto
-		foreach (Vector2I cell in _explored)
+		// Terreno descubierto (todo el piso con el cheat del mapa completo)
+		foreach (Vector2I cell in Shown)
 		{
 			Vector2 position = CellToMap(cell);
 
@@ -563,7 +589,7 @@ public partial class ExplorationMap : CanvasLayer
 			Mathf.FloorToInt(position.Y)
 		) + _displayBounds.Position;
 
-		if (!_explored.Contains(cell))
+		if (!Shown.Contains(cell))
 			return;
 
 		if (_marks.Contains(cell))
@@ -599,12 +625,9 @@ public partial class ExplorationMap : CanvasLayer
 		_map?.QueueRedraw();
 	}
 
-	// Lo usa el cheat F6: explora todo el nivel
-	public void RevealAll()
-	{
-		_explored.UnionWith(_floor);
-		_map?.QueueRedraw();
-	}
+	// Lo que se dibuja: lo explorado, o todo el piso con el cheat F5. El cheat solo cambia lo que se ve:
+	// lo explorado se sigue guardando aparte, así al apagarlo el mapa vuelve a lo que descubrió el jugador.
+	private HashSet<Vector2I> Shown => Cheats.FullMap ? _floor : _explored;
 
 	// ==========================================
 	// LIMPIEZA
