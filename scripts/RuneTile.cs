@@ -41,7 +41,7 @@ public partial class RuneTile : Area2D
 		_glowTween = CreateTween();
 		_glowTween.TweenInterval(GlowDuration);
 		_glowTween.TweenCallback(
-			Callable.From(() => SetGlowing(false))
+			Callable.From(() => SetGlowing(Cheats.FullLight))
 		);
 	}
 

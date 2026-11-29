@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // Cheats (Autoload). F1: completar nivel, F2: +1 llave (cicla hasta las que pide la salida),
-// F3: invencible, F4: luz total, F5: activar/desactivar los cristales. F3 y F4 se mantienen entre niveles.
+// F3: invencible, F4: luz total, F5: mapa completo, F6: activar/desactivar los cristales. F3 y F4 se mantienen entre niveles.
 public partial class Cheats : CanvasLayer
 {
 	// Lo leen Player y PhysicsController
@@ -45,7 +45,8 @@ public partial class Cheats : CanvasLayer
 			case Key.F2: CycleKeys(player); break;
 			case Key.F3: Invincible = !Invincible; break;
 			case Key.F4: FullLight = !FullLight; ApplyFullLight(); break;
-			case Key.F5: ToggleCrystals(); break;
+			case Key.F5: (GetTree().GetFirstNodeInGroup("exploration_map") as ExplorationMap)?.RevealAll(); break;
+			case Key.F6: ToggleCrystals(); break;
 			default: return;
 		}
 
@@ -73,11 +74,13 @@ public partial class Cheats : CanvasLayer
 		}
 	}
 
-	// La oscuridad de cada nivel es un CanvasModulate negro: ocultarlo muestra todo
+	// La oscuridad de cada nivel es un CanvasModulate negro: ocultarlo muestra todo. Las runas del suelo también brillan.
 	private void ApplyFullLight()
 	{
 		foreach (CanvasModulate dark in FindAll<CanvasModulate>())
 			dark.Visible = !FullLight;
+		foreach (RuneTile rune in FindAll<RuneTile>())
+			rune.SetGlowing(FullLight);
 	}
 
 	private void UpdateLabel()
