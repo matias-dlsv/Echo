@@ -6,10 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://b4sj130cqrw7j" path="res://scenes/characters/Dog.tscn" id="4_3k7ae"]
 [ext_resource type="Texture2D" uid="uid://bch7xjargqs00" path="res://assets/art/tiles/tiles_160.png" id="4_pj0nk"]
 [ext_resource type="PackedScene" uid="uid://bcmhex722b8qb" path="res://scenes/objects/Door.tscn" id="5_im51c"]
-[ext_resource type="PackedScene" uid="uid://c4pqkueynn7yj" path="res://scenes/objects/Checkpoint.tscn" id="6_3gj6y"]
 [ext_resource type="PackedScene" uid="uid://dxeylkog3hvit" path="res://scenes/objects/KeyPickup.tscn" id="7_c6283"]
 [ext_resource type="PackedScene" uid="uid://duoopuih5wicf" path="res://scenes/objects/ExitDoor.tscn" id="8_7imwl"]
 [ext_resource type="PackedScene" uid="uid://cfnh24ow705cm" path="res://scenes/objects/RunePuzzle.tscn" id="10_15ie6"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Torch.tscn" id="11_4c0p5"]
 [ext_resource type="PackedScene" uid="uid://d245bs3rbm8gf" path="res://scenes/objects/Cobweb.tscn" id="11_c5wr5"]
 [ext_resource type="FontFile" uid="uid://csh4ji5risjar" path="res://assets/fonts/press_start_2p.ttf" id="12_12af4"]
 [ext_resource type="Script" uid="uid://bipaj2soetvo7" path="res://scripts/CrystalCounter.cs" id="13_nnj4a"]
@@ -596,6 +596,7 @@ position = Vector2(3900, 3600)
 scale = Vector2(5, 5)
 
 [node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=820812385]
+visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=907872709]
@@ -642,20 +643,18 @@ position = Vector2(8.113376, -205.03702)
 [node name="Door5" parent="." unique_id=1488086951 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(2237, -1202)
 rotation = 1.5751209
-Destination = NodePath("../Checkpoint")
+Destination = NodePath("Marker2D")
+
+[node name="Marker2D" type="Marker2D" parent="Door5" unique_id=1000360045]
+position = Vector2(3.812994, 187.98523)
 
 [node name="Door10" parent="." unique_id=2096719253 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(1599, 1367)
 rotation = 1.5751209
-Destination = NodePath("../Checkpoint4")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint" parent="." unique_id=1745227266 instance=ExtResource("6_3gj6y")]
-position = Vector2(2029, -1192)
-rotation = 1.5707964
-
-[node name="Checkpoint4" parent="." unique_id=699704092 instance=ExtResource("6_3gj6y")]
-position = Vector2(1360, 1359)
-rotation = 1.5707964
+[node name="Marker2D" type="Marker2D" parent="Door10" unique_id=790045377]
+position = Vector2(-8.026884, 225.03677)
 
 [node name="Door11" parent="." unique_id=1753006553 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(-314, 1912)
@@ -668,11 +667,10 @@ position = Vector2(8.113376, -205.03702)
 [node name="Door12" parent="." unique_id=1165570718 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(-151, 1924)
 rotation = 1.5751209
-Destination = NodePath("../Checkpoint5")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint5" parent="." unique_id=347711646 instance=ExtResource("6_3gj6y")]
-position = Vector2(-390, 1916)
-rotation = 1.5707964
+[node name="Marker2D" type="Marker2D" parent="Door12" unique_id=21882802]
+position = Vector2(-6.044201, 221.02817)
 
 [node name="Door13" parent="." unique_id=395125336 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(-2006, 3114)
@@ -685,11 +683,10 @@ position = Vector2(8.113376, -205.03702)
 [node name="Door14" parent="." unique_id=716562430 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(-1843, 3126)
 rotation = 1.5751209
-Destination = NodePath("../Checkpoint6")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint6" parent="." unique_id=1016458119 instance=ExtResource("6_3gj6y")]
-position = Vector2(-2082, 3118)
-rotation = 1.5707964
+[node name="Marker2D" type="Marker2D" parent="Door14" unique_id=343940828]
+position = Vector2(-3.078826, 213.01529)
 
 [node name="Door15" parent="." unique_id=1624275804 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(1992, 3588)
@@ -702,11 +699,10 @@ position = Vector2(8.113376, -205.03702)
 [node name="Door16" parent="." unique_id=1146668709 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(2155, 3600)
 rotation = 1.5751209
-Destination = NodePath("../Checkpoint7")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint7" parent="." unique_id=1172785866 instance=ExtResource("6_3gj6y")]
-position = Vector2(1916, 3592)
-rotation = 1.5707964
+[node name="Marker2D" type="Marker2D" parent="Door16" unique_id=1765115558]
+position = Vector2(-3.0053072, 230.01514)
 
 [node name="KeyPickup" parent="." unique_id=1127419612 instance=ExtResource("7_c6283")]
 position = Vector2(5039, -3016)
@@ -746,28 +742,28 @@ position = Vector2(0, 209)
 
 [node name="Door8" parent="." unique_id=2125031434 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(2323, 713)
-Destination = NodePath("../Checkpoint3")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint3" parent="." unique_id=867605193 instance=ExtResource("6_3gj6y")]
-position = Vector2(1611, -754)
+[node name="Marker2D" type="Marker2D" parent="Door8" unique_id=139703057]
+position = Vector2(-5, -220)
 
 [node name="Door6" parent="." unique_id=446511320 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(1600, -562)
-Destination = NodePath("../Checkpoint2")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint10" parent="." unique_id=2009501365 instance=ExtResource("6_3gj6y")]
-position = Vector2(3928, -844)
+[node name="Marker2D" type="Marker2D" parent="Door6" unique_id=849448593]
+position = Vector2(-5, -220)
 
 [node name="Door22" parent="." unique_id=1501712343 node_paths=PackedStringArray("Destination", "CrystalBlue", "CrystalYellow", "CrystalPurple") instance=ExtResource("5_im51c")]
 position = Vector2(3917, -652)
-Destination = NodePath("../Checkpoint2")
+Destination = NodePath("Marker2D")
 RequiresCrystals = true
 CrystalBlue = NodePath("../CrystalBlue")
 CrystalYellow = NodePath("../CrystalYellow")
 CrystalPurple = NodePath("../CrystalPurple")
 
-[node name="Checkpoint2" parent="." unique_id=251163748 instance=ExtResource("6_3gj6y")]
-position = Vector2(2319, 494)
+[node name="Marker2D" type="Marker2D" parent="Door22" unique_id=1299040338]
+position = Vector2(-5, -220)
 
 [node name="Door17" parent="." unique_id=2090333114 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(3922, 2806)
@@ -778,10 +774,10 @@ position = Vector2(0, 209)
 
 [node name="Door18" parent="." unique_id=813697215 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(3924, 2955)
-Destination = NodePath("../Checkpoint8")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint8" parent="." unique_id=1966829309 instance=ExtResource("6_3gj6y")]
-position = Vector2(3920, 2736)
+[node name="Marker2D" type="Marker2D" parent="Door18" unique_id=866378096]
+position = Vector2(-5, -220)
 
 [node name="Door19" parent="." unique_id=468591769 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(78, -2383)
@@ -792,10 +788,10 @@ position = Vector2(0, 209)
 
 [node name="Door20" parent="." unique_id=1471600821 node_paths=PackedStringArray("Destination") instance=ExtResource("5_im51c")]
 position = Vector2(80, -2234)
-Destination = NodePath("../Checkpoint9")
+Destination = NodePath("Marker2D")
 
-[node name="Checkpoint9" parent="." unique_id=145418919 instance=ExtResource("6_3gj6y")]
-position = Vector2(76, -2453)
+[node name="Marker2D" type="Marker2D" parent="Door20" unique_id=107876527]
+position = Vector2(-15, -220)
 
 [node name="ExitDoor" parent="." unique_id=548455410 instance=ExtResource("8_7imwl")]
 position = Vector2(2084, -3142)
@@ -847,6 +843,7 @@ texture = SubResource("GradientTexture2D_maugy")
 [node name="CrystalYellow" type="Area2D" parent="." unique_id=1890356421]
 position = Vector2(-1345, -2999)
 script = ExtResource("21_7vj47")
+PuzzleScene = ExtResource("10_15ie6")
 CorrectSequence = PackedStringArray("key", "lightning", "earth")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CrystalYellow" unique_id=571473047]
@@ -862,6 +859,30 @@ texture = SubResource("GradientTexture2D_maugy")
 
 [node name="Cobweb" parent="." unique_id=8426911 instance=ExtResource("11_c5wr5")]
 position = Vector2(901, 276)
+
+[node name="Torch1" parent="." unique_id=351929742 instance=ExtResource("11_4c0p5")]
+position = Vector2(3923, 2520)
+
+[node name="Torch2" parent="." unique_id=1566831739 instance=ExtResource("11_4c0p5")]
+position = Vector2(2321.0002, 407)
+
+[node name="Torch3" parent="." unique_id=172373242 instance=ExtResource("11_4c0p5")]
+position = Vector2(82, -2529)
+
+[node name="Torch4" parent="." unique_id=341699563 instance=ExtResource("11_4c0p5")]
+position = Vector2(-1016, -335)
+
+[node name="Torch5" parent="." unique_id=220338097 instance=ExtResource("11_4c0p5")]
+position = Vector2(3919, -936)
+
+[node name="Torch6" parent="." unique_id=2099044512 instance=ExtResource("11_4c0p5")]
+position = Vector2(1828, 3608)
+
+[node name="Torch7" parent="." unique_id=2078588671 instance=ExtResource("11_4c0p5")]
+position = Vector2(1269, 1386)
+
+[node name="Torch8" parent="." unique_id=1435471868 instance=ExtResource("11_4c0p5")]
+position = Vector2(-2116, 2977)
 
 [node name="Cobweb2" parent="." unique_id=468705015 instance=ExtResource("11_c5wr5")]
 position = Vector2(2352, 35)
