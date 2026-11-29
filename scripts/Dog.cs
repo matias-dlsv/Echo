@@ -8,9 +8,9 @@ using Godot;
 //   ¿Jugador toca su zona de mordida (y no está ya mordiendo)?  sí → Morder (mata, no se puede esquivar)
 //   ¿Está cargando o mordiendo?  sí → Continuar la acción
 //   ¿Oyó un ruido?  sí → Cargar: gruñe 1 s y después corre al punto
-//   ¿Está persiguiendo al jugador?  sí → ¿Lo perdió (lejos)?  sí → Dejar de perseguir
-//                                                         no → Perseguir con pathfinding
-//   ¿Está investigando un ruido?  sí → ¿Jugador a distancia de alerta?  sí → Empezar a perseguir
+//   ¿Está persiguiendo al jugador?  sí → ¿Lo perdió (lejos) o se acabó el tiempo?  sí → Dejar de perseguir
+//                                                                               no → Perseguir con pathfinding
+//   ¿Está investigando un ruido?  sí → ¿Jugador cerca (alerta si ya llegó, más corto si va corriendo)?  sí → Empezar a perseguir
 //                                      no → ¿Llegó (o no puede acercarse más)?  sí → Buscar alrededor
 //                                                                              no → Correr al ruido
 //   ¿Tiene ruta?  sí → Patrullar  /  no → Deambular cerca de su lugar
@@ -22,8 +22,10 @@ public partial class Dog : Enemy
 	[Export] public float WindupTime = 1.0f;      // gruñe y carga antes de correr
 	[Export] public float SearchTime = 4.0f;      // cuánto busca en el punto del ruido
 	[Export] public float SearchRadius = 140f;    // qué tan lejos del ruido olfatea
-	[Export] public float AlertRadius = 250f;     // investigando, te detecta a esta distancia
+	[Export] public float AlertRadius = 250f;     // en el punto del ruido, te detecta a esta distancia
+	[Export] public float CloseRadius = 120f;     // corriendo al ruido, solo te detecta si pasas tan cerca
 	[Export] public float LoseRadius = 450f;      // persiguiendo, te pierde a esta distancia
+	[Export] public float ChaseTime = 4.0f;       // la persecución dura como máximo esto
 
 	[ExportGroup("Patrulla")]
 	[Export] public float WalkSpeedFactor = 0.35f;  // patrulla y búsqueda: fracción de Speed
@@ -49,6 +51,7 @@ public partial class Dog : Enemy
 	private Vector2 _searchPoint;
 	private float _searchTimer;
 	private bool _chasing;
+	private float _chaseTimer;
 
 	// Animación hecha por código (el dibujo es una sola imagen)
 	private Sprite2D _sprite;
@@ -77,11 +80,12 @@ public partial class Dog : Enemy
 			DecisionNode.Do(dt => Patrol(walkSpeed, dt)),
 			DecisionNode.Do(dt => Wander(WanderRadius, walkSpeed, dt)));
 
-		var chase = DecisionNode.Ask(() => DistanceToPlayer > LoseRadius,
+		var chase = DecisionNode.Ask(() => DistanceToPlayer > LoseRadius || _chaseTimer <= 0f,
 			DecisionNode.Do(_ => _chasing = false),
-			DecisionNode.Do(dt => MoveAlongPath(Player.FeetPosition, Speed, dt)));
+			DecisionNode.Do(dt => { _chaseTimer -= dt; MoveAlongPath(Player.FeetPosition, Speed, dt); }));
 
-		var investigate = DecisionNode.Ask(() => DistanceToPlayer <= AlertRadius,
+		// Corriendo al ruido solo te ve si pasas muy cerca; al llegar (o buscando) te ve a AlertRadius
+		var investigate = DecisionNode.Ask(() => DistanceToPlayer <= (_arrivedAtNoise ? AlertRadius : CloseRadius),
 			DecisionNode.Do(_ => StartChase()),
 			DecisionNode.Ask(() => _arrivedAtNoise,
 				DecisionNode.Do(Search),
@@ -188,6 +192,7 @@ public partial class Dog : Enemy
 	{
 		_investigating = false;
 		_chasing = true;
+		_chaseTimer = ChaseTime;
 		AudioManager.PlaySlice(_snarl, SnarlFrom, SnarlLength);
 	}
 
