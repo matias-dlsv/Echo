@@ -67,7 +67,7 @@ public partial class Skeleton : Enemy
 	// Lo llama el Player con el echo ruidoso (grupo "listeners"): se desploma en huesos
 	public void HearNoise(Vector2 origin, float radius)
 	{
-		if (_disarmTimer > 0f || GlobalPosition.DistanceTo(origin) > radius) return;
+		if (_disarmTimer > 0f || !CanHear(origin, radius)) return;
 		_disarmTimer = DisarmTime;
 		_awake = false;
 		Halt();
@@ -75,9 +75,11 @@ public partial class Skeleton : Enemy
 		Rattle(8);
 	}
 
-	// Iluminado: el echo del jugador lo alcanza, o está activa la luz total
+	// Iluminado: el echo del jugador lo alcanza, está activa la luz total, o la luz de una antorcha
+	// cubre al jugador (zona segura) o al propio esqueleto
 	private bool IsLit() =>
-		Cheats.FullLight || (Player.IsEchoBoosted && DistanceToPlayer <= Player.LightRadius);
+		Cheats.FullLight || (Player.IsEchoBoosted && DistanceToPlayer <= Player.LightRadius)
+		|| PlayerSheltered || Torch.Shelters(GetTree(), GlobalPosition);
 
 	private bool PlayerInTerritory() => Player.FeetPosition.DistanceTo(HomePosition) <= TerritoryRadius;
 

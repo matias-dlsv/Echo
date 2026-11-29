@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Torch.cs" id="1_torch"]
+[ext_resource type="Texture2D" path="res://assets/art/torch/brazier.png" id="2_brazier"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/torch_ignite.ogg" id="3_ignite"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_use"]
+radius = 34.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(26, 12)
+
+[sub_resource type="Gradient" id="Gradient_light"]
+offsets = PackedFloat32Array(0, 0.61547345)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_light"]
+gradient = SubResource("Gradient_light")
+width = 80
+height = 80
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+
+[node name="Torch" type="Area2D"]
+scale = Vector2(3, 3)
+script = ExtResource("1_torch")
+IgniteSound = ExtResource("3_ignite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_use")
+
+[node name="Solid" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Solid"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_solid")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2_brazier")
+hframes = 5
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -14)
+enabled = false
+color = Color(1, 0.62, 0.3, 1)
+energy = 2.0
+shadow_enabled = true
+shadow_filter = 2
+shadow_filter_smooth = 3.0
+texture = SubResource("GradientTexture2D_light")
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(0, 24)

@@ -31,6 +31,8 @@ public partial class Slime : Enemy
 		_squish = GetNode<AudioStreamPlayer2D>("Squish");
 	}
 
+	protected override bool RespectsSafeZones => false;
+
 	protected override DecisionNode BuildBrain()
 	{
 		return DecisionNode.Ask(() => PlayerUnavailable,

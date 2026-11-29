@@ -1,14 +1,15 @@
 using Godot;
 using System.Collections.Generic;
 
-// Guardado de partida (Autoload): escena, posición del último checkpoint y llaves recogidas.
-// Se guarda al tocar un checkpoint y al entrar a un nivel. Lo hecho después no se guarda.
+// Guardado de partida (Autoload): escena, posición del último checkpoint, llaves recogidas y antorchas encendidas.
+// Se guarda al tocar un checkpoint, al encender una antorcha y al entrar a un nivel. Lo hecho después no se guarda.
 public partial class SaveGame : Node
 {
 	private const string SavePath = "user://save.cfg";  // user:// = carpeta de datos del juego en el PC
 	private const string Section = "save";
 
 	private readonly List<string> _collectedKeys = new();  // llaves recogidas en el nivel actual (ruta del nodo)
+	private readonly List<string> _litTorches = new();     // antorchas encendidas en el nivel actual (ruta del nodo)
 	private bool _restoring;  // true entre "Continuar" y que la escena termine de cargar
 
 	public bool HasSave => FileAccess.FileExists(SavePath);
@@ -40,13 +41,20 @@ public partial class SaveGame : Node
 		_collectedKeys.Add(GetTree().CurrentScene.GetPathTo(key).ToString());
 	}
 
-	// Lo llama Checkpoint
+	// Lo llama Torch al encenderse; se guarda en el próximo SaveCheckpoint
+	public void MarkTorchLit(Node torch)
+	{
+		_litTorches.Add(GetTree().CurrentScene.GetPathTo(torch).ToString());
+	}
+
+	// Lo llaman Torch y Checkpoint
 	public void SaveCheckpoint(Vector2 position)
 	{
 		var file = new ConfigFile();
 		file.SetValue(Section, "scene", GetTree().CurrentScene.SceneFilePath);
 		file.SetValue(Section, "position", position);
 		file.SetValue(Section, "keys", _collectedKeys.ToArray());
+		file.SetValue(Section, "torches", _litTorches.ToArray());
 		file.Save(SavePath);
 	}
 
@@ -61,6 +69,7 @@ public partial class SaveGame : Node
 		{
 			// Entró a un nivel nuevo: guarda el inicio
 			_collectedKeys.Clear();
+			_litTorches.Clear();
 			SaveCheckpoint(player.GlobalPosition);
 		}
 	}
@@ -86,6 +95,14 @@ public partial class SaveGame : Node
 			else node?.QueueFree();
 			player.AddKey();
 			_collectedKeys.Add(path);
+		}
+
+		// Las antorchas ya encendidas siguen encendidas, sin animación ni sonido
+		_litTorches.Clear();
+		foreach (string path in (string[])file.GetValue(Section, "torches", System.Array.Empty<string>()))
+		{
+			GetTree().CurrentScene.GetNodeOrNull<Torch>(path)?.SetLit();
+			_litTorches.Add(path);
 		}
 	}
 }

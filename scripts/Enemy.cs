@@ -103,6 +103,9 @@ public abstract partial class Enemy : CharacterBody2D
 	// El jugador no existe, está muriendo o acaba de reaparecer: no hay a quién atacar
 	protected bool PlayerUnavailable => Player == null || Player.IsDying || _graceTimer > 0f;
 
+	// El jugador está dentro de la luz de una antorcha encendida: zona segura, los enemigos no atacan
+	protected bool PlayerSheltered => Torch.Shelters(GetTree(), Player.FeetPosition);
+
 	// Distancias y persecuciones se miden entre pies (los del enemigo son su origen)
 	protected float DistanceToPlayer => GlobalPosition.DistanceTo(Player.FeetPosition);
 
@@ -116,6 +119,11 @@ public abstract partial class Enemy : CharacterBody2D
 			return d.X * d.X / (AttackReach * AttackReach) + d.Y * d.Y / (AttackDepth * AttackDepth) <= 1f;
 		}
 	}
+
+	// Oye un ruido si está dentro del radio y hay un camino hasta el jugador no mucho más largo: no oye a través
+	// de muros ni desde otra sala unida solo por una puerta
+	protected bool CanHear(Vector2 origin, float radius) =>
+		GlobalPosition.DistanceTo(origin) <= radius && HasPathTo(Player?.FeetPosition ?? origin, radius * 1.5f);
 
 	// ¿Hay un camino por la malla hasta el punto, y no más largo que maxLength?
 	protected bool HasPathTo(Vector2 target, float maxLength)
@@ -159,9 +167,12 @@ public abstract partial class Enemy : CharacterBody2D
 
 	private void OnVelocityComputed(Vector2 safeVelocity)
 	{
-		Velocity = safeVelocity;
+		Velocity = RespectsSafeZones ? Torch.KeepOut(GetTree(), GlobalPosition, safeVelocity) : safeVelocity;
 		MoveAndSlide();
 	}
+
+	// Los enemigos no entran a la luz de las antorchas; el slime (trampa con ruta fija) lo desactiva
+	protected virtual bool RespectsSafeZones => true;
 
 	// ---------- Pathfinding ----------
 

@@ -20,6 +20,6 @@ public partial class MonsterWarningTrigger : Area2D
 		MessageBox.Of(this).ShowMessage(
 			"¡Cuidado!",
 			"No estás solo",
-			"Hay criaturas que pueden matarte. Si mueres, reaparecerás en tu último checkpoint.");
+			"Hay criaturas que pueden matarte. Si mueres, reaparecerás en la última antorcha que encendiste.");
 	}
 }

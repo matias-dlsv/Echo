@@ -18,6 +18,7 @@ Todos los archivos están en `assets/audio/`.
 | Pasos y muerte | `player/footstep_*.ogg`, `player/death_*.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | Llaves y puertas | `objects/key_pickup.ogg`, `objects/door_*.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
 | Checkpoint | `objects/checkpoint.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| Antorcha | `objects/torch_ignite.ogg` | [flare ignition](https://opengameart.org/content/flare-ignition) (convertido de FLAC a OGG) | POR CONFIRMAR | CC0 (por confirmar) |
 | Cofre | `objects/chest_open.wav` | Sintetizado para el juego (script propio) | Equipo | Propio |
 
 ## Créditos de arte
@@ -25,3 +26,4 @@ Todos los archivos están en `assets/audio/`.
 | Uso | Archivo | Fuente | Autor | Licencia |
 | --- | --- | --- | --- | --- |
 | Candado de la puerta de salida | `assets/art/padlock/old_padlock_grey.png` | [Pixel Art Padlock Pack - Animated](https://karsiori.itch.io/pixel-art-padlock-pack-animated) (Old Padlock, GREY) | karsiori | CC0 |
+| Brasero de las antorchas | `assets/art/torch/brazier.png` | [Brazier giff pixelart](https://opengameart.org/content/brazier-giff-pixelart) (se quitó la llama para el brasero apagado) | trexman1234 | CC-BY 4.0 |

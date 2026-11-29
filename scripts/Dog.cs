@@ -5,6 +5,7 @@ using Godot;
 //
 // Árbol de decisión (se recorre cada frame):
 //   ¿Jugador no disponible (muriendo / recién reaparecido)?  sí → Quieto
+//   ¿Jugador dentro de la luz de una antorcha (zona segura)?  sí → Olvidar el ruido y seguir su rutina, sin atacar
 //   ¿Jugador toca su zona de mordida (y no está ya mordiendo)?  sí → Morder (mata, no se puede esquivar)
 //   ¿Está cargando o mordiendo?  sí → Continuar la acción
 //   ¿Oyó un ruido?  sí → Cargar: gruñe 1 s y después corre al punto
@@ -80,6 +81,16 @@ public partial class Dog : Enemy
 			DecisionNode.Do(dt => Patrol(walkSpeed, dt)),
 			DecisionNode.Do(dt => Wander(WanderRadius, walkSpeed, dt)));
 
+		// En la luz de una antorcha olvida lo que oyó y sigue con su rutina, sin atacar
+		var sheltered = DecisionNode.Do(dt =>
+		{
+			_heardNoise = false;
+			_investigating = false;
+			_chasing = false;
+			if (_action == Action.Windup) _action = Action.None;
+			routine.Run(dt);
+		});
+
 		var chase = DecisionNode.Ask(() => DistanceToPlayer > LoseRadius || _chaseTimer <= 0f,
 			DecisionNode.Do(_ => _chasing = false),
 			DecisionNode.Do(dt => { _chaseTimer -= dt; MoveAlongPath(Player.FeetPosition, Speed, dt); }));
@@ -94,6 +105,8 @@ public partial class Dog : Enemy
 		return DecisionNode.Ask(() => PlayerUnavailable,
 			// Si el jugador está muriendo, la mordida termina su animación
 			DecisionNode.Do(dt => { Stop(dt); if (_action == Action.Bite) ProcessBite(dt); }),
+			DecisionNode.Ask(() => PlayerSheltered,
+				sheltered,
 			DecisionNode.Ask(() => PlayerInAttackRange && _action != Action.Bite,
 				DecisionNode.Do(_ => StartBite()),
 				DecisionNode.Ask(() => _action != Action.None,
@@ -104,7 +117,7 @@ public partial class Dog : Enemy
 							chase,
 							DecisionNode.Ask(() => _investigating,
 								investigate,
-								routine))))));
+								routine)))))));
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -116,7 +129,7 @@ public partial class Dog : Enemy
 	// Lo llama el Player con el echo ruidoso (grupo "listeners"). Persiguiendo o mordiendo no se distrae.
 	public void HearNoise(Vector2 origin, float radius)
 	{
-		if (_chasing || _action == Action.Bite || GlobalPosition.DistanceTo(origin) > radius) return;
+		if (_chasing || _action == Action.Bite || !CanHear(origin, radius)) return;
 		_heardNoise = true;
 		_noisePos = origin;
 	}
