@@ -167,7 +167,7 @@ public abstract partial class Enemy : CharacterBody2D
 
 	private void OnVelocityComputed(Vector2 safeVelocity)
 	{
-		Velocity = RespectsSafeZones ? Torch.KeepOut(GetTree(), GlobalPosition, safeVelocity) : safeVelocity;
+		Velocity = RespectsSafeZones ? Chest.KeepOut(GetTree(), GlobalPosition, Torch.KeepOut(GetTree(), GlobalPosition, safeVelocity)) : safeVelocity;
 		MoveAndSlide();
 	}
 
