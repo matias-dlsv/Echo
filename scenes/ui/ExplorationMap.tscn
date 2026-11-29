@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://1eossfj0ob7g"]
+
+[ext_resource type="Script" uid="uid://da1rehw3rim6f" path="res://scripts/PauseMenu.cs" id="1_kwe3c"]
+[ext_resource type="PackedScene" uid="uid://cg60nx34gxkwy" path="res://scenes/ui/ControlsPanel.tscn" id="2_8cboe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VolumePanel.tscn" id="3_o3c6n"]
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=1848060238]
+layer = 100
+script = ExtResource("1_kwe3c")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1508360472]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5882353)
+
+[node name="Menu" type="VBoxContainer" parent="." unique_id=71375589]
+custom_minimum_size = Vector2(360, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -29.5
+offset_right = 20.0
+offset_bottom = 29.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Menu" unique_id=1950575550]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8509804, 0.70980394, 0.43137255, 1)
+theme_override_font_sizes/font_size = 32
+text = "Pausa"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Menu" unique_id=665775476]
+layout_mode = 2
+text = "Reanudar"
+
+[node name="ControlsButton" type="Button" parent="Menu" unique_id=1594405027]
+layout_mode = 2
+text = "Controles"
+
+[node name="VolumeButton" type="Button" parent="Menu" unique_id=679131465]
+layout_mode = 2
+text = "Volumen"
+
+[node name="QuitButton" type="Button" parent="Menu" unique_id=815894395]
+layout_mode = 2
+text = "Salir al menu"
+
+[node name="ControlsPanel" parent="." unique_id=256023865 instance=ExtResource("2_8cboe")]
+
+[node name="VolumePanel" parent="." unique_id=937962616 instance=ExtResource("3_o3c6n")]
