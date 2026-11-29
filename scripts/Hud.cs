@@ -9,6 +9,8 @@ public partial class Hud : Control
 
 	private static readonly Color KeyOff = new(1f, 1f, 1f, 0.25f);  // llave desvanecida: el hueco por rellenar
 
+	private static readonly Color RuneBlocked = new(0.35f, 0.35f, 0.4f);  // runa bloqueada entre echos
+
 	private Player _player;
 	private Control _echoRow;
 	private Tween _flash;
@@ -35,25 +37,6 @@ public partial class Hud : Control
 		_echoRow = GetNode<Control>("Column/EchoIcons");
 		foreach (Node rune in _echoRow.GetChildren())
 			_runes.Add((TextureProgressBar)rune);
-
-		// Número romano sobre cada runa; la del tercer echo (el ruidoso) es roja
-		string[] numerals = { "I", "II", "III" };
-		for (int i = 0; i < _runes.Count; i++)
-		{
-			var label = new Label
-			{
-				Text = numerals[i],
-				HorizontalAlignment = HorizontalAlignment.Center,
-				VerticalAlignment = VerticalAlignment.Center,
-				MouseFilter = MouseFilterEnum.Ignore
-			};
-			label.AddThemeFontSizeOverride("font_size", 12);
-			label.AddThemeColorOverride("font_outline_color", Colors.Black);
-			label.AddThemeConstantOverride("outline_size", 6);
-			label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-			_runes[i].AddChild(label);
-		}
-		_runes[^1].TextureProgress = Redden(_runes[^1].TextureProgress);
 	}
 
 	public override void _Process(double delta)
@@ -72,25 +55,16 @@ public partial class Hud : Control
 			_keys[i].Modulate = have ? Colors.White : KeyOff;
 		}
 
-		// Runa j: gastada (0) si ya se usó en este ciclo, recargando (r) si es la siguiente, llena (1) si falta usarla.
-		// Con el contador en 0 (tras el tercero) las tres se recargan juntas.
+		// Runa j: gastada (0) si ya se usó en este ciclo, llena (1) si falta usarla.
+		// Entre echos (enfriamiento corto) las que quedan se ven opacadas: bloqueadas, sin recarga.
+		// Con el contador en 0 (tras el tercero) las tres se recargan juntas con la animación.
 		int next = _player.EchoCount;
-		float r = _player.Echo.CooldownRatio;
+		bool blocked = next != 0 && !_player.Echo.IsReady;
 		for (int j = 0; j < _runes.Count; j++)
-			_runes[j].Value = next == 0 ? r : (j < next ? 0f : j == next ? r : 1f);
-	}
-
-	// La runa es cian: intercambiar rojo y azul de cada pixel la deja roja
-	private static Texture2D Redden(Texture2D texture)
-	{
-		Image image = texture.GetImage();
-		for (int y = 0; y < image.GetHeight(); y++)
-			for (int x = 0; x < image.GetWidth(); x++)
-			{
-				Color c = image.GetPixel(x, y);
-				image.SetPixel(x, y, new Color(c.B, c.G * 0.25f, c.R, c.A));
-			}
-		return ImageTexture.CreateFromImage(image);
+		{
+			_runes[j].Value = next == 0 ? _player.Echo.CooldownRatio : (j < next ? 0f : 1f);
+			_runes[j].Modulate = blocked && j >= next ? RuneBlocked : Colors.White;
+		}
 	}
 
 	// La llave recién recogida "se rellena" con un pequeño salto
