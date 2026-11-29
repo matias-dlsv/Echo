@@ -104,6 +104,7 @@ public partial class Crystal : Interactable
 
 	public override void _ExitTree()
 	{
+		base._ExitTree();
 		if (_puzzle != null && GodotObject.IsInstanceValid(_puzzle))
 		{
 			_puzzle.PuzzleSolved -= Activate;

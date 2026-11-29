@@ -19,6 +19,12 @@ public partial class MessageBox : CanvasLayer
 	private Label _noticeTitle, _noticeBody;
 	private Tween _noticeTween;
 
+	// Aviso "Presiona E": una sola ventana fija abajo; si hay varios objetos cerca se muestra el último al que te acercaste
+	private readonly List<(object Owner, string Text)> _prompts = new();
+	private Control _prompt;
+	private Label _promptLabel;
+	private float _promptAlpha;  // opacidad actual (0 a 1)
+
 	// Acceso corto desde cualquier nodo
 	public static MessageBox Of(Node node) => node.GetNode<MessageBox>("/root/MessageBox");
 
@@ -30,6 +36,9 @@ public partial class MessageBox : CanvasLayer
 		_title = GetNode<Label>("Dialog/Panel/VBox/TitleLabel");
 		_subtitle = GetNode<Label>("Dialog/Panel/VBox/SubtitleLabel");
 		_body = GetNode<Label>("Dialog/Panel/VBox/BodyLabel");
+		_prompt = GetNode<Control>("Prompt");
+		_promptLabel = GetNode<Label>("Prompt/Label");
+		_prompt.Hide();
 		_notice = GetNode<Control>("Notice");
 		_noticeTitle = GetNode<Label>("Notice/VBox/TitleLabel");
 		_noticeBody = GetNode<Label>("Notice/VBox/BodyLabel");
@@ -42,6 +51,26 @@ public partial class MessageBox : CanvasLayer
 		Tween pulse = CreateTween().SetLoops();
 		pulse.TweenProperty(hint, "modulate:a", 0.3f, 0.7f).SetTrans(Tween.TransitionType.Sine);
 		pulse.TweenProperty(hint, "modulate:a", 1.0f, 0.7f).SetTrans(Tween.TransitionType.Sine);
+	}
+
+	// Un objeto interactuable pide mostrar su aviso (al acercarse) o quitarlo (al alejarse o desaparecer)
+	public void ShowInteractPrompt(object owner, string text)
+	{
+		HideInteractPrompt(owner);
+		_prompts.Add((owner, text));
+	}
+
+	public void HideInteractPrompt(object owner) => _prompts.RemoveAll(p => p.Owner == owner);
+
+	// El aviso aparece y se va con fundido, y se esconde mientras el juego está pausado (mensaje, fundido de puerta...)
+	public override void _Process(double delta)
+	{
+		bool show = _prompts.Count > 0 && !GamePause.IsPaused;
+		_promptAlpha = Mathf.MoveToward(_promptAlpha, show ? 1f : 0f, (float)delta * 6f);
+
+		_prompt.Visible = _promptAlpha > 0f;
+		if (_prompts.Count > 0) _promptLabel.Text = _prompts[^1].Text;
+		_prompt.Modulate = new Color(1, 1, 1, _promptAlpha);
 	}
 
 	// Mensaje que pausa el juego hasta apretar E. onClosed se ejecuta al cerrarlo; silent evita el sonido de apertura.
@@ -70,6 +99,7 @@ public partial class MessageBox : CanvasLayer
 	public void Reset()
 	{
 		_queue.Clear();
+		_prompts.Clear();
 		_current = null;
 		_dialog.Hide();
 		_noticeTween?.Kill();

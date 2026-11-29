@@ -81,6 +81,7 @@ public partial class RuneDoor : Interactable
 
 	public override void _ExitTree()
 	{
+		base._ExitTree();
 		if (_puzzle != null && GodotObject.IsInstanceValid(_puzzle))
 		{
 			_puzzle.PuzzleSolved -= OnPuzzleSolved;

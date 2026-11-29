@@ -11,6 +11,7 @@ public partial class Chest : Interactable
 	private Sprite2D _lid;
 	private Sprite2D _body;
 
+	protected override string DefaultPrompt => "Presiona E para abrir";
 	protected override bool CanInteract => !_opened;
 
 	public override void _Ready()
@@ -32,8 +33,8 @@ public partial class Chest : Interactable
 
 		// El mensaje pausa el juego, así que espera a que termine de abrirse (silencioso: ya suena la llave)
 		lift.TweenCallback(Callable.From(() => MessageBox.Of(this).ShowMessage(
-			"COFRE ABIERTO",
-			"ENCONTRASTE UNA LLAVE",
+			"Cofre abierto",
+			"Encontraste una llave",
 			"Reúne todas las llaves para abrir la puerta de salida.",
 			silent: true)));
 	}

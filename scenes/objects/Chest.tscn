@@ -16,7 +16,6 @@ scale = Vector2(3, 3)
 script = ExtResource("1_chest")
 OpenSound = ExtResource("2_open")
 KeySound = ExtResource("3_key")
-ShowPrompt = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_chest")
