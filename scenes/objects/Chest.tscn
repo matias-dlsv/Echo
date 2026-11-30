@@ -4,6 +4,18 @@
 [ext_resource type="AudioStream" path="res://assets/audio/objects/chest_open.wav" id="2_open"]
 [ext_resource type="AudioStream" path="res://assets/audio/objects/key_pickup.ogg" id="3_key"]
 [ext_resource type="Texture2D" path="res://assets/art/chest/chest_sheet.png" id="4_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/chest/chest_carpet.png" id="5_carpet"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.61547345)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 80
+height = 80
+fill = 1
+fill_from = Vector2(0.5, 0.5)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_chest"]
 radius = 20.0
@@ -30,3 +42,17 @@ shape = SubResource("RectangleShape2D_solid")
 position = Vector2(0, -4)
 texture = ExtResource("4_sheet")
 hframes = 8
+
+[node name="Carpet" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(0, 2)
+texture = ExtResource("5_carpet")
+
+[node name="Glow" type="PointLight2D" parent="."]
+position = Vector2(0, -2)
+color = Color(1, 0.78, 0.45, 1)
+energy = 0.0
+shadow_enabled = true
+shadow_filter = 2
+shadow_filter_smooth = 3.0
+texture = SubResource("GradientTexture2D_glow")

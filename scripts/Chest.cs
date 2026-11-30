@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 // Cofre con una llave: se abre una sola vez con E (sin indicador, se entiende solo).
 // Al abrirlo (con una cinemática) suma la llave, queda abierto y avisa con un mensaje que pausa el juego.
 // Mientras está cerrado, los enemigos no pueden acercarse (SafeRadius) para no estorbar la cinemática.
+// Tiene una alfombra bajo el cofre y una luz cálida que solo se nota al acercarse (más tenue una vez abierto).
 public partial class Chest : Interactable
 {
 	[Export] public AudioStream OpenSound;
@@ -11,12 +12,17 @@ public partial class Chest : Interactable
 	[Export] public float StandDistance = 90f;  // cinemática: a cuántos px al costado se para el jugador
 	[Export] public float CinematicZoom = 1.8f;
 	[Export] public float SafeRadius = 170f;    // px: zona sin enemigos alrededor del cofre cerrado
+	[Export] public float GlowEnergy = 0.6f;    // energía máxima de la luz cálida
+	[Export] public float GlowNear = 160f;      // px: a esta distancia o menos brilla al máximo
+	[Export] public float GlowFar = 460f;       // px: más lejos que esto está apagada
 
 	private const int OpenFrame = 7;       // la hoja tiene 8 cuadros: 0 cerrado, 7 abierto
 	private const float OpenTime = 0.8f;
 
 	private bool _opened;
 	private Sprite2D _sprite;
+	private PointLight2D _glow;
+	private Player _player;
 
 	protected override string DefaultPrompt => "Presiona E para abrir";
 	protected override bool CanInteract => !_opened;
@@ -26,6 +32,19 @@ public partial class Chest : Interactable
 		base._Ready();
 		AddToGroup("chests");
 		_sprite = GetNode<Sprite2D>("Sprite");
+		_glow = GetNode<PointLight2D>("Glow");
+	}
+
+	// La luz cálida crece al acercarse el jugador; abierto, queda a media intensidad
+	public override void _Process(double delta)
+	{
+		base._Process(delta);
+
+		_player ??= GetTree().GetFirstNodeInGroup("player") as Player;
+		if (_player == null) return;
+
+		float t = 1f - Mathf.Clamp((GlobalPosition.DistanceTo(_player.GlobalPosition) - GlowNear) / (GlowFar - GlowNear), 0f, 1f);
+		_glow.Energy = GlowEnergy * t * (_opened ? 0.5f : 1f);
 	}
 
 	// Corrige la velocidad de un enemigo para que no entre a la zona de ningún cofre cerrado
