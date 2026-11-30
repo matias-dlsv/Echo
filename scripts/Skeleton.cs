@@ -8,6 +8,7 @@ using Godot;
 //   ¿Jugador no disponible (muriendo / recién reaparecido)?  sí → Quieto
 //   ¿Está desarmado?  sí → Seguir en el suelo (y rearmarse al final)
 //   ¿Lo ilumina un echo?  sí → Congelado (se detiene en seco y pausa la animación)
+//   ¿Jugador a salvo en la luz de una antorcha?  sí → Volver con pathfinding (como si estuvieras fuera de rango)
 //   ¿Jugador toca su zona de ataque?  sí → Atacar (mata)
 //   ¿Despierto y el jugador dentro de su territorio?  sí → Perseguir con pathfinding
 //   ¿Lejos de su lugar?  sí → Volver con pathfinding
@@ -27,6 +28,7 @@ public partial class Skeleton : Enemy
 	private const float WalkRattleInterval = 0.4f;  // al caminar, un traqueteo corto cada tanto
 
 	private AnimatedSprite2D _sprite;
+	private AnimatedSprite2D _eyes;      // ojos rojos sin sombreado: se ven en la oscuridad (pista de que está ahí)
 	private AudioStreamPlayer2D _bones;  // un clic de hueso al azar; varios seguidos suenan a traqueteo
 	private bool _awake;
 	private float _awakeTimer;
@@ -40,6 +42,41 @@ public partial class Skeleton : Enemy
 		AddToGroup("listeners");
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		_bones = GetNode<AudioStreamPlayer2D>("Bones");
+		BuildEyes();
+	}
+
+	// Copia las animaciones del esqueleto usando la hoja de ojos (mismas regiones) y la pone encima, sin luz
+	private void BuildEyes()
+	{
+		var eyesSheet = GD.Load<Texture2D>("res://assets/art/cute_fantasy/enemies/skeleton_eyes.png");
+		var frames = new SpriteFrames();
+		frames.RemoveAnimation("default");
+		foreach (string anim in _sprite.SpriteFrames.GetAnimationNames())
+		{
+			frames.AddAnimation(anim);
+			for (int i = 0; i < _sprite.SpriteFrames.GetFrameCount(anim); i++)
+			{
+				var atlas = (AtlasTexture)_sprite.SpriteFrames.GetFrameTexture(anim, i);
+				frames.AddFrame(anim, new AtlasTexture { Atlas = eyesSheet, Region = atlas.Region });
+			}
+		}
+
+		_eyes = new AnimatedSprite2D
+		{
+			SpriteFrames = frames,
+			Modulate = new Color(1f, 0.15f, 0.1f),
+			Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded }
+		};
+		_sprite.AddChild(_eyes);
+	}
+
+	// Los ojos siguen la animación del esqueleto y se apagan si está congelado (iluminado) o desarmado
+	public override void _Process(double delta)
+	{
+		_eyes.Animation = _sprite.Animation;
+		_eyes.Frame = _sprite.Frame;
+		_eyes.FlipH = _sprite.FlipH;
+		_eyes.Visible = _disarmTimer <= 0f && !IsLit();
 	}
 
 	protected override DecisionNode BuildBrain()
@@ -57,11 +94,13 @@ public partial class Skeleton : Enemy
 				DecisionNode.Do(StayDisarmed),
 				DecisionNode.Ask(IsLit,
 					DecisionNode.Do(_ => Freeze()),
-					DecisionNode.Ask(() => PlayerInAttackRange,
-						DecisionNode.Do(_ => Attack()),
-						DecisionNode.Ask(() => IsAwake() && PlayerInTerritory(),
-							DecisionNode.Do(dt => Walk(Player.FeetPosition, dt)),
-							goHome)))));
+					DecisionNode.Ask(() => PlayerSheltered,
+						goHome,
+						DecisionNode.Ask(() => PlayerInAttackRange,
+							DecisionNode.Do(_ => Attack()),
+							DecisionNode.Ask(() => IsAwake() && PlayerInTerritory(),
+								DecisionNode.Do(dt => Walk(Player.FeetPosition, dt)),
+								goHome))))));
 	}
 
 	// Lo llama el Player con el echo ruidoso (grupo "listeners"): se desploma en huesos
@@ -76,10 +115,10 @@ public partial class Skeleton : Enemy
 	}
 
 	// Iluminado: el echo del jugador lo alcanza, está activa la luz total, o la luz de una antorcha
-	// cubre al jugador (zona segura) o al propio esqueleto
+	// cubre al propio esqueleto (si el jugador está a salvo, el esqueleto vuelve a su lugar)
 	private bool IsLit() =>
 		Cheats.FullLight || (Player.IsEchoBoosted && DistanceToPlayer <= Player.LightRadius)
-		|| PlayerSheltered || Torch.Shelters(GetTree(), GlobalPosition);
+		|| Torch.Shelters(GetTree(), GlobalPosition);
 
 	private bool PlayerInTerritory() => Player.FeetPosition.DistanceTo(HomePosition) <= TerritoryRadius;
 
