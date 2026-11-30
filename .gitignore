@@ -6,3 +6,5 @@ addons/godot-git-plugin/
 .DS_Store
 # Python virtual environment (audio conversion tools)
 .venv/
+# Export presets (local build configuration)
+export_presets.cfg
