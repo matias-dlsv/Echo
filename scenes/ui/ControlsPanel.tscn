@@ -39,20 +39,20 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8509804, 0.70980394, 0.43137255, 1)
 theme_override_font_sizes/font_size = 24
-text = "Controles"
+text = "Controls"
 horizontal_alignment = 1
 
 [node name="List" type="Label" parent="Center/Panel/VBox" unique_id=11127818]
 layout_mode = 2
-text = "Moverse ............ WASD / Flechas
-ECHO ............... Espacio
-Interactuar ........ E
-Mapa ............... M
-Pausa .............. P
-Menú principal ..... Backspace
-Salir del juego .... ESC"
+text = "Move ................ WASD / Arrows
+ECHO ............... Space
+Interact ............ E
+Map ................. M
+Pause ............... P
+Main menu .......... Backspace
+Quit game .......... ESC"
 
 [node name="BackButton" type="Button" parent="Center/Panel/VBox" unique_id=1586138004]
 layout_mode = 2
-text = "Volver
+text = "Back
 "
