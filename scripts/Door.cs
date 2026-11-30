@@ -71,7 +71,8 @@ public partial class Door : Interactable
 					"El mapa del templo",
 					"No pierdas tu camino",
 					"Presiona M para abrir el mapa. " +
-					"Haz clic en una zona explorada para " +
+					"Mueve el cursor con WASD o las flechas y " +
+					"presiona E sobre una zona explorada para " +
 					"colocar una X. Cierra el mapa con M " +
 					"y vuelve a abrir esta puerta.");
 

@@ -1,4 +1,4 @@
-// Mapa de exploración del nivel: se revela al caminar, se abre con M y permite poner marcas.
+// Mapa de exploración del nivel: se revela al caminar, se abre con M y permite poner marcas con un cursor (WASD/flechas y E).
 using Godot;
 using System.Collections.Generic;
 
@@ -25,6 +25,7 @@ public partial class ExplorationMap : CanvasLayer
 
 	private Rect2I _displayBounds;
 	private Vector2I _playerCell;
+	private Vector2I _cursorCell;  // celda marcada por el cursor del teclado
 	private Vector2 _mapOrigin;
 	private float _cellSize = 1f;
 
@@ -204,10 +205,9 @@ public partial class ExplorationMap : CanvasLayer
 		_map.ClipContents = true;
 
 		_map.MouseFilter =
-			Control.MouseFilterEnum.Stop;
+			Control.MouseFilterEnum.Ignore;
 
 		_map.Draw += DrawMap;
-		_map.GuiInput += OnMapInput;
 		_map.Resized += () => _map.QueueRedraw();
 
 		// Pie: leyenda con los mismos íconos del mapa, y debajo los controles
@@ -236,7 +236,7 @@ public partial class ExplorationMap : CanvasLayer
 		Label controls = new Label();
 		footer.AddChild(controls);
 
-		controls.Text = "Clic: poner o quitar marca    M: cerrar";
+		controls.Text = "WASD o flechas: mover cursor    E: poner o quitar marca    M: cerrar";
 		controls.HorizontalAlignment = HorizontalAlignment.Center;
 		controls.AddThemeFontSizeOverride("font_size", 14);
 		controls.AddThemeColorOverride(
@@ -360,7 +360,17 @@ public partial class ExplorationMap : CanvasLayer
 		if (@event is not InputEventKey key)
 			return;
 
-		if (!key.Pressed || key.Echo)
+		if (!key.Pressed)
+			return;
+
+		// Con el mapa abierto: WASD o flechas mueven el cursor (también al mantener) y E marca
+		if (_open && TryUseCursor(@event))
+		{
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
+		if (key.Echo)
 			return;
 
 		// El mapa abierto pausa el juego: el cheat F5 se atiende aquí para poder usarlo con el mapa a la vista
@@ -368,6 +378,7 @@ public partial class ExplorationMap : CanvasLayer
 		{
 			GetNode<Cheats>("/root/Cheats").ToggleFullMap();
 			UpdateDisplayBounds();
+			_cursorCell = _playerCell;  // el área mostrada cambió: el cursor vuelve al jugador
 			_map.QueueRedraw();
 			GetViewport().SetInputAsHandled();
 			return;
@@ -400,6 +411,7 @@ public partial class ExplorationMap : CanvasLayer
 
 		HasOpenedMap = true;
 		_open = true;
+		_cursorCell = _playerCell;
 
 		GamePause.Request(GetTree(), this);
 
@@ -563,32 +575,48 @@ public partial class ExplorationMap : CanvasLayer
 		);
 
 		DrawPlayerIcon(_map, playerPosition, playerRadius);
+
+		// Cursor del teclado: cuadro dorado sobre la celda elegida
+		_map.DrawRect(
+			new Rect2(CellToMap(_cursorCell), Vector2.One * _cellSize),
+			new Color("#e2b96d"),
+			false,
+			2f
+		);
 	}
 
 	// ==========================================
 	// MARCAS PERSONALES
 	// ==========================================
 
-	private void OnMapInput(InputEvent @event)
+	// Mueve el cursor (dentro de lo que muestra el mapa) o pone/quita la marca; devuelve si usó la tecla
+	private bool TryUseCursor(InputEvent @event)
 	{
-		if (!_open || _cellSize <= 0f)
-			return;
+		Vector2I step = Vector2I.Zero;
+		if (@event.IsActionPressed("ui_left", true)) step = Vector2I.Left;
+		else if (@event.IsActionPressed("ui_right", true)) step = Vector2I.Right;
+		else if (@event.IsActionPressed("ui_up", true)) step = Vector2I.Up;
+		else if (@event.IsActionPressed("ui_down", true)) step = Vector2I.Down;
 
-		if (@event is not InputEventMouseButton mouse)
-			return;
+		if (step != Vector2I.Zero)
+		{
+			Vector2I next = _cursorCell + step;
+			if (_displayBounds.HasPoint(next))
+				_cursorCell = next;
 
-		if (!mouse.Pressed ||
-			mouse.ButtonIndex != MouseButton.Left)
-			return;
+			_map.QueueRedraw();
+			return true;
+		}
 
-		Vector2 position =
-			(mouse.Position - _mapOrigin) / _cellSize;
+		if (!@event.IsActionPressed("interact") || @event.IsEcho())
+			return false;
 
-		Vector2I cell = new Vector2I(
-			Mathf.FloorToInt(position.X),
-			Mathf.FloorToInt(position.Y)
-		) + _displayBounds.Position;
+		ToggleMark(_cursorCell);
+		return true;
+	}
 
+	private void ToggleMark(Vector2I cell)
+	{
 		if (!Shown.Contains(cell))
 			return;
 
@@ -605,7 +633,6 @@ public partial class ExplorationMap : CanvasLayer
 		}
 
 		_map.QueueRedraw();
-		_map.AcceptEvent();
 	}
 
 	// ==========================================

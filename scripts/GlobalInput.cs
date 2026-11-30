@@ -2,6 +2,7 @@ using Godot;
 
 // Teclas globales que funcionan en cualquier escena (registrado como Autoload).
 // ESC y Backspace piden confirmación antes de salir del juego o volver al menú (pulsar la misma tecla otra vez confirma).
+// El juego es solo de teclado: oculta el cursor y descarta todos los eventos del mouse.
 public partial class GlobalInput : Node
 {
 	public const string MainMenuScene = "res://scenes/ui/MainMenu.tscn";
@@ -16,7 +17,14 @@ public partial class GlobalInput : Node
 	public override void _Ready()
 	{
 		ProcessMode = ProcessModeEnum.Always;  // sigue funcionando aunque el juego esté en pausa
+		Input.MouseMode = Input.MouseModeEnum.Hidden;
 		BuildConfirmDialog();
+	}
+
+	// Corre antes que la interfaz: sin eventos de mouse, ningún botón responde a clics ni al hover
+	public override void _Input(InputEvent @event)
+	{
+		if (@event is InputEventMouse) GetViewport().SetInputAsHandled();
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
