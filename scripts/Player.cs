@@ -163,6 +163,9 @@ public partial class Player : CharacterBody2D
 	public void EnterSlow(float factor) => _physics.EnterSlow(factor);
 	public void ExitSlow() => _physics.ExitSlow();
 
+	// La baba del slime te deja lento un tiempo fijo
+	public void SlowFor(float factor, float seconds) => _physics.SlowFor(factor, seconds);
+
 	// Una Door te mueve al otro lado
 	public void TeleportTo(Vector2 globalPos) => _physics.TeleportTo(globalPos);
 
@@ -211,6 +214,7 @@ public partial class Player : CharacterBody2D
 
 		// Volver al último checkpoint y ponerse de pie (la pantalla sigue en negro)
 		TeleportTo(_state.RespawnPosition);
+		_physics.ClearTimedSlow();
 		_state.UpdateAnimation(false, _physics.LastDirection, 1f);
 
 		// Ocultar mensaje

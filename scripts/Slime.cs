@@ -1,7 +1,7 @@
 using Godot;
 
 // Slime (sentido: TERRITORIO). Trampa móvil: no persigue; recorre su ruta atravesando el camino y deja
-// una estela larga que te frena (SlimeTrail), para que otros monstruos te alcancen. Mata si lo tocas,
+// una estela larga que te deja lento unos segundos (SlimeTrail), para que otros monstruos te alcancen. Mata si lo tocas,
 // pero es lento y se puede esquivar. La ruta son los Marker2D hijos (en orden); sin marcadores, se queda quieto.
 //
 // Árbol de decisión (se recorre cada frame):
@@ -13,7 +13,8 @@ public partial class Slime : Enemy
 	[ExportGroup("Estela")]
 	[Export] public float TrailSpacing = 40f;      // cada cuántos px deja una mancha
 	[Export] public float TrailLifetime = 6f;      // segundos que dura cada mancha
-	[Export] public float TrailSlowFactor = 0.1f;  // igual que una telaraña
+	[Export] public float TrailSlowFactor = 0.3f;  // velocidad del jugador tras tocar la baba (0.3 = al 30 %)
+	[Export] public float TrailSlowTime = 3f;      // segundos que dura el frenado tras tocarla
 
 	[ExportGroup("Sonido")]
 	[Export] public float SquishInterval = 0.9f;  // segundos entre chapoteos al moverse (solo se oye de cerca)
@@ -69,7 +70,7 @@ public partial class Slime : Enemy
 		if (GlobalPosition.DistanceTo(_lastTrailPos) < TrailSpacing) return;
 		_lastTrailPos = GlobalPosition;
 
-		var trail = new SlimeTrail { SlowFactor = TrailSlowFactor, Lifetime = TrailLifetime };
+		var trail = new SlimeTrail { SlowFactor = TrailSlowFactor, SlowTime = TrailSlowTime, Lifetime = TrailLifetime };
 		GetParent().AddChild(trail);
 		trail.GlobalPosition = GlobalPosition;
 	}

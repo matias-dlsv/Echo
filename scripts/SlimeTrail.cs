@@ -1,14 +1,14 @@
 using Godot;
 
-// Mancha de la estela del slime: frena al jugador como una telaraña y se desvanece sola.
+// Mancha de la estela del slime: al tocarla te deja lento un tiempo fijo (aunque salgas de ella) y se desvanece sola.
 // La crea Slime en código; se borra al terminar su tiempo o al morir el jugador (grupo "resettable").
 public partial class SlimeTrail : Area2D
 {
-	public float SlowFactor = 0.1f;
+	public float SlowFactor = 0.3f;
+	public float SlowTime = 3f;  // segundos que dura el frenado desde la última mancha tocada
 	public float Lifetime = 3f;
 
 	private const float Radius = 28f;
-	private Player _slowed;  // jugador al que está frenando ahora
 
 	public override void _Ready()
 	{
@@ -16,9 +16,6 @@ public partial class SlimeTrail : Area2D
 		Monitorable = false;
 		ZIndex = -1;  // sobre el piso (también z -1, pero antes en el árbol) y debajo de todo lo demás
 		AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = Radius } });
-
-		BodyEntered += OnBodyEntered;
-		BodyExited += OnBodyExited;
 
 		// Se desvanece y se borra
 		Tween fade = CreateTween();
@@ -31,26 +28,12 @@ public partial class SlimeTrail : Area2D
 		DrawCircle(Vector2.Zero, Radius, new Color(0.35f, 0.75f, 0.3f, 0.45f));
 	}
 
-	private void OnBodyEntered(Node2D body)
+	// Mientras sigas encima el tiempo se renueva; el frenado dura SlowTime desde que sales
+	public override void _PhysicsProcess(double delta)
 	{
-		if (body is not Player p || _slowed != null) return;
-		_slowed = p;
-		p.EnterSlow(SlowFactor);
+		foreach (Node2D body in GetOverlappingBodies())
+			if (body is Player p) p.SlowFor(SlowFactor, SlowTime);
 	}
-
-	private void OnBodyExited(Node2D body)
-	{
-		if (body == _slowed) Release();
-	}
-
-	// Si la mancha desaparece con el jugador encima, hay que soltarlo igual
-	public override void _ExitTree() => Release();
 
 	public void ResetToDefault() => QueueFree();
-
-	private void Release()
-	{
-		_slowed?.ExitSlow();
-		_slowed = null;
-	}
 }
