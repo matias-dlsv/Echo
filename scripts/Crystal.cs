@@ -12,9 +12,14 @@ public partial class Crystal : Interactable
 	[Export] public Node2D Sector;               // nodo cuyos hijos RuneTile son las candidatas
 	[Export] public int RuneCount = 2;
 	[Export] public float MinRuneDistance = 900; // px: distancia mínima entre las runas elegidas
+	[Export] public Texture2D DimTexture;        // sprite apagado y encendido (opcionales: sin ellos se usa el del tilemap)
+	[Export] public Texture2D LitTexture;
+	[Export] public float BaseOffset = 75f;      // px desde el centro hasta la base del pedestal (para el orden de dibujo)
 
 	private RunePuzzle _puzzle;
 	private PointLight2D _light;
+	private Sprite2D _sprite;
+	private Player _playerNode;
 	private string[] _correctRunes = System.Array.Empty<string>();
 
 	private bool _activated = false;
@@ -34,9 +39,28 @@ public partial class Crystal : Interactable
 
 		_light = GetNode<PointLight2D>("PointLight2D");
 		_light.Enabled = false;
+		_sprite = GetNodeOrNull<Sprite2D>("Sprite");
+		SetLit(false);
 
 		// Las runas del piso están más abajo en la escena: esperar a que estén listas
 		Callable.From(SetupRunes).CallDeferred();
+	}
+
+	// Sprite apagado o encendido (si el cristal tiene sprite propio)
+	private void SetLit(bool lit)
+	{
+		var texture = lit ? LitTexture : DimTexture;
+		if (_sprite != null && texture != null) _sprite.Texture = texture;
+	}
+
+	// El jugador tiene z_index 1: si sus pies están más arriba que la base del pedestal, el cristal se dibuja
+	// encima (el jugador pasa por detrás); si no, queda debajo del jugador
+	public override void _Process(double delta)
+	{
+		base._Process(delta);
+		if (_sprite == null) return;
+		_playerNode ??= GetTree().GetFirstNodeInGroup("player") as Player;
+		if (_playerNode != null) ZIndex = _playerNode.FeetPosition.Y < GlobalPosition.Y + BaseOffset ? 2 : 0;
 	}
 
 	// Elige (o recupera) las runas de este cristal y las pinta de su color
@@ -95,7 +119,10 @@ public partial class Crystal : Interactable
 		bool first = !Discovered;
 		Discover();
 		if (first && GetTree().GetFirstNodeInGroup("exploration_map") is ExplorationMap map)
+		{
+			GetNode<AudioManager>("/root/AudioManager").PlaySound(AudioManager.LandingConfirm);  // mismo sonido que los mensajes
 			map.OpenToShow(StartPuzzleFlow);
+		}
 		else
 			StartPuzzleFlow();
 	}
@@ -160,6 +187,7 @@ public partial class Crystal : Interactable
 
 		// Encender la luz del cristal
 		_light.Enabled = true;
+		SetLit(true);
 		if (announce) GetNode<SaveGame>("/root/SaveGame").MarkCrystalActive(this, true);
 	}
 
@@ -168,6 +196,7 @@ public partial class Crystal : Interactable
 	{
 		_activated = false;
 		_light.Enabled = false;
+		SetLit(false);
 		GetNode<SaveGame>("/root/SaveGame").MarkCrystalActive(this, false);
 	}
 
