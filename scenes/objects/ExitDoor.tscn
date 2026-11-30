@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b06mitesxc8j0" path="res://scripts/ExitDoor.cs" id="1_exit"]
 [ext_resource type="AudioStream" path="res://assets/audio/objects/door_open.ogg" id="s_open"]
 [ext_resource type="AudioStream" path="res://assets/audio/objects/door_locked.ogg" id="s_lock"]
+[ext_resource type="AudioStream" path="res://assets/audio/objects/level_complete.wav" id="s_complete"]
 
 [ext_resource type="Texture2D" path="res://assets/art/padlock/old_padlock_grey.png" id="lock_sheet"]
 [ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="key_sheet"]
@@ -14,6 +15,7 @@ size = Vector2(177, 91)
 script = ExtResource("1_exit")
 OpenSound = ExtResource("s_open")
 LockedSound = ExtResource("s_lock")
+CompleteSound = ExtResource("s_complete")
 KeyTexture = ExtResource("key_sheet")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1784563797]

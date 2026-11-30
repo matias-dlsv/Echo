@@ -1,5 +1,6 @@
 // Mapa de exploración del nivel: se revela al caminar, se abre con M y permite poner marcas con un cursor (WASD/flechas y E).
 using Godot;
+using System.Linq;
 using System.Collections.Generic;
 
 public partial class ExplorationMap : CanvasLayer
@@ -151,7 +152,7 @@ public partial class ExplorationMap : CanvasLayer
 		title.OffsetTop = 20;
 		title.OffsetBottom = 80;
 
-		title.Text = "Mapa del templo";
+		title.Text = "Temple map";
 
 		title.HorizontalAlignment =
 			HorizontalAlignment.Center;
@@ -234,13 +235,13 @@ public partial class ExplorationMap : CanvasLayer
 		legend.AddThemeConstantOverride("separation", 48);
 		footer.AddChild(legend);
 
-		AddLegendItem(legend, DrawPlayerIcon, "Tu posición");
-		AddLegendItem(legend, DrawMarkIcon, "Tu marca");
+		AddLegendItem(legend, DrawPlayerIcon, "Your position");
+		AddLegendItem(legend, DrawMarkIcon, "Your mark");
 
 		Label controls = new Label();
 		footer.AddChild(controls);
 
-		controls.Text = "Mover cursor: WASD o flechas    Marcar: E    Cerrar: M";
+		controls.Text = "Move cursor: WASD or arrows    Mark: E    Close: M";
 		controls.HorizontalAlignment = HorizontalAlignment.Center;
 		controls.AddThemeFontSizeOverride("font_size", 14);
 		controls.AddThemeColorOverride(
@@ -274,7 +275,7 @@ public partial class ExplorationMap : CanvasLayer
 
 		var errorText = new Label
 		{
-			Text = "Solo puedes marcar zonas exploradas",
+			Text = "You can only mark explored areas",
 			HorizontalAlignment = HorizontalAlignment.Center,
 			MouseFilter = Control.MouseFilterEnum.Ignore
 		};
@@ -311,6 +312,24 @@ public partial class ExplorationMap : CanvasLayer
 		canvas.DrawCircle(center, radius * 1.9f, new Color(1f, 0.95f, 0.8f, 0.15f));
 		canvas.DrawCircle(center, radius * 1.2f, new Color("#100e16"));
 		canvas.DrawCircle(center, radius, new Color("#fff4d6"));
+	}
+
+	// Cristal: rombo del color del cristal (hueco y tenue si ya está activado)
+	private static void DrawCrystalIcon(CanvasItem canvas, Vector2 center, float radius, Color color, bool activated)
+	{
+		var points = new[]
+		{
+			center + new Vector2(0, -radius * 1.3f), center + new Vector2(radius, 0),
+			center + new Vector2(0, radius * 1.3f), center + new Vector2(-radius, 0), center + new Vector2(0, -radius * 1.3f)
+		};
+		if (activated)
+		{
+			canvas.DrawPolyline(points, new Color(color, 0.6f), 2f, true);
+			return;
+		}
+
+		canvas.DrawColoredPolygon(points[..4], color);
+		canvas.DrawPolyline(points, new Color("#100e16"), 1.5f, true);
 	}
 
 	// Marca: X dorada
@@ -443,6 +462,15 @@ public partial class ExplorationMap : CanvasLayer
 		GetViewport().SetInputAsHandled();
 	}
 
+	// Lo usa Crystal: abre el mapa para mostrar el cristal recién descubierto; onClosed corre al cerrarlo
+	public void OpenToShow(System.Action onClosed)
+	{
+		_onClosed = onClosed;
+		OpenMap();
+	}
+
+	private System.Action _onClosed;
+
 	private void OpenMap()
 	{
 		UpdateExploration();
@@ -469,6 +497,10 @@ public partial class ExplorationMap : CanvasLayer
 		_panel.Hide();
 
 		GamePause.Release(GetTree(), this);
+
+		System.Action onClosed = _onClosed;
+		_onClosed = null;
+		onClosed?.Invoke();
 	}
 
 	// ==========================================
@@ -605,6 +637,16 @@ public partial class ExplorationMap : CanvasLayer
 			);
 
 			DrawMarkIcon(_map, center, radius);
+		}
+
+		// Cristales ya vistos: rombo de su color (apagado y hueco una vez activado)
+		foreach (Crystal crystal in GetTree().GetNodesInGroup("crystals").OfType<Crystal>())
+		{
+			if (!crystal.Discovered && !Cheats.FullMap) continue;  // el cheat de mapa completo también los muestra
+			Vector2I cell = Terrain.LocalToMap(Terrain.ToLocal(crystal.GlobalPosition));
+
+			Vector2 center = CellToMap(cell) + Vector2.One * (_cellSize / 2f);
+			DrawCrystalIcon(_map, center, Mathf.Clamp(_cellSize * 0.6f, 6f, 12f), crystal.RuneColor, crystal.IsActivated);
 		}
 
 		// Posicion del jugador

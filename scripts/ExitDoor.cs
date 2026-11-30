@@ -2,9 +2,11 @@ using Godot;
 using System.Threading.Tasks;
 
 // Puerta de salida: pide las llaves del nivel, hace un fundido a negro y carga el siguiente nivel.
+// Con Stairs es una escalera hacia abajo (se dibuja en código): el jugador baja y se desvanece en vez de usar el candado.
 public partial class ExitDoor : Interactable
 {
 	[Export] public int RequiredKeys = 2;
+	[Export] public bool Stairs;
 
 	[Export(PropertyHint.File, "*.tscn")]
 	public string NextScene = "";
@@ -19,6 +21,7 @@ public partial class ExitDoor : Interactable
 	// Sonidos: al salir del nivel y al intentar salir sin todas las llaves
 	[Export] public AudioStream OpenSound;
 	[Export] public AudioStream LockedSound;
+	[Export] public AudioStream CompleteSound;  // jingle de nivel completado
 	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
 
 	// Candado sobre la puerta: la hoja tiene 17 cuadros; el 0 es cerrado y el 8 abierto
@@ -28,13 +31,35 @@ public partial class ExitDoor : Interactable
 	private CanvasLayer _overlay;
 	private bool _completingLevel = false;
 
-	protected override string DefaultPrompt => "Presiona E para abrir";
+	protected override string DefaultPrompt => "Press E to open";
 	protected override bool CanInteract => !_completingLevel;
 
 	public override void _Ready()
 	{
 		base._Ready();
 		_lock = GetNode<Sprite2D>("Lock");
+		if (Stairs)
+		{
+			_lock.Visible = false;
+			QueueRedraw();
+		}
+	}
+
+	// Escalera: hueco oscuro con escalones que se oscurecen hacia abajo
+	public override void _Draw()
+	{
+		if (!Stairs) return;
+
+		const int steps = 5;
+		const float width = 150f, stepHeight = 16f;
+		DrawRect(new Rect2(-width / 2 - 6, -stepHeight * steps / 2 - 6, width + 12, stepHeight * steps + 12), new Color(0.05f, 0.04f, 0.06f));
+		for (int i = 0; i < steps; i++)
+		{
+			float shade = 0.42f - 0.075f * i;
+			float y = -stepHeight * steps / 2 + i * stepHeight;
+			DrawRect(new Rect2(-width / 2 + i * 4, y, width - i * 8, stepHeight), new Color(shade, shade * 0.95f, shade * 1.05f));
+			DrawRect(new Rect2(-width / 2 + i * 4, y, width - i * 8, 3), new Color(shade + 0.12f, shade + 0.1f, shade + 0.14f));
+		}
 	}
 
 	protected override void Interact()
@@ -48,10 +73,27 @@ public partial class ExitDoor : Interactable
 		_completingLevel = true;  // no se puede interactuar dos veces
 		_ = Cinematic.Play(this, Player, _lock.GlobalPosition, CinematicZoom, StandDistance, async () =>
 		{
-			await FlyKey();
+			if (Stairs) await Descend();
+			else await FlyKey();
 			_completingLevel = false;  // CompleteLevel lo vuelve a marcar
 			await CompleteLevel();
 		}, lightFocus: true);
+	}
+
+	// Escalera: el jugador camina hasta ella y baja, encogiéndose y desvaneciéndose
+	private async Task Descend()
+	{
+		Player.Face(Vector2.Up, true);
+		Vector2 bottom = GlobalPosition + new Vector2(0f, 24f);
+		Tween walk = Cinematic.NewTween(this);
+		walk.TweenProperty(Player, "global_position", bottom, Player.GlobalPosition.DistanceTo(bottom) / 300f);
+		await ToSignal(walk, Tween.SignalName.Finished);
+
+		Tween down = Cinematic.NewTween(this).SetParallel();
+		down.TweenProperty(Player, "global_position", GlobalPosition + new Vector2(0f, -30f), 0.9f);
+		down.TweenProperty(Player, "scale", Player.Scale * 0.55f, 0.9f);
+		down.TweenProperty(Player, "modulate:a", 0f, 0.9f);
+		await ToSignal(down, Tween.SignalName.Finished);
 	}
 
 	// Una llave sale del jugador y vuela hasta el candado
@@ -80,13 +122,13 @@ public partial class ExitDoor : Interactable
 		int missingKeys = RequiredKeys - Player.KeysCollected;
 
 		MessageBox.Of(this).Notify(
-			"Puerta bloqueada",
+			"Locked door",
 			missingKeys == 1
-				? "Necesitas 1 llave más para abrir esta puerta."
-				: $"Necesitas {missingKeys} llaves más para abrir esta puerta.");
+				? "You need 1 more key to open this door."
+				: $"You need {missingKeys} more keys to open this door.");
 	}
 
-	// Completar nivel (también lo usa el cheat F1): pantalla negra con "Nivel completado" y carga del siguiente
+	// Completar nivel (también lo usa el cheat F1): pantalla negra con "Level complete" y carga del siguiente
 	public async Task CompleteLevel()
 	{
 		if (_completingLevel)
@@ -94,6 +136,7 @@ public partial class ExitDoor : Interactable
 
 		_completingLevel = true;
 		GetNode<AudioManager>("/root/AudioManager").PlaySound(OpenSound, DoorVolumeDb);
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(CompleteSound, -4f);
 
 		GamePause.Request(GetTree(), this);
 
@@ -103,7 +146,7 @@ public partial class ExitDoor : Interactable
 
 		var label = new Label
 		{
-			Text = "Nivel completado",
+			Text = "Level complete",
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
 			MouseFilter = Control.MouseFilterEnum.Ignore,

@@ -1,31 +1,83 @@
 using Godot;
+using System.Linq;
 
 // Cristal del nivel 3: al interactuar abre el puzzle de runas; al resolverlo se enciende su luz.
+// Su sector (Sector) agrupa las runas del piso candidatas: al empezar elige 2 al azar (separadas entre sí),
+// que brillan con el ECHO del color de su luz, y las guarda para que morir o continuar no las cambie.
 public partial class Crystal : Interactable
 {
 	[Export]
 	public PackedScene PuzzleScene;
 
-	[Export]
-	public string[] CorrectSequence = new string[3];
+	[Export] public Node2D Sector;               // nodo cuyos hijos RuneTile son las candidatas
+	[Export] public int RuneCount = 2;
+	[Export] public float MinRuneDistance = 900; // px: distancia mínima entre las runas elegidas
 
 	private RunePuzzle _puzzle;
 	private PointLight2D _light;
+	private string[] _correctRunes = System.Array.Empty<string>();
 
 	private bool _activated = false;
 	private bool _puzzleOpen = false;
 
 	public bool IsActivated => _activated;
+	public bool Discovered { get; private set; }  // ya interactuó con él: sale en el mapa
+	public Color RuneColor => _light.Color;
 
-	protected override string DefaultPrompt => "Presiona E para activar";
+	protected override string DefaultPrompt => "Press E to activate";
 	protected override bool CanInteract => !_puzzleOpen && !_activated;
 
 	public override void _Ready()
 	{
 		base._Ready();
+		AddToGroup("crystals");
 
 		_light = GetNode<PointLight2D>("PointLight2D");
 		_light.Enabled = false;
+
+		// Las runas del piso están más abajo en la escena: esperar a que estén listas
+		Callable.From(SetupRunes).CallDeferred();
+	}
+
+	// Elige (o recupera) las runas de este cristal y las pinta de su color
+	private void SetupRunes()
+	{
+		if (Sector == null) return;
+
+		var tiles = Sector.GetChildren().OfType<RuneTile>().ToList();
+		var save = GetNode<SaveGame>("/root/SaveGame");
+
+		if (!save.TryGetCrystalRunes(Name, out string[] names) ||
+			!names.All(n => tiles.Any(t => t.Name == n)))
+		{
+			names = PickTiles(tiles).Select(t => t.Name.ToString()).ToArray();
+			save.SetCrystalRunes(Name, names);
+		}
+
+		_correctRunes = names.Select(n => tiles.First(t => t.Name == n).RuneId).ToArray();
+		foreach (string n in names)
+			tiles.First(t => t.Name == n).SetPuzzleColor(RuneColor);
+	}
+
+	// Al azar, de runas distintas y lejos entre sí (si no alcanza el espacio, se relaja la distancia)
+	private System.Collections.Generic.List<RuneTile> PickTiles(System.Collections.Generic.List<RuneTile> tiles)
+	{
+		var rng = new RandomNumberGenerator();
+		rng.Randomize();
+
+		for (float minDistance = MinRuneDistance; ; minDistance *= 0.7f)
+		{
+			var picked = new System.Collections.Generic.List<RuneTile>();
+			foreach (RuneTile tile in tiles.OrderBy(_ => rng.Randi()))
+			{
+				if (picked.Any(p => p.RuneId == tile.RuneId || p.GlobalPosition.DistanceTo(tile.GlobalPosition) < minDistance))
+					continue;
+				picked.Add(tile);
+				if (picked.Count == RuneCount) return picked;
+			}
+
+			if (minDistance < 1f) return tiles.Take(RuneCount).ToList();
+		}
 	}
 
 	protected override void Interact()
@@ -39,6 +91,25 @@ public partial class Crystal : Interactable
 		// Evitar que se abra más de una vez
 		_puzzleOpen = true;
 
+		// La primera vez queda marcado en el mapa y este se abre para mostrarlo; después sigue el flujo normal
+		bool first = !Discovered;
+		Discover();
+		if (first && GetTree().GetFirstNodeInGroup("exploration_map") is ExplorationMap map)
+			map.OpenToShow(StartPuzzleFlow);
+		else
+			StartPuzzleFlow();
+	}
+
+	// announce = false al restaurar una partida
+	public void Discover(bool announce = true)
+	{
+		if (Discovered) return;
+		Discovered = true;
+		if (announce) GetNode<SaveGame>("/root/SaveGame").MarkCrystalSeen(this);
+	}
+
+	private void StartPuzzleFlow()
+	{
 		// La pista aparece solo con el primer cristal del nivel; el puzzle se abre al cerrarla
 		LevelController level = GetTree()
 			.CurrentScene
@@ -57,13 +128,17 @@ public partial class Crystal : Interactable
 		{
 			_puzzle = PuzzleScene.Instantiate<RunePuzzle>();
 
-			// Cada cristal mantiene su propia combinación
-			_puzzle.CorrectSequence =
-				(string[])CorrectSequence.Clone();
+			// Dos espacios, en cualquier orden, con el color del cristal; las runas ofrecidas son todas las del piso
+			_puzzle.SlotCount = RuneCount;
+			_puzzle.AnyOrder = true;
+			_puzzle.CorrectSequence = (string[])_correctRunes.Clone();
+			_puzzle.SlotColors = Enumerable.Repeat(RuneColor, RuneCount).ToArray();
+			_puzzle.FloorRuneIds = GetTree().GetNodesInGroup("floor_runes")
+				.OfType<RuneTile>().Select(t => t.RuneId).Distinct().ToArray();
 
 			GetTree().CurrentScene.AddChild(_puzzle);
 
-			_puzzle.PuzzleSolved += Activate;
+			_puzzle.PuzzleSolved += OnSolved;
 			_puzzle.PuzzleClosed += ClosePuzzle;
 		}
 
@@ -73,7 +148,10 @@ public partial class Crystal : Interactable
 		GamePause.Request(GetTree(), this);
 	}
 
-	public void Activate()
+	private void OnSolved() => Activate();
+
+	// announce = false al restaurar una partida: no hay que volver a marcarlo para guardar
+	public void Activate(bool announce = true)
 	{
 		if (_activated)
 			return;
@@ -82,6 +160,7 @@ public partial class Crystal : Interactable
 
 		// Encender la luz del cristal
 		_light.Enabled = true;
+		if (announce) GetNode<SaveGame>("/root/SaveGame").MarkCrystalActive(this, true);
 	}
 
 	// Lo usa el cheat de cristales
@@ -89,6 +168,7 @@ public partial class Crystal : Interactable
 	{
 		_activated = false;
 		_light.Enabled = false;
+		GetNode<SaveGame>("/root/SaveGame").MarkCrystalActive(this, false);
 	}
 
 	private void ClosePuzzle()
@@ -107,7 +187,7 @@ public partial class Crystal : Interactable
 		base._ExitTree();
 		if (_puzzle != null && GodotObject.IsInstanceValid(_puzzle))
 		{
-			_puzzle.PuzzleSolved -= Activate;
+			_puzzle.PuzzleSolved -= OnSolved;
 			_puzzle.PuzzleClosed -= ClosePuzzle;
 		}
 

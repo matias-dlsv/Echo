@@ -17,6 +17,11 @@ public partial class SaveGame : Node
 	private string[] _runeIds = System.Array.Empty<string>();
 	private int[] _runeColors = System.Array.Empty<int>();
 
+	// Cristales (Level3): runas elegidas por cada uno ("Cristal:runa1,runa2", por nombre de nodo) y cristales activados
+	private readonly List<string> _crystalRunes = new();
+	private readonly List<string> _activeCrystals = new();
+	private readonly List<string> _seenCrystals = new();   // cristales ya descubiertos (salen en el mapa)
+
 	public bool HasSave => FileAccess.FileExists(SavePath);
 
 	public override void _Ready()
@@ -28,6 +33,7 @@ public partial class SaveGame : Node
 	public void Delete()
 	{
 		_runeScene = "";
+		_crystalRunes.Clear();
 		if (HasSave) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(SavePath));
 	}
 
@@ -42,6 +48,9 @@ public partial class SaveGame : Node
 		_runeIds = (string[])file.GetValue(Section, "runes_ids", System.Array.Empty<string>());
 		_runeColors = (int[])file.GetValue(Section, "runes_colors", System.Array.Empty<int>());
 
+		_crystalRunes.Clear();
+		_crystalRunes.AddRange((string[])file.GetValue(Section, "crystal_runes", System.Array.Empty<string>()));
+
 		_restoring = true;
 		ScreenFade.Of(this).ChangeScene((string)file.GetValue(Section, "scene"));
 	}
@@ -50,6 +59,36 @@ public partial class SaveGame : Node
 	public void MarkKeyCollected(Node key)
 	{
 		_collectedKeys.Add(GetTree().CurrentScene.GetPathTo(key).ToString());
+	}
+
+	// Crystal: las runas (nombres de nodo) que eligió este cristal, si ya existen
+	public bool TryGetCrystalRunes(string crystal, out string[] tiles)
+	{
+		string entry = _crystalRunes.Find(e => e.StartsWith(crystal + ":"));
+		tiles = entry?[(crystal.Length + 1)..].Split(',');
+		return entry != null;
+	}
+
+	// Crystal: guarda la elección; va al archivo en el próximo guardado
+	public void SetCrystalRunes(string crystal, string[] tiles)
+	{
+		_crystalRunes.RemoveAll(e => e.StartsWith(crystal + ":"));
+		_crystalRunes.Add($"{crystal}:{string.Join(",", tiles)}");
+	}
+
+	// Crystal: lo descubrió el jugador; queda pendiente hasta el próximo guardado
+	public void MarkCrystalSeen(Crystal crystal)
+	{
+		string path = GetTree().CurrentScene.GetPathTo(crystal).ToString();
+		if (!_seenCrystals.Contains(path)) _seenCrystals.Add(path);
+	}
+
+	// Crystal: queda pendiente hasta el próximo guardado, como las llaves
+	public void MarkCrystalActive(Crystal crystal, bool active)
+	{
+		string path = GetTree().CurrentScene.GetPathTo(crystal).ToString();
+		_activeCrystals.Remove(path);
+		if (active) _activeCrystals.Add(path);
 	}
 
 	// Lo llama Torch al encenderse; se guarda en el próximo SaveCheckpoint
@@ -90,6 +129,9 @@ public partial class SaveGame : Node
 		file.SetValue(Section, "position", position);
 		file.SetValue(Section, "keys", _collectedKeys.ToArray());
 		file.SetValue(Section, "torches", _litTorches.ToArray());
+		file.SetValue(Section, "crystal_runes", _crystalRunes.ToArray());
+		file.SetValue(Section, "crystals", _activeCrystals.ToArray());
+		file.SetValue(Section, "crystals_seen", _seenCrystals.ToArray());
 		if (_runeScene == GetTree().CurrentScene.SceneFilePath)
 		{
 			file.SetValue(Section, "runes_scene", _runeScene);
@@ -116,6 +158,8 @@ public partial class SaveGame : Node
 			// Entró a un nivel nuevo: guarda el inicio
 			_collectedKeys.Clear();
 			_litTorches.Clear();
+			_activeCrystals.Clear();
+			_seenCrystals.Clear();
 			SaveCheckpoint(player.GlobalPosition);
 		}
 	}
@@ -141,6 +185,23 @@ public partial class SaveGame : Node
 			else node?.QueueFree();
 			player.AddKey();
 			_collectedKeys.Add(path);
+		}
+
+		// Los cristales activados siguen activados
+		_activeCrystals.Clear();
+		foreach (string path in (string[])file.GetValue(Section, "crystals", System.Array.Empty<string>()))
+		{
+			if (GetTree().CurrentScene.GetNodeOrNull(path) is not Crystal crystal) continue;
+			crystal.Activate(false);
+			_activeCrystals.Add(path);
+		}
+
+		_seenCrystals.Clear();
+		foreach (string path in (string[])file.GetValue(Section, "crystals_seen", System.Array.Empty<string>()))
+		{
+			if (GetTree().CurrentScene.GetNodeOrNull(path) is not Crystal crystal) continue;
+			crystal.Discover(false);
+			_seenCrystals.Add(path);
 		}
 
 		// El mapa vuelve a como estaba en el checkpoint

@@ -17,6 +17,7 @@ public partial class Door : Interactable
 	[Export] public bool RequiresTorchTraining = false;
 	[Export] public bool RequiresMapTraining = false;
 	[Export] public bool RequiresKey = false;
+	[Export] public int KeysRequired = 1;  // cuántas llaves pide (con RequiresKey)
 	[Export] public bool RequiresCrystals = false;
 
 	// Cristales asignados desde el Inspector
@@ -24,7 +25,7 @@ public partial class Door : Interactable
 	[Export] public Crystal CrystalYellow;
 	[Export] public Crystal CrystalPurple;
 
-	protected override string DefaultPrompt => "Presiona E para abrir";
+	protected override string DefaultPrompt => "Press E to open";
 	protected override bool CanInteract => Destination != null;
 
 	protected override void Interact()
@@ -35,20 +36,20 @@ public partial class Door : Interactable
 		if (RequiresEchoTraining && !Player.CompletedEchoTraining)
 		{
 			messages.ShowMessage(
-				 "Descubre tu poder",
-					"Utiliza el ECHO",
-					"Utiliza tus 3 ECHOS para desbloquear esta puerta.\n\n" +
-					"Presiona SPACE para activar el ECHO.");
+				 "Discover your power",
+					"Use the ECHO",
+					"Use your 3 ECHOES to unlock this door.\n\n" +
+					"Press SPACE to use the ECHO.");
 			return;
 		}
 		// Tutorial de la antorcha: antes de seguir hay que haber encendido alguna (es donde reaparecerás)
 		if (RequiresTorchTraining && !GetTree().GetNodesInGroup("torches").OfType<Torch>().Any(t => t.Lit))
 		{
 			messages.ShowMessage(
-				"La antorcha",
-				"Enciende una antorcha",
-				"Si mueres, reaparecerás en la última antorcha que enciendas, y su luz te protege de los monstruos.\n\n" +
-				"Acércate a la antorcha y presiona E para encenderla antes de cruzar.");
+				"The torch",
+				"Light a torch",
+				"If you die, you will respawn at the last torch you lit, and its light protects you from monsters.\n\n" +
+				"Get close to the torch and press E to light it before crossing.");
 			return;
 		}
 		// Tutorial del mapa
@@ -68,13 +69,13 @@ public partial class Door : Interactable
 			if (!map.CompletedMapTraining)
 			{
 				messages.ShowMessage(
-					"El mapa del templo",
-					"No pierdas tu camino",
-					"Presiona M para abrir el mapa. " +
-					"Mueve el cursor con WASD o las flechas y " +
-					"presiona E sobre una zona explorada para " +
-					"colocar una X. Cierra el mapa con M " +
-					"y vuelve a abrir esta puerta.");
+					"The temple map",
+					"Do not lose your way",
+					"Press M to open the map. " +
+					"Move the cursor with WASD or the arrows and " +
+					"press E on an explored area to " +
+					"place an X. Close the map with M " +
+					"and open this door again.");
 
 				return;
 			}
@@ -92,17 +93,19 @@ public partial class Door : Interactable
 			{
 				Play(LockedSound);
 				messages.Notify(
-					"Puerta sellada",
-					$"Has despertado {activated} de 3 cristales. Despierta los tres para continuar.");
+					"Sealed door",
+					$"You have awakened {activated} of 3 crystals. Awaken all three to continue.");
 				return;
 			}
 		}
 
 		// 3. Niveles: comprobar llave
-		if (RequiresKey && Player.KeysCollected < 1)
+		if (RequiresKey && Player.KeysCollected < KeysRequired)
 		{
 			Play(LockedSound);
-			messages.Notify("La puerta está cerrada", "Necesitas una llave para abrir esta puerta.");
+			messages.Notify("The door is locked", KeysRequired == 1
+				? "You need a key to open this door."
+				: $"You need {KeysRequired} keys to open this door.");
 			return;
 		}
 
