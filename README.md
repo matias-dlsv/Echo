@@ -20,6 +20,7 @@ Todos los archivos están en `assets/audio/`.
 | Checkpoint | `objects/checkpoint.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | Antorcha | `objects/torch_ignite.ogg` | [flare ignition](https://opengameart.org/content/flare-ignition) (convertido de FLAC a OGG) | POR CONFIRMAR | CC0 (por confirmar) |
 | Cofre | `objects/chest_open.wav` | [Open chest](https://opengameart.org/content/open-chest) (recortado a 1.3 s con fundido final) | spookymodem | CC-BY 3.0 |
+| Nivel completado y remate de muerte | `objects/level_complete.wav`, `player/death_sting.wav` | Sintetizados con un script propio (sin material de terceros) | Equipo | Propia |
 
 ## Créditos de arte
 

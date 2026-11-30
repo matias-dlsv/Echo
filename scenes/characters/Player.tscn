@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://djeqd47mphejf" path="res://scripts/StateController.cs" id="5_mkfsk"]
 [ext_resource type="Script" uid="uid://dpiya1yf8y0n8" path="res://scripts/AudioController.cs" id="6_s17wd"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/echo_sonar_ping.mp3" id="8_thhrd"]
-[ext_resource type="AudioStream" path="res://assets/audio/player/death_hit.ogg" id="12_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/death_sting.wav" id="12_death"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/death_fall.ogg" id="13_fall"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/footstep_00.ogg" id="11_step0"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/footstep_01.ogg" id="11_step1"]
@@ -538,7 +538,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("9_mkfsk")
 theme_override_font_sizes/font_size = 28
-text = "Has muerto"
+text = "You died"
 horizontal_alignment = 1
 
 [node name="ExitCompass" type="Node2D" parent="." unique_id=1685833050]
