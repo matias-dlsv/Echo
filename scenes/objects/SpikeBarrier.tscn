@@ -4,5 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/art/spike_post/spike_post.png" id="2_frames"]
 
 [node name="SpikeBarrier" type="Node2D"]
+z_index = -1
 script = ExtResource("1_barrier")
 Frames = ExtResource("2_frames")

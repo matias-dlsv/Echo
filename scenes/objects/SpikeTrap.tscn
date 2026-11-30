@@ -36,6 +36,7 @@ animations = [{
 }]
 
 [node name="SpikeTrap" type="Node2D" unique_id=1223865697]
+z_index = -1
 script = ExtResource("1_hx4tr")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=443684268]
