@@ -16,7 +16,8 @@ public static class Cinematic
 
 	// owner = objeto que se usa; focus = punto al que mira la cámara; scene = lo que ocurre ya con el zoom puesto;
 	// lightFocus = el objeto recibe su propia luz durante la cinemática (puertas, que quedan lejos del jugador)
-	public static async Task Play(Node2D owner, Player player, Vector2 focus, float zoom, float standDistance, Func<Task> scene, bool lightFocus = false)
+	// stay = el jugador no se corre al costado (la escalera: solo se acerca la cámara)
+	public static async Task Play(Node2D owner, Player player, Vector2 focus, float zoom, float standDistance, Func<Task> scene, bool lightFocus = false, bool stay = false)
 	{
 		GamePause.Request(owner.GetTree(), owner);
 		var previousMode = owner.ProcessMode;
@@ -28,7 +29,7 @@ public static class Cinematic
 		PointLight2D focusLight = lightFocus ? CreateFocusLight(owner, owner.GlobalPosition, player.Echo.Color) : null;
 
 		// Camina al costado y acerca la cámara a la vez
-		Vector2 stand = StandPoint(owner, player, standDistance);
+		Vector2 stand = stay ? player.GlobalPosition : StandPoint(owner, player, standDistance);
 		float walkTime = player.GlobalPosition.DistanceTo(stand) / WalkSpeed;
 		Vector2 walkDir = (stand - player.GlobalPosition).Normalized();
 		if (walkTime > 0.01f) player.Face(walkDir, true);
@@ -39,7 +40,7 @@ public static class Cinematic
 		await owner.ToSignal(tween, Tween.SignalName.Finished);
 
 		// Mira al objeto antes de actuar
-		player.Face(new Vector2(owner.GlobalPosition.X >= player.GlobalPosition.X ? 1f : -1f, 0f), false);
+		player.Face(stay ? Vector2.Up : new Vector2(owner.GlobalPosition.X >= player.GlobalPosition.X ? 1f : -1f, 0f), false);
 		await Wait(owner, 0.25);
 
 		await scene();
@@ -56,6 +57,26 @@ public static class Cinematic
 		player.SetCinematic(false);
 		owner.ProcessMode = previousMode;
 		GamePause.Release(owner.GetTree(), owner);
+	}
+
+	// Una llave sale del jugador y vuela hasta el candado de una puerta (ExitDoor y puertas con llave maestra)
+	public static async Task FlyKey(Node2D owner, Player player, Texture2D keyTexture, Vector2 target, float scale, Color tint)
+	{
+		var key = new Sprite2D
+		{
+			Texture = new AtlasTexture { Atlas = keyTexture, Region = new Rect2(145.6f, 147f, 14.4f, 13f) },
+			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+			Scale = Vector2.One * scale,
+			Modulate = tint,
+			ZIndex = 10,
+			GlobalPosition = player.GlobalPosition + new Vector2(0f, -20f)
+		};
+		owner.GetTree().CurrentScene.AddChild(key);
+
+		Tween fly = NewTween(owner);
+		fly.TweenProperty(key, "global_position", target, 0.6f);
+		await owner.ToSignal(fly, Tween.SignalName.Finished);
+		key.QueueFree();
 	}
 
 	// Espera con el juego pausado

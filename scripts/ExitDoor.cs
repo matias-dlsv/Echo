@@ -22,6 +22,7 @@ public partial class ExitDoor : Interactable
 	[Export] public AudioStream OpenSound;
 	[Export] public AudioStream LockedSound;
 	[Export] public AudioStream CompleteSound;  // jingle de nivel completado
+	[Export] public float CompleteVolumeDb = -4f;  // la escalera final suena más fuerte
 	[Export] public float DoorVolumeDb = -10f;  // más bajo que el ECHO
 
 	// Candado sobre la puerta: la hoja tiene 17 cuadros; el 0 es cerrado y el 8 abierto
@@ -31,7 +32,7 @@ public partial class ExitDoor : Interactable
 	private CanvasLayer _overlay;
 	private bool _completingLevel = false;
 
-	protected override string DefaultPrompt => "Press E to open";
+	protected override string DefaultPrompt => Stairs ? "Press E to climb the stairs" : "Press E to open";
 	protected override bool CanInteract => !_completingLevel;
 
 	public override void _Ready()
@@ -42,6 +43,15 @@ public partial class ExitDoor : Interactable
 		{
 			_lock.Visible = false;
 			QueueRedraw();
+
+			// La zona de la escalera es más grande: cubre la entrada y parte de la sala, así el aviso aparece al acercarse
+			GetNode<CollisionShape2D>("CollisionShape2D").Shape = new RectangleShape2D { Size = new Vector2(220f, 240f) };
+			GetNode<CollisionShape2D>("CollisionShape2D").Position = new Vector2(0f, 90f);
+
+			// La escalera es sólida: no se puede subir encima
+			var solid = new StaticBody2D();
+			solid.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(162f, 104f) } });
+			AddChild(solid);
 		}
 	}
 
@@ -71,48 +81,61 @@ public partial class ExitDoor : Interactable
 		}
 
 		_completingLevel = true;  // no se puede interactuar dos veces
-		_ = Cinematic.Play(this, Player, _lock.GlobalPosition, CinematicZoom, StandDistance, async () =>
+		Player player = Player;  // la referencia se pierde al salir de la zona
+
+		if (Stairs)
 		{
-			if (Stairs) await Descend();
-			else await FlyKey();
+			// Escalera: el jugador no se corre al costado; la cámara se acerca, hay una pausa y recién entonces sube
+			_ = Cinematic.Play(this, player, GlobalPosition, CinematicZoom, 0f, async () =>
+			{
+				await Cinematic.Wait(this, 0.9);
+				await Descend(player);
+				_completingLevel = false;  // CompleteLevel lo vuelve a marcar
+				await CompleteLevel();
+			}, lightFocus: true, stay: true);
+			return;
+		}
+
+		_ = Cinematic.Play(this, player, _lock.GlobalPosition, CinematicZoom, StandDistance, async () =>
+		{
+			await Cinematic.FlyKey(this, player, KeyTexture, _lock.GlobalPosition, 3f, Colors.White);
 			_completingLevel = false;  // CompleteLevel lo vuelve a marcar
 			await CompleteLevel();
 		}, lightFocus: true);
 	}
 
-	// Escalera: el jugador camina hasta ella y baja, encogiéndose y desvaneciéndose
-	private async Task Descend()
+	// El jugador camina despacio hasta la escalera y sube por la entrada, encogiéndose y desvaneciéndose, con pasos
+	private async Task Descend(Player player)
 	{
-		Player.Face(Vector2.Up, true);
+		const float walkSpeed = 150f, climbTime = 1.8f;
+		player.Face(Vector2.Up, true);
 		Vector2 bottom = GlobalPosition + new Vector2(0f, 24f);
+		float walkTime = player.GlobalPosition.DistanceTo(bottom) / walkSpeed;
+		_ = PlaySteps(player, walkTime + climbTime);
+
 		Tween walk = Cinematic.NewTween(this);
-		walk.TweenProperty(Player, "global_position", bottom, Player.GlobalPosition.DistanceTo(bottom) / 300f);
+		walk.TweenProperty(player, "global_position", bottom, walkTime);
 		await ToSignal(walk, Tween.SignalName.Finished);
 
-		Tween down = Cinematic.NewTween(this).SetParallel();
-		down.TweenProperty(Player, "global_position", GlobalPosition + new Vector2(0f, -30f), 0.9f);
-		down.TweenProperty(Player, "scale", Player.Scale * 0.55f, 0.9f);
-		down.TweenProperty(Player, "modulate:a", 0f, 0.9f);
-		await ToSignal(down, Tween.SignalName.Finished);
+		Tween up = Cinematic.NewTween(this).SetParallel();
+		up.TweenProperty(player, "global_position", GlobalPosition + new Vector2(0f, -30f), climbTime);
+		up.TweenProperty(player, "scale", player.Scale * 0.55f, climbTime);
+		up.TweenProperty(player, "modulate:a", 0f, climbTime);
+		await ToSignal(up, Tween.SignalName.Finished);
 	}
 
-	// Una llave sale del jugador y vuela hasta el candado
-	private async Task FlyKey()
+	// Pasos del jugador (los mismos del juego) durante el tiempo que dura la subida
+	private async Task PlaySteps(Player player, float seconds)
 	{
-		var key = new Sprite2D
-		{
-			Texture = new AtlasTexture { Atlas = KeyTexture, Region = new Rect2(145.6f, 147f, 14.4f, 13f) },
-			TextureFilter = TextureFilterEnum.Nearest,
-			Scale = Vector2.One * 3f,
-			ZIndex = 10,
-			GlobalPosition = Player.GlobalPosition + new Vector2(0f, -20f)
-		};
-		GetTree().CurrentScene.AddChild(key);
+		var footsteps = player.FindChild("Footsteps", true, false) as AudioStreamPlayer2D;
+		if (footsteps == null) return;
 
-		Tween fly = Cinematic.NewTween(this);
-		fly.TweenProperty(key, "global_position", _lock.GlobalPosition, 0.6f);
-		await ToSignal(fly, Tween.SignalName.Finished);
-		key.QueueFree();
+		AudioManager audio = GetNode<AudioManager>("/root/AudioManager");
+		for (float t = 0f; t < seconds; t += 0.45f)
+		{
+			audio.PlaySound(footsteps.Stream, footsteps.VolumeDb);
+			await Cinematic.Wait(this, 0.45);
+		}
 	}
 
 	// Aviso cuando faltan llaves
@@ -135,8 +158,8 @@ public partial class ExitDoor : Interactable
 			return;
 
 		_completingLevel = true;
-		GetNode<AudioManager>("/root/AudioManager").PlaySound(OpenSound, DoorVolumeDb);
-		GetNode<AudioManager>("/root/AudioManager").PlaySound(CompleteSound, -4f);
+		if (!Stairs) GetNode<AudioManager>("/root/AudioManager").PlaySound(OpenSound, DoorVolumeDb);  // la escalera no tiene puerta
+		GetNode<AudioManager>("/root/AudioManager").PlaySound(CompleteSound, CompleteVolumeDb);
 
 		GamePause.Request(GetTree(), this);
 
