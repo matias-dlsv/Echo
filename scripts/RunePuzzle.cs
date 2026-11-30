@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // Puzzle de runas, manejado solo con teclado: WASD o flechas mueven el cursor, E elige, Q vuelve o cierra,
 // Retroceso vacía el espacio. Se elige un espacio con E y el cursor salta a las runas; al elegir una runa
@@ -17,6 +18,10 @@ public partial class RunePuzzle : CanvasLayer
 	// No hay una combinación ganadora fija.
 	[Export]
 	public string[] CorrectSequence = new string[3];
+
+	// Cantidad de espacios (3 en Level2, 2 en los cristales de Level3) y si el orden importa
+	public int SlotCount = 3;
+	public bool AnyOrder;
 
 	// Modo runas del piso (Level2): RuneDoor asigna, antes de agregar el puzzle a la escena, las runas disponibles
 	// y el color del borde de cada espacio. Sin esto se usan las runas y bordes de la escena (Level3).
@@ -76,8 +81,8 @@ public partial class RunePuzzle : CanvasLayer
 			"PuzzlePanel/ContentMargin/MainVBox/HintLabel"
 		);
 
-		_instructionLabel.Text = "Elige un espacio con E.";
-		_hintLabel.Text = "Mover: WASD o flechas    Elegir: E    Volver: Q    Vaciar: Retroceso";
+		_instructionLabel.Text = "Choose a slot with E.";
+		_hintLabel.Text = "Move: WASD or arrows    Choose: E    Back: Q    Clear: Backspace";
 
 		GetNode<Control>("DarkBackground").MouseFilter = Control.MouseFilterEnum.Ignore;
 		foreach (Button button in new[] { _activateButton, _exitButton })
@@ -90,8 +95,30 @@ public partial class RunePuzzle : CanvasLayer
 		{
 			Panel panel = slotsContainer.GetNode<Panel>($"Slot{i + 1}");
 			_slotPanels[i] = panel;
+
+			// El espacio va dentro de una celda: un contenedor reinicia la escala de sus hijos al reordenarse,
+			// y así el espacio crece parejo desde su centro
+			var cell = new Control { CustomMinimumSize = panel.CustomMinimumSize, MouseFilter = Control.MouseFilterEnum.Ignore };
+			int index = panel.GetIndex();
+			slotsContainer.RemoveChild(panel);
+			slotsContainer.AddChild(cell);
+			slotsContainer.MoveChild(cell, index);
+			cell.AddChild(panel);
+			Vector2 half = panel.CustomMinimumSize / 2;
+			panel.SetAnchorsPreset(Control.LayoutPreset.Center);
+			panel.OffsetLeft = -half.X;
+			panel.OffsetRight = half.X;
+			panel.OffsetTop = -half.Y;
+			panel.OffsetBottom = half.Y;
+			panel.PivotOffset = half;
+
+			if (i >= SlotCount)
+			{
+				cell.Visible = false;
+				continue;
+			}
+
 			panel.MouseFilter = Control.MouseFilterEnum.Ignore;
-			panel.Resized += () => panel.PivotOffset = panel.Size / 2;  // escala desde el centro
 
 			var icon = new TextureRect
 			{
@@ -221,7 +248,7 @@ public partial class RunePuzzle : CanvasLayer
 		{
 			case Area.Slots:
 				if (dy > 0) { _area = Area.Buttons; _buttonCursor = _activateButton.Disabled ? 1 : 0; }
-				else _slotCursor = Wrap(_slotCursor + dx, 3);
+				else _slotCursor = Wrap(_slotCursor + dx, SlotCount);
 				break;
 
 			case Area.Runes:
@@ -257,7 +284,7 @@ public partial class RunePuzzle : CanvasLayer
 				_slotCursor = NextEmptySlot(_pendingSlot);
 				_pendingSlot = -1;
 				_area = Area.Slots;
-				_instructionLabel.Text = "Elige un espacio con E.";
+				_instructionLabel.Text = "Choose a slot with E.";
 				UpdateSlots();
 				break;
 
@@ -271,9 +298,9 @@ public partial class RunePuzzle : CanvasLayer
 	// Después de poner una runa el cursor pasa al siguiente espacio vacío (o se queda si ya están todos)
 	private int NextEmptySlot(int from)
 	{
-		for (int step = 1; step <= 3; step++)
+		for (int step = 1; step <= SlotCount; step++)
 		{
-			int slot = (from + step) % 3;
+			int slot = (from + step) % SlotCount;
 			if (string.IsNullOrEmpty(_selectedRunes[slot])) return slot;
 		}
 
@@ -307,7 +334,7 @@ public partial class RunePuzzle : CanvasLayer
 
 		_area = Area.Slots;
 		_pendingSlot = -1;
-		_instructionLabel.Text = "Elige un espacio con E.";
+		_instructionLabel.Text = "Choose a slot with E.";
 		RefreshCursor();
 	}
 
@@ -356,12 +383,12 @@ public partial class RunePuzzle : CanvasLayer
 		if (scaleSlots)
 		{
 			int active = _area == Area.Slots ? _slotCursor : _area == Area.Runes ? _pendingSlot : -1;
-			for (int i = 0; i < 3; i++)
+			for (int i = 0; i < SlotCount; i++)
 				_slotPanels[i].Scale = Vector2.One * (i == active ? 1f : SlotIdleScale);
 		}
 
 		if (_area == Area.Runes)
-			_instructionLabel.Text = "Elige la runa que va en ese espacio.";
+			_instructionLabel.Text = "Choose the rune for that slot.";
 	}
 
 	// ==========================================
@@ -370,7 +397,7 @@ public partial class RunePuzzle : CanvasLayer
 
 	private void UpdateSlots()
 	{
-		for (int i = 0; i < 3; i++)
+		for (int i = 0; i < SlotCount; i++)
 		{
 			string id = _selectedRunes[i];
 
@@ -385,26 +412,26 @@ public partial class RunePuzzle : CanvasLayer
 
 		_activateButton.Disabled =
 			_solved ||
-			Array.Exists(_selectedRunes, string.IsNullOrEmpty);
+			_selectedRunes.Take(SlotCount).Any(string.IsNullOrEmpty);
 	}
 
 	private async void CheckSequence()
 	{
-		// Verificar que se configuraron exactamente tres runas.
-		if (CorrectSequence == null || CorrectSequence.Length != 3)
+		// Verificar que se configuraron las runas ganadoras de todos los espacios.
+		if (CorrectSequence == null || CorrectSequence.Length != SlotCount)
 		{
 			GD.PushError(
-				"RunePuzzle: debes configurar exactamente 3 runas ganadoras."
+				$"RunePuzzle: debes configurar exactamente {SlotCount} runas ganadoras."
 			);
 
 			_instructionLabel.Text =
-				"Error: combinación no configurada.";
+				"Error: combination not configured.";
 
 			return;
 		}
 
-		// Verificar que las tres runas tengan nombres válidos.
-		for (int i = 0; i < 3; i++)
+		// Verificar que las runas ganadoras tengan nombres válidos.
+		for (int i = 0; i < SlotCount; i++)
 		{
 			string rune = CorrectSequence[i]?.Trim().ToLowerInvariant();
 
@@ -416,39 +443,34 @@ public partial class RunePuzzle : CanvasLayer
 				);
 
 				_instructionLabel.Text =
-					"Error: revisa la combinación configurada.";
+					"Error: check the configured combination.";
 
 				return;
 			}
 		}
 
-		// Comprobar la combinación seleccionada.
-		bool correct = true;
-
-		for (int i = 0; i < 3; i++)
+		// Comprobar la combinación seleccionada (con AnyOrder basta con tener las mismas runas).
+		var wanted = CorrectSequence.Select(r => r?.Trim().ToLowerInvariant()).ToList();
+		var chosen = _selectedRunes.Take(SlotCount).Select(r => r?.Trim().ToLowerInvariant()).ToList();
+		if (AnyOrder)
 		{
-			if (!string.Equals(
-				_selectedRunes[i],
-				CorrectSequence[i]?.Trim(),
-				StringComparison.OrdinalIgnoreCase
-			))
-			{
-				correct = false;
-				break;
-			}
+			wanted.Sort(StringComparer.Ordinal);
+			chosen.Sort(StringComparer.Ordinal);
 		}
+
+		bool correct = wanted.SequenceEqual(chosen);
 
 		if (!correct)
 		{
 			_instructionLabel.Text =
-				"Secuencia incorrecta. Intenta nuevamente.";
+				"Incorrect sequence. Try again.";
 
 			return;
 		}
 
 		_solved = true;
 
-		_instructionLabel.Text = "¡El sello ha sido roto!";
+		_instructionLabel.Text = "The seal has been broken!";
 
 		UpdateSlots();
 		HideContentAfterSolving();

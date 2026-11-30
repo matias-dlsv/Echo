@@ -90,7 +90,8 @@ public partial class Player : CharacterBody2D
 		if (_isDying)
 			return;
 
-		if (!_echo.IsReady)
+		// En la zona segura de una antorcha encendida no se puede usar el ECHO (sería explorar la sala sin riesgo)
+		if (!_echo.IsReady || Torch.Shelters(GetTree(), FeetPosition))
 		{
 			_echo.Deny();
 			_audio.PlayEchoDenied();
@@ -245,9 +246,9 @@ public partial class Player : CharacterBody2D
 				_tutorialDeathTipShown = true;
 
 				MessageBox.Of(this).ShowMessage(
-					"Usa el ECHO a tu favor",
-					"Consejo de supervivencia",
-					"El tercer ECHO genera un sonido que atrae a las criaturas. Úsalo para alejarlas de tu camino y escapar."
+					"Use the ECHO to your advantage",
+					"Survival tip",
+					"The third ECHO makes a sound that attracts creatures. Use it to lure them away from your path and escape."
 				);
 			}
 		}

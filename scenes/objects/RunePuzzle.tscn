@@ -140,13 +140,13 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_jwt5y")
 theme_override_font_sizes/font_size = 28
-text = "El sello de las runas"
+text = "The rune seal"
 horizontal_alignment = 1
 
 [node name="InstructionLabel" type="Label" parent="PuzzlePanel/ContentMargin/MainVBox" unique_id=993559344]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78431374, 0.7490196, 0.80784315, 1)
-text = "Arrastra las runas a los espacios vacíos en el orden correcto."
+text = "Place the runes in the empty slots in the right order."
 horizontal_alignment = 1
 
 [node name="RuneSlots" type="HBoxContainer" parent="PuzzlePanel/ContentMargin/MainVBox" unique_id=64212214]
@@ -289,7 +289,7 @@ theme_override_fonts/font = ExtResource("1_jwt5y")
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_iffuf")
 theme_override_styles/hover = SubResource("StyleBoxFlat_puy0d")
-text = "Activar sello"
+text = "Activate seal"
 
 [node name="ExitButton" type="Button" parent="PuzzlePanel/ContentMargin/MainVBox/ActionButtons" unique_id=1146664570]
 custom_minimum_size = Vector2(190, 48)
@@ -299,11 +299,11 @@ theme_override_fonts/font = ExtResource("1_jwt5y")
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_8r7bb")
 theme_override_styles/hover = SubResource("StyleBoxFlat_bmmfw")
-text = "Salir"
+text = "Exit"
 
 [node name="HintLabel" type="Label" parent="PuzzlePanel/ContentMargin/MainVBox" unique_id=1495092849]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72156864, 0.6901961, 0.76862746, 1)
 theme_override_font_sizes/font_size = 13
-text = "¿No sabes qué runas elegir? Observa el suelo usando ECHO"
+text = "Not sure which runes to pick? Look at the floor using the ECHO"
 horizontal_alignment = 1

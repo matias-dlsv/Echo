@@ -659,9 +659,9 @@ TotalKeys = 2
 
 [node name="WelcomeSign" parent="." unique_id=1483967552 instance=ExtResource("sign_scene")]
 position = Vector2(660, 1180)
-Title = "Una nueva zona"
-Subtitle = "Encuentra las 2 llaves"
-Body = "Ten cuidado con los monstruos y las trampas ocultas. Utiliza ECHO para descubrir el camino y avanzar con seguridad."
+Title = "A new area"
+Subtitle = "Find the 2 keys"
+Body = "Beware of monsters and hidden traps. Use the ECHO to find the way and move forward safely."
 
 [node name="LevelController" type="Node" parent="." unique_id=1639612591]
 script = ExtResource("13_mswub")
@@ -789,7 +789,7 @@ position = Vector2(1600, -1200)
 Height = 160.0
 
 [node name="SpikeBarrier2" parent="." instance=ExtResource("barrier_scene")]
-position = Vector2(1280, 160)
+position = Vector2(1360, 160)
 Height = 160.0
 
 [node name="Cobweb" parent="." instance=ExtResource("9_b5f6u")]

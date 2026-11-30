@@ -6,11 +6,10 @@ using System.Linq;
 // la combinación se guarda en SaveGame para que "Continuar" y la muerte no la cambien.
 public partial class RuneDoor : Door
 {
-	// Colores posibles de las runas de la combinación (turquesa, ámbar, violeta, rojo, verde)
+	// Colores de las runas de la combinación: siempre estos 3 (rojo, verde, azul), repartidos al azar entre las runas
 	private static readonly Color[] Palette =
 	{
-		new(0.25f, 0.85f, 0.80f), new(1.00f, 0.70f, 0.20f), new(0.70f, 0.45f, 1.00f),
-		new(1.00f, 0.35f, 0.35f), new(0.45f, 0.90f, 0.40f)
+		new(1.00f, 0.35f, 0.35f), new(0.45f, 0.90f, 0.40f), new(0.35f, 0.60f, 1.00f)
 	};
 
 	[Export] public bool RandomFromFloor;
@@ -48,7 +47,7 @@ public partial class RuneDoor : Door
 
 		var save = GetNode<SaveGame>("/root/SaveGame");
 		if (!save.TryGetRuneCombo(out string[] ids, out int[] colors) ||
-			!ids.All(id => tiles.Any(t => t.RuneId == id)))
+			!ids.All(id => tiles.Any(t => t.RuneId == id)) || colors.Any(c => c >= Palette.Length))
 		{
 			var rng = new RandomNumberGenerator();
 			rng.Randomize();
@@ -65,7 +64,7 @@ public partial class RuneDoor : Door
 			tiles.First(t => t.RuneId == ids[i]).SetPuzzleColor(_slotColors[i]);
 	}
 
-	protected override string DefaultPrompt => "Presiona E para abrir";
+	protected override string DefaultPrompt => "Press E to open";
 	protected override bool CanInteract => !_puzzleOpen;
 
 	protected override void Interact()

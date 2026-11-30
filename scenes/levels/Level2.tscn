@@ -655,6 +655,7 @@ position = Vector2(-20, -180)
 
 [node name="Torch3" parent="." unique_id=1469346626 instance=ExtResource("torch_scene")]
 position = Vector2(2100, -250)
+SafeRadius = 150.0
 
 [node name="KeyPickup" parent="." unique_id=1127419612 instance=ExtResource("7_xbww7")]
 position = Vector2(992, -416)
@@ -742,9 +743,9 @@ position = Vector2(0, -161)
 
 [node name="WelcomeSign" parent="." unique_id=1194636867 instance=ExtResource("sign_scene")]
 position = Vector2(2830, 1260)
-Title = "Una nueva zona"
-Subtitle = "Encuentra las 3 llaves"
-Body = "Reúne todas las llaves para avanzar al siguiente nivel."
+Title = "A new area"
+Subtitle = "Find the 3 keys"
+Body = "Gather all the keys to move on to the next level."
 
 [node name="LevelController" type="Node" parent="." unique_id=738670598]
 script = ExtResource("13_cmtua")
@@ -791,7 +792,7 @@ CarvedTexture = ExtResource("fr_nature")
 GlowMask = ExtResource("fm_nature")
 
 [node name="FloorRune_moon" parent="." instance=ExtResource("14_nx5n0")]
-position = Vector2(2110, -50)
+position = Vector2(1930, -110)
 RuneId = "moon"
 CarvedTexture = ExtResource("fr_moon")
 GlowMask = ExtResource("fm_moon")
