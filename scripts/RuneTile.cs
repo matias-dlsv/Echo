@@ -2,8 +2,8 @@
 using Godot;
 
 // Runa del suelo que brilla cuando la alcanza un ECHO.
-// Modo nuevo (GlowMask asignado): runa grabada en el piso; con el ECHO una capa de brillo suave, del color
-// que le dé RuneDoor (las del puzzle) o apenas visible (los señuelos). Modo viejo (Level3): cambia de textura.
+// Modo nuevo (GlowMask asignado): runa grabada en el piso; con el ECHO solo brillan (suave, del color que les
+// dé RuneDoor) las 3 del puzzle; los señuelos no brillan. Modo viejo (Level3): cambia de textura.
 public partial class RuneTile : Area2D
 {
 	[Export] public Texture2D CarvedTexture;
@@ -13,7 +13,6 @@ public partial class RuneTile : Area2D
 	[Export] public float GlowDuration = 2.0f;
 	[Export] public float FadeIn = 0.3f;
 	[Export] public float FadeOut = 0.8f;
-	[Export] public float DecoyAlpha = 0.28f;   // brillo de los señuelos (sin color)
 	[Export] public float ColoredAlpha = 0.6f;  // brillo de las runas del puzzle
 
 	// Color del brillo; RuneDoor se lo asigna a las 3 runas del puzzle. null = señuelo
@@ -70,7 +69,7 @@ public partial class RuneTile : Area2D
 
 		if (_glow != null)
 		{
-			ShowGlow();
+			if (GlowColor.HasValue) ShowGlow();  // los señuelos no brillan
 			return;
 		}
 
@@ -89,9 +88,8 @@ public partial class RuneTile : Area2D
 	// Modo nuevo: aparece suave, se queda un rato y se apaga (con luz total queda encendida)
 	private void ShowGlow()
 	{
-		Color baseColor = GlowColor ?? new Color(0.75f, 0.65f, 0.85f);
-		float alpha = GlowColor.HasValue ? ColoredAlpha : DecoyAlpha;
-		var on = new Color(baseColor, alpha);
+		Color baseColor = GlowColor.Value;
+		var on = new Color(baseColor, ColoredAlpha);
 
 		if (_glowTween != null && _glowTween.IsValid())
 			_glowTween.Kill();
@@ -110,21 +108,20 @@ public partial class RuneTile : Area2D
 	// Luz total (F4): las runas se ven siempre encendidas, también en el modo nuevo
 	public override void _Process(double delta)
 	{
-		if (_glow == null || Cheats.FullLight == _fullLightShown)
+		if (_glow == null || !GlowColor.HasValue || Cheats.FullLight == _fullLightShown)
 			return;
 
 		_fullLightShown = Cheats.FullLight;
 		if (_glowTween != null && _glowTween.IsValid())
 			_glowTween.Kill();
 
-		Color baseColor = GlowColor ?? new Color(0.75f, 0.65f, 0.85f);
-		float alpha = _fullLightShown ? (GlowColor.HasValue ? ColoredAlpha : DecoyAlpha) : 0f;
-		_glow.Modulate = new Color(baseColor, alpha);
+		_glow.Modulate = new Color(GlowColor.Value, _fullLightShown ? ColoredAlpha : 0f);
 	}
 
+	// Modo viejo: cambia la textura (la llama también el cheat de luz). En el modo nuevo no hace nada.
 	public void SetGlowing(bool glowing)
 	{
-		if (_sprite == null)
+		if (_sprite == null || _glow != null)
 			return;
 
 		_sprite.Texture = glowing ? GlowTexture : CarvedTexture;

@@ -1,10 +1,10 @@
 using Godot;
 using System.Linq;
 
-// Puerta de runas: abre un puzzle; al resolverlo funciona como una puerta normal.
+// Puerta de runas: abre un puzzle; al resolverlo cruza con fundido y sonido como una puerta normal (hereda de Door).
 // Con RandomFromFloor elige al azar 3 de las runas del piso (grupo "floor_runes") y el color de cada una;
 // la combinación se guarda en SaveGame para que "Continuar" y la muerte no la cambien.
-public partial class RuneDoor : Interactable
+public partial class RuneDoor : Door
 {
 	// Colores posibles de las runas de la combinación (turquesa, ámbar, violeta, rojo, verde)
 	private static readonly Color[] Palette =
@@ -14,8 +14,6 @@ public partial class RuneDoor : Interactable
 	};
 
 	[Export] public bool RandomFromFloor;
-
-	[Export] public Node2D Destination;
 
 	[Export]
 	public PackedScene PuzzleScene;
@@ -72,12 +70,10 @@ public partial class RuneDoor : Interactable
 
 	protected override void Interact()
 	{
-		// Si ya resolvió el puzle, funciona como una puerta normal
+		// Si ya resolvió el puzle, funciona como una puerta normal (fundido y sonido de Door)
 		if (_unlocked)
 		{
-			if (Destination != null)
-				Player.TeleportTo(Destination.GlobalPosition);
-
+			base.Interact();
 			return;
 		}
 
@@ -115,11 +111,8 @@ public partial class RuneDoor : Interactable
 
 	private void OnPuzzleSolved()
 	{
+		// Cruza al cerrarse el puzzle, cuando termina el mensaje del sello roto
 		_unlocked = true;
-
-		// Teletransportar al jugador al destino de Door10
-		if (Player != null && Destination != null)
-			Player.TeleportTo(Destination.GlobalPosition);
 	}
 
 	private void ClosePuzzle()
@@ -131,6 +124,10 @@ public partial class RuneDoor : Interactable
 
 		// Reanudar el nivel
 		GamePause.Release(GetTree(), this);
+
+		// Recién resuelto: cruza la puerta
+		if (_unlocked && Player != null)
+			base.Interact();
 	}
 
 	public override void _ExitTree()

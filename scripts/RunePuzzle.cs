@@ -75,7 +75,7 @@ public partial class RunePuzzle : CanvasLayer
 		);
 
 		_instructionLabel.Text = "Elige un espacio con E.";
-		_hintLabel.Text = "WASD o flechas: mover    E: elegir    Q: volver    Retroceso: vaciar";
+		_hintLabel.Text = "Mover: WASD o flechas    Elegir: E    Volver: Q    Vaciar: Retroceso";
 
 		GetNode<Control>("DarkBackground").MouseFilter = Control.MouseFilterEnum.Ignore;
 		foreach (Button button in new[] { _activateButton, _exitButton })
@@ -331,8 +331,8 @@ public partial class RunePuzzle : CanvasLayer
 
 		target.AddChild(frame);
 		frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		frame.OffsetLeft = frame.OffsetTop = -4;
-		frame.OffsetRight = frame.OffsetBottom = 4;
+		frame.OffsetLeft = frame.OffsetTop = 0;
+		frame.OffsetRight = frame.OffsetBottom = 0;
 	}
 
 	private void RefreshCursor()
@@ -365,6 +365,9 @@ public partial class RunePuzzle : CanvasLayer
 				!string.IsNullOrEmpty(id) && _textures.ContainsKey(id)
 					? _textures[id]
 					: null;
+
+			// La runa puesta toma el color de su espacio (en las opciones se ve clara)
+			_slots[i].Modulate = SlotColors != null ? SlotColors[i] : Colors.White;
 		}
 
 		_activateButton.Disabled =
@@ -435,6 +438,7 @@ public partial class RunePuzzle : CanvasLayer
 		_instructionLabel.Text = "¡El sello ha sido roto!";
 
 		UpdateSlots();
+		HideContentAfterSolving();
 
 		// Notificar al objeto que abrió el puzzle:
 		// RuneDoor desbloquea la puerta.
@@ -448,6 +452,22 @@ public partial class RunePuzzle : CanvasLayer
 		);
 
 		ClosePuzzle();
+	}
+
+	// Al resolverlo solo queda el título y el mensaje del sello roto
+	private void HideContentAfterSolving()
+	{
+		Attach(_cursorFrame, null);
+		Attach(_pendingFrame, null);
+
+		foreach (string node in new[] { "RuneSlots", "AvailableRunes", "AvailableRunes2", "ActionButtons", "HintLabel" })
+			GetNode<Control>($"PuzzlePanel/ContentMargin/MainVBox/{node}").Visible = false;
+
+		// El panel se encoge y el mensaje queda centrado
+		var panel = GetNode<Control>("PuzzlePanel");
+		panel.OffsetTop = -90;
+		panel.OffsetBottom = 90;
+		GetNode<VBoxContainer>("PuzzlePanel/ContentMargin/MainVBox").Alignment = BoxContainer.AlignmentMode.Center;
 	}
 
 	private void ClosePuzzle()
