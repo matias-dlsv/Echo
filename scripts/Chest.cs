@@ -9,6 +9,7 @@ public partial class Chest : Interactable
 {
 	[Export] public AudioStream OpenSound;
 	[Export] public AudioStream KeySound;
+	[Export] public Texture2D KeyTexture;       // la llave que sale del cofre (hoja del tileset)
 	[Export] public float StandDistance = 90f;  // cinemática: a cuántos px al costado se para el jugador
 	[Export] public float CinematicZoom = 1.8f;
 	[Export] public float SafeRadius = 170f;    // px: zona sin enemigos alrededor del cofre cerrado
@@ -24,7 +25,7 @@ public partial class Chest : Interactable
 	private PointLight2D _glow;
 	private Player _player;
 
-	protected override string DefaultPrompt => "Presiona E para abrir";
+	protected override string DefaultPrompt => "Press E to open";
 	protected override bool CanInteract => !_opened;
 
 	public override void _Ready()
@@ -66,6 +67,7 @@ public partial class Chest : Interactable
 	private async Task Open()
 	{
 		Tween opening = SetOpened(animate: true);
+		Sprite2D key = ShowKey();
 		Player.AddKey();
 		GetNode<SaveGame>("/root/SaveGame").MarkKeyCollected(this);
 
@@ -74,11 +76,44 @@ public partial class Chest : Interactable
 		audio.PlaySound(KeySound);
 
 		await ToSignal(opening, Tween.SignalName.Finished);
+		await FadeKey(key);
 		await Cinematic.ShowMessage(this,
-			"Cofre abierto",
-			"Encontraste una llave",
-			"Reúne todas las llaves para abrir la puerta de salida.",
+			"Chest opened",
+			"You found a key!",
+			"Gather all the keys to open the exit door.",
 			silent: true);
+	}
+
+	// La llave sale del cofre mientras se abre la tapa: sube y queda flotando sin sombreado (se ve en la oscuridad)
+	private Sprite2D ShowKey()
+	{
+		var key = new Sprite2D
+		{
+			Texture = new AtlasTexture { Atlas = KeyTexture, Region = new Rect2(145.6f, 147f, 14.4f, 13f) },
+			TextureFilter = TextureFilterEnum.Nearest,
+			Position = new Vector2(0f, -4f),
+			Scale = Vector2.One * 0.6f,
+			ZIndex = 1,
+			Modulate = new Color(1, 1, 1, 0),
+			Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded }
+		};
+		AddChild(key);
+
+		Tween rise = Cinematic.NewTween(this).SetParallel();
+		rise.TweenProperty(key, "modulate:a", 1f, 0.25f).SetDelay(0.3f);
+		rise.TweenProperty(key, "position:y", -17f, 0.7f).SetDelay(0.3f).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+		rise.TweenProperty(key, "scale", Vector2.One * 0.9f, 0.7f).SetDelay(0.3f);
+		return key;
+	}
+
+	// Tras abrirse, la llave se queda un momento y se desvanece antes del mensaje
+	private async Task FadeKey(Sprite2D key)
+	{
+		Tween fade = Cinematic.NewTween(this);
+		fade.TweenInterval(0.5f);
+		fade.TweenProperty(key, "modulate:a", 0f, 0.35f);
+		await ToSignal(fade, Tween.SignalName.Finished);
+		key.QueueFree();
 	}
 
 	// Deja el cofre abierto (cuadros de la hoja hasta el último). También lo usa SaveGame al continuar.

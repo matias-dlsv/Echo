@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/objects/key_pickup.ogg" id="3_key"]
 [ext_resource type="Texture2D" path="res://assets/art/chest/chest_sheet.png" id="4_sheet"]
 [ext_resource type="Texture2D" path="res://assets/art/chest/chest_carpet.png" id="5_carpet"]
+[ext_resource type="Texture2D" uid="uid://chc0r5vj46ns4" path="res://assets/art/tiles/dungeon_tileset.png" id="6_keysheet"]
 
 [sub_resource type="Gradient" id="Gradient_glow"]
 offsets = PackedFloat32Array(0, 0.61547345)
@@ -28,6 +29,7 @@ scale = Vector2(3, 3)
 script = ExtResource("1_chest")
 OpenSound = ExtResource("2_open")
 KeySound = ExtResource("3_key")
+KeyTexture = ExtResource("6_keysheet")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_chest")
