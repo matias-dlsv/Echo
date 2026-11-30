@@ -61,16 +61,16 @@ texture = ExtResource("2_epjhv")
 2:2/0 = 0
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_lquwl"]
-polygon = PackedVector2Array(-8, 8, -8, -8, 1.5, -8, 1.2284594, 8)
+polygon = PackedVector2Array(-8, 8, -8, -8, 1.25, -8, 1.25, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_7mycd"]
-polygon = PackedVector2Array(-8, 8, -8, -8, 1.174676, -8, 1.2284594, 8)
+polygon = PackedVector2Array(-8, 8, -8, -8, 1.25, -8, 1.25, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_getpj"]
-polygon = PackedVector2Array(-8, 8, -8, -8, 1.174676, -8, 1.2284594, 8)
+polygon = PackedVector2Array(-8, 8, -8, -8, 1.25, -8, 1.25, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_vivmo"]
-polygon = PackedVector2Array(-0.43525887, -0.60936165, 8, -0.78346443, 8, 8, -0.60936165, 8)
+polygon = PackedVector2Array(-0.5, -0.75, 8, -0.75, 8, 8, -0.5, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_ryguw"]
 polygon = PackedVector2Array(-1.1586571, 8, -8, 8, -8, -8, 8, -8, 8, -1.3693218, -0.31599808, -1.3693218)
@@ -97,19 +97,19 @@ polygon = PackedVector2Array(-8, -1.13167, 0.78346443, -1.13167, 0.78346443, 8, 
 polygon = PackedVector2Array(-8, -6, 8, -6, 8, -8, -8, -8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_d13ii"]
-polygon = PackedVector2Array(-0.43525887, -0.60936165, 8, -0.78346443, 8, 8, -0.60936165, 8)
+polygon = PackedVector2Array(-0.5, -0.75, 8, -0.75, 8, 8, -0.5, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_1bvp3"]
-polygon = PackedVector2Array(-0.9575672, -8, 8, -8, 8, 8, -1.13167, 8)
+polygon = PackedVector2Array(-1, -8, 8, -8, 8, 8, -1, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_5vw27"]
-polygon = PackedVector2Array(-0.9575672, -8, 8, -8, 8, 8, -1.13167, 8)
+polygon = PackedVector2Array(-1, -8, 8, -8, 8, 8, -1, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_kek77"]
-polygon = PackedVector2Array(-0.9575672, -8, 8, -8, 8, 8, -1.13167, 8)
+polygon = PackedVector2Array(-1, -8, 8, -8, 8, 8, -1, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_xuqvo"]
-polygon = PackedVector2Array(-0.9575672, -8, 8, -8, 8, 8, -8, 8, -8, -0.9575672, -1.13167, -1.3057747)
+polygon = PackedVector2Array(-1, -8, 8, -8, 8, 8, -8, 8, -8, -1.25, -1, -1.25)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_1u8w0"]
 polygon = PackedVector2Array(-8, -1.13167, 0.78346443, -1.13167, 0.78346443, 8, -8, 8)
