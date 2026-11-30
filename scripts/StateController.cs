@@ -4,6 +4,7 @@ using Godot;
 public partial class StateController : Node
 {
 	public int KeysCollected { get; private set; }          // se conservan aunque mueras
+	public bool HasMasterKey { get; private set; }          // llave maestra (Level3): aparte de las comunes
 	public Vector2 RespawnPosition { get; private set; }    // último checkpoint
 
 	private AnimatedSprite2D _sprite;
@@ -26,6 +27,11 @@ public partial class StateController : Node
 	public void SetKeys(int count)
 	{
 		KeysCollected = count;
+	}
+
+	public void SetMasterKey(bool has)
+	{
+		HasMasterKey = has;
 	}
 
 	// Elige la animación según si te mueves y hacia dónde miras

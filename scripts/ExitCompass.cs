@@ -51,7 +51,8 @@ public partial class ExitCompass : Node2D
 		}
 
 		// Mostrar solo al conseguir todas las llaves
-		if (_player.KeysCollected < _exitDoor.RequiredKeys)
+		// (con escalera, Level3, la llave maestra cuenta como la última llave)
+		if (_player.KeysCollected < _exitDoor.RequiredKeys || (_exitDoor.Stairs && !_player.HasMasterKey))
 		{
 			_glow.Hide();
 			return;

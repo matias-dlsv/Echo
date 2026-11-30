@@ -183,7 +183,8 @@ public partial class SaveGame : Node
 			Node node = GetTree().CurrentScene.GetNodeOrNull(path);
 			if (node is Chest chest) chest.SetOpened();
 			else node?.QueueFree();
-			player.AddKey();
+			if (node is Chest { GivesMasterKey: true }) player.SetMasterKey(true);
+			else player.AddKey();
 			_collectedKeys.Add(path);
 		}
 

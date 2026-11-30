@@ -17,6 +17,15 @@ public partial class Chest : Interactable
 	[Export] public float GlowNear = 160f;      // px: a esta distancia o menos brilla al máximo
 	[Export] public float GlowFar = 460f;       // px: más lejos que esto está apagada
 
+	// Cofre final de Level3: da la llave maestra (morada y más grande) en vez de una llave común
+	[Export] public bool GivesMasterKey;
+	[Export] public Shader MasterShader;        // cuerpo morado con detalles dorados
+	[Export] public AudioStream RewardSound;    // jingle al aparecer la llave maestra
+	[Export] public float GlowScale = 1f;       // tamaño de la luz (el cofre final ilumina toda su sala)
+	[Export] public Color GlowColor = new(1f, 0.78f, 0.45f);
+	[Export] public Color CarpetColor = Colors.White;
+	[Export] public float CarpetScale = 1f;
+
 	private const int OpenFrame = 7;       // la hoja tiene 8 cuadros: 0 cerrado, 7 abierto
 	private const float OpenTime = 0.8f;
 
@@ -34,9 +43,16 @@ public partial class Chest : Interactable
 		AddToGroup("chests");
 		_sprite = GetNode<Sprite2D>("Sprite");
 		_glow = GetNode<PointLight2D>("Glow");
+		_glow.Color = GlowColor;
+		_glow.TextureScale = GlowScale;
+
+		var carpet = GetNode<Sprite2D>("Carpet");
+		carpet.Modulate = CarpetColor;
+		carpet.Scale = Vector2.One * CarpetScale;
+		if (GivesMasterKey && MasterShader != null) _sprite.Material = new ShaderMaterial { Shader = MasterShader };
 	}
 
-	// La luz cálida crece al acercarse el jugador; abierto, queda a media intensidad
+	// La luz cálida crece al acercarse el jugador; abierto, queda a media intensidad. La del cofre final pulsa suave.
 	public override void _Process(double delta)
 	{
 		base._Process(delta);
@@ -45,7 +61,8 @@ public partial class Chest : Interactable
 		if (_player == null) return;
 
 		float t = 1f - Mathf.Clamp((GlobalPosition.DistanceTo(_player.GlobalPosition) - GlowNear) / (GlowFar - GlowNear), 0f, 1f);
-		_glow.Energy = GlowEnergy * t * (_opened ? 0.5f : 1f);
+		float pulse = GivesMasterKey ? 0.85f + 0.15f * Mathf.Sin(Time.GetTicksMsec() / 600f) : 1f;
+		_glow.Energy = GlowEnergy * t * pulse * (_opened ? 0.5f : 1f);
 	}
 
 	// Corrige la velocidad de un enemigo para que no entre a la zona de ningún cofre cerrado
@@ -60,7 +77,7 @@ public partial class Chest : Interactable
 	protected override void Interact()
 	{
 		_opened = true;  // no se puede interactuar dos veces
-		_ = Cinematic.Play(this, Player, GlobalPosition, CinematicZoom, StandDistance, Open);
+		_ = Cinematic.Play(this, Player, GlobalPosition, CinematicZoom, StandDistance, Open, lightFocus: GivesMasterKey);
 	}
 
 	// Parte de la cinemática: se abre, suma la llave y avisa con un mensaje (silencioso: ya suena la llave)
@@ -68,20 +85,34 @@ public partial class Chest : Interactable
 	{
 		Tween opening = SetOpened(animate: true);
 		Sprite2D key = ShowKey();
-		Player.AddKey();
+		if (GivesMasterKey) Player.SetMasterKey(true);
+		else Player.AddKey();
 		GetNode<SaveGame>("/root/SaveGame").MarkKeyCollected(this);
 
 		AudioManager audio = GetNode<AudioManager>("/root/AudioManager");
 		audio.PlaySound(OpenSound);
 		audio.PlaySound(KeySound);
 
+		if (GivesMasterKey)
+		{
+			await Cinematic.Wait(this, 0.4);
+			audio.PlaySound(RewardSound);
+		}
+
 		await ToSignal(opening, Tween.SignalName.Finished);
 		await FadeKey(key);
-		await Cinematic.ShowMessage(this,
-			"Chest opened",
-			"You found a key!",
-			"Gather all the keys to open the exit door.",
-			silent: true);
+		if (GivesMasterKey)
+			await Cinematic.ShowMessage(this,
+				"Chest opened",
+				"You found the master key!",
+				"It unlocks the sealed door that leads to the stairs.",
+				silent: true);
+		else
+			await Cinematic.ShowMessage(this,
+				"Chest opened",
+				"You found a key!",
+				"Gather all the keys to open the exit door.",
+				silent: true);
 	}
 
 	// La llave sale del cofre mientras se abre la tapa: sube y queda flotando sin sombreado (se ve en la oscuridad)
@@ -92,9 +123,9 @@ public partial class Chest : Interactable
 			Texture = new AtlasTexture { Atlas = KeyTexture, Region = new Rect2(145.6f, 147f, 14.4f, 13f) },
 			TextureFilter = TextureFilterEnum.Nearest,
 			Position = new Vector2(0f, -4f),
-			Scale = Vector2.One * 0.6f,
+			Scale = Vector2.One * 0.6f * (GivesMasterKey ? 1.5f : 1f),
 			ZIndex = 1,
-			Modulate = new Color(1, 1, 1, 0),
+			Modulate = GivesMasterKey ? new Color(0.75f, 0.45f, 1f, 0f) : new Color(1, 1, 1, 0),
 			Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded }
 		};
 		AddChild(key);
@@ -102,7 +133,7 @@ public partial class Chest : Interactable
 		Tween rise = Cinematic.NewTween(this).SetParallel();
 		rise.TweenProperty(key, "modulate:a", 1f, 0.25f).SetDelay(0.3f);
 		rise.TweenProperty(key, "position:y", -17f, 0.7f).SetDelay(0.3f).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
-		rise.TweenProperty(key, "scale", Vector2.One * 0.9f, 0.7f).SetDelay(0.3f);
+		rise.TweenProperty(key, "scale", Vector2.One * 0.9f * (GivesMasterKey ? 1.5f : 1f), 0.7f).SetDelay(0.3f);
 		return key;
 	}
 

@@ -34,6 +34,7 @@ public partial class Player : CharacterBody2D
 	public Vector2 FeetPosition => GlobalPosition + new Vector2(0f, 25f);
 	public float LightRadius => _echo?.LightRadius ?? 0f;
 	public int KeysCollected => _state?.KeysCollected ?? 0;
+	public bool HasMasterKey => _state?.HasMasterKey ?? false;
 
 	public override void _Ready()
 	{
@@ -159,6 +160,9 @@ public partial class Player : CharacterBody2D
 
 	// Lo usa el cheat de llaves
 	public void SetKeys(int count) => _state.SetKeys(count);
+
+	// El cofre final da la llave maestra; también la usa el cheat de llaves
+	public void SetMasterKey(bool has) => _state.SetMasterKey(has);
 
 	// Una Cobweb te frena mientras estás dentro
 	public void EnterSlow(float factor) => _physics.EnterSlow(factor);

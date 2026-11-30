@@ -6,8 +6,13 @@ public partial class Hud : Control
 {
 	[Export] public int TotalKeys = 3;
 	[Export] public Texture2D KeyTexture;
+	[Export] public bool ShowMasterKey;  // Level3: una llave morada más grande, aparte de las comunes
 
 	private static readonly Color KeyOff = new(1f, 1f, 1f, 0.25f);  // llave desvanecida: el hueco por rellenar
+	private static readonly Color MasterOn = new(0.75f, 0.45f, 1f);  // llave maestra conseguida
+	private static readonly Color MasterOff = new(0.75f, 0.45f, 1f, 0.25f);
+
+	private TextureRect _master;
 
 	private static readonly Color RuneBlocked = new(0.35f, 0.35f, 0.4f);  // runa bloqueada entre echos
 
@@ -34,6 +39,19 @@ public partial class Hud : Control
 			_keys.Add(icon);
 		}
 
+		if (ShowMasterKey)
+		{
+			_master = new TextureRect
+			{
+				Texture = KeyTexture,
+				CustomMinimumSize = new Vector2(62, 58),
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+				Modulate = MasterOff
+			};
+			keyRow.AddChild(_master);
+		}
+
 		_echoRow = GetNode<Control>("Column/EchoIcons");
 		foreach (Node rune in _echoRow.GetChildren())
 			_runes.Add((TextureProgressBar)rune);
@@ -53,6 +71,12 @@ public partial class Hud : Control
 			bool have = i < _player.KeysCollected;
 			if (have && _keys[i].Modulate == KeyOff) Pop(_keys[i]);  // recién recogida
 			_keys[i].Modulate = have ? Colors.White : KeyOff;
+		}
+
+		if (_master != null)
+		{
+			if (_player.HasMasterKey && _master.Modulate == MasterOff) Pop(_master);
+			_master.Modulate = _player.HasMasterKey ? MasterOn : MasterOff;
 		}
 
 		// Runa j: gastada (0) si ya se usó en este ciclo, llena (1) si falta usarla.
