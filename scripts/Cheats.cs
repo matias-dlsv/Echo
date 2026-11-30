@@ -1,13 +1,17 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Cheats (Autoload). F1: completar nivel, F2: +1 llave (cicla hasta las que pide la salida),
-// F3: invencible, F4: luz total, F5: mapa completo (se activa y se apaga), F6: activar/desactivar los cristales. F3, F4 y F5 se mantienen entre niveles.
+// Cheats (Autoload). F1: completar nivel, F2: +1 llave (cicla hasta las que piden las puertas, luego la llave maestra),
+// F3: invencible, F4: luz total, F5: mapa completo (se activa y se apaga), F6: activar/desactivar los cristales, F7: velocidad x3. F3, F4, F5 y F7 se mantienen entre niveles.
 public partial class Cheats : CanvasLayer
 {
 	// Lo leen Player y PhysicsController
 	public static bool Invincible { get; private set; }
+
+	// Lo lee PhysicsController: movimiento x3 para recorrer los niveles al probarlos
+	public static bool FastMove { get; private set; }
 
 	// Lo lee el esqueleto: con luz total queda siempre iluminado (congelado)
 	public static bool FullLight { get; private set; }
@@ -50,6 +54,7 @@ public partial class Cheats : CanvasLayer
 			case Key.F4: FullLight = !FullLight; ApplyFullLight(); break;
 			case Key.F5: ToggleFullMap(); break;
 			case Key.F6: ToggleCrystals(); break;
+			case Key.F7: FastMove = !FastMove; break;
 			default: return;
 		}
 
@@ -64,12 +69,21 @@ public partial class Cheats : CanvasLayer
 		UpdateLabel();
 	}
 
-	// Suma una llave; al pasar de las que pide la puerta de salida, vuelve a 0
+	// Suma una llave; al llegar a las que piden las puertas, da la llave maestra (si el nivel tiene cofre final) y luego vuelve a 0
 	private void CycleKeys(Player player)
 	{
-		int max = FindAll<ExitDoor>().FirstOrDefault()?.RequiredKeys ?? 0;
-		if (player.KeysCollected >= max) player.SetKeys(0);
-		else player.AddKey();
+		int max = Math.Max(
+			FindAll<ExitDoor>().FirstOrDefault()?.RequiredKeys ?? 0,
+			FindAll<Door>().Where(d => d.RequiresKey).Select(d => d.KeysRequired).DefaultIfEmpty(0).Max());
+		bool hasMaster = FindAll<Chest>().Any(c => c.GivesMasterKey);
+
+		if (player.KeysCollected < max) player.AddKey();
+		else if (hasMaster && !player.HasMasterKey) player.SetMasterKey(true);
+		else
+		{
+			player.SetKeys(0);
+			player.SetMasterKey(false);
+		}
 	}
 
 	// Si no están todos activos, los activa todos; si ya lo están, los apaga
@@ -99,6 +113,7 @@ public partial class Cheats : CanvasLayer
 		if (Invincible) active.Add("Invincible");
 		if (FullLight) active.Add("Full light");
 		if (FullMap) active.Add("Full map");
+		if (FastMove) active.Add("Speed x3");
 		_label.Text = string.Join("  ·  ", active);
 	}
 

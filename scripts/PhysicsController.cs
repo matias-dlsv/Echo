@@ -28,7 +28,7 @@ public partial class PhysicsController : Node
 		if (direction != Vector2.Zero)
 		{
 			float slow = Cheats.Invincible ? 1f : SlowFactor;  // el cheat de invencibilidad ignora las telarañas
-			_body.Velocity = direction * Speed * slow;
+			_body.Velocity = direction * Speed * slow * (Cheats.FastMove ? 3f : 1f);
 			LastDirection = direction;
 		}
 		else
