@@ -42,14 +42,12 @@ public partial class MainMenu : Control
 		pulse.TweenProperty(pressKey, "modulate:a", 1f, 0.9f).SetTrans(Tween.TransitionType.Sine);
 	}
 
-	// Cualquier tecla en la landing muestra el menú
+	// En la landing solo E o Enter muestran el menú
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (_menuShown) return;
-		if (@event is not InputEventKey || !@event.IsPressed()) return;
-		if (@event is InputEventKey { Keycode: Key.Escape }) return;  // ESC la maneja GlobalInput: cierra el juego
-		// Las teclas de volumen y multimedia no cuentan como "cualquier tecla"
-		if (@event is InputEventKey { Keycode: Key.Volumedown or Key.Volumeup or Key.Volumemute or Key.Mediaplay or Key.Mediastop or Key.Mediaprevious or Key.Medianext }) return;
+		if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
+		if (key.Keycode is not (Key.E or Key.Enter or Key.KpEnter)) return;
 
 		GetViewport().SetInputAsHandled();
 		ShowMenu();

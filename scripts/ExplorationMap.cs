@@ -26,6 +26,10 @@ public partial class ExplorationMap : CanvasLayer
 	private Rect2I _displayBounds;
 	private Vector2I _playerCell;
 	private Vector2I _cursorCell;  // celda marcada por el cursor del teclado
+	private Control _errorPanel;   // alerta de marca inválida
+	private Tween _errorTween;
+	private float _cursorShake;    // desplazamiento horizontal del cursor durante la vibración
+	private bool _cursorError;     // el cursor se dibuja en rojo mientras dura el error
 	private Vector2 _mapOrigin;
 	private float _cellSize = 1f;
 
@@ -174,7 +178,7 @@ public partial class ExplorationMap : CanvasLayer
 		mapBackground.OffsetLeft = 65;
 		mapBackground.OffsetRight = -65;
 		mapBackground.OffsetTop = 100;
-		mapBackground.OffsetBottom = -145;
+		mapBackground.OffsetBottom = -190;
 
 		var mapStyle = new StyleBoxFlat();
 
@@ -200,7 +204,7 @@ public partial class ExplorationMap : CanvasLayer
 		_map.OffsetLeft = 85;
 		_map.OffsetRight = -85;
 		_map.OffsetTop = 120;
-		_map.OffsetBottom = -165;
+		_map.OffsetBottom = -210;
 
 		_map.ClipContents = true;
 
@@ -219,10 +223,10 @@ public partial class ExplorationMap : CanvasLayer
 
 		footer.OffsetLeft = 40;
 		footer.OffsetRight = -40;
-		footer.OffsetTop = -125;
-		footer.OffsetBottom = -15;
-		footer.Alignment = BoxContainer.AlignmentMode.Center;
-		footer.AddThemeConstantOverride("separation", 14);
+		footer.OffsetTop = -170;
+		footer.OffsetBottom = -40;
+		footer.Alignment = BoxContainer.AlignmentMode.Begin;
+		footer.AddThemeConstantOverride("separation", 36);
 		footer.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		var legend = new HBoxContainer();
@@ -236,12 +240,47 @@ public partial class ExplorationMap : CanvasLayer
 		Label controls = new Label();
 		footer.AddChild(controls);
 
-		controls.Text = "WASD o flechas: mover cursor    E: poner o quitar marca    M: cerrar";
+		controls.Text = "Mover cursor: WASD o flechas    Marcar: E    Cerrar: M";
 		controls.HorizontalAlignment = HorizontalAlignment.Center;
 		controls.AddThemeFontSizeOverride("font_size", 14);
 		controls.AddThemeColorOverride(
 			"font_color", new Color("#bcb3c4"));
 		controls.MouseFilter = Control.MouseFilterEnum.Ignore;
+
+		// Alerta al intentar marcar fuera de lo explorado: cuadro centrado sobre el mapa (como los mensajes del juego)
+		var alertStyle = new StyleBoxFlat
+		{
+			BgColor = new Color("#17141f"),
+			BorderColor = new Color("#e8736c"),
+			ContentMarginLeft = 28,
+			ContentMarginRight = 28,
+			ContentMarginTop = 16,
+			ContentMarginBottom = 16
+		};
+		alertStyle.SetBorderWidthAll(2);
+		alertStyle.SetCornerRadiusAll(8);
+
+		var errorPanel = new PanelContainer
+		{
+			Modulate = new Color(1, 1, 1, 0),
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
+		errorPanel.AddThemeStyleboxOverride("panel", alertStyle);
+		_panel.AddChild(errorPanel);
+		errorPanel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+		errorPanel.GrowHorizontal = Control.GrowDirection.Both;
+		errorPanel.GrowVertical = Control.GrowDirection.Both;
+		_errorPanel = errorPanel;
+
+		var errorText = new Label
+		{
+			Text = "Solo puedes marcar zonas exploradas",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
+		errorText.AddThemeFontSizeOverride("font_size", 18);
+		errorText.AddThemeColorOverride("font_color", new Color("#f0d9d6"));
+		errorPanel.AddChild(errorText);
 
 		_panel.Hide();
 	}
@@ -412,6 +451,10 @@ public partial class ExplorationMap : CanvasLayer
 		HasOpenedMap = true;
 		_open = true;
 		_cursorCell = _playerCell;
+		_errorTween?.Kill();
+		_cursorError = false;
+		_cursorShake = 0f;
+		_errorPanel.Modulate = new Color(1, 1, 1, 0);
 
 		GamePause.Request(GetTree(), this);
 
@@ -578,8 +621,8 @@ public partial class ExplorationMap : CanvasLayer
 
 		// Cursor del teclado: cuadro dorado sobre la celda elegida
 		_map.DrawRect(
-			new Rect2(CellToMap(_cursorCell), Vector2.One * _cellSize),
-			new Color("#e2b96d"),
+			new Rect2(CellToMap(_cursorCell) + new Vector2(_cursorShake, 0), Vector2.One * _cellSize),
+			_cursorError ? new Color("#e8736c") : new Color("#e2b96d"),
 			false,
 			2f
 		);
@@ -615,10 +658,36 @@ public partial class ExplorationMap : CanvasLayer
 		return true;
 	}
 
+	// Marca inválida: el cursor vibra en rojo y aparece un aviso
+	private void RejectMark()
+	{
+		_errorTween?.Kill();
+		_cursorError = true;
+		_errorPanel.Modulate = Colors.White;
+
+		_errorTween = CreateTween();
+		_errorTween.TweenMethod(Callable.From<float>(t =>
+		{
+			_cursorShake = Mathf.Sin(t * 50f) * (1f - t) * 8f;
+			_map.QueueRedraw();
+		}), 0f, 1f, 0.4f);
+		_errorTween.TweenCallback(Callable.From(() =>
+		{
+			_cursorShake = 0f;
+			_cursorError = false;
+			_map.QueueRedraw();
+		}));
+		_errorTween.TweenInterval(0.8f);
+		_errorTween.TweenProperty(_errorPanel, "modulate:a", 0f, 0.4f);
+	}
+
 	private void ToggleMark(Vector2I cell)
 	{
 		if (!Shown.Contains(cell))
+		{
+			RejectMark();
 			return;
+		}
 
 		if (_marks.Contains(cell))
 		{

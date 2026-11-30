@@ -1,6 +1,6 @@
 using Godot;
 
-// Zona del tutorial: la primera vez que entra el jugador, explica cómo recoger la llave.
+// Zona del tutorial (sobre el punto de llegada de la sala): la primera vez que entra el jugador, explica cómo recoger la llave.
 public partial class KeyTutorialTrigger : Area2D
 {
 	private bool _messageShown = false;
@@ -20,7 +20,7 @@ public partial class KeyTutorialTrigger : Area2D
 
 		MessageBox.Of(this).ShowMessage(
 			"Encuentra la llave",
-			"Tu siguiente objetivo",
+			"",
 			"Busca la llave y presiona E para recogerla. Necesitarás reunir todas las llaves para abrir la puerta de salida.");
 	}
 }

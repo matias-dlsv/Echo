@@ -135,6 +135,11 @@ public partial class MessageBox : CanvasLayer
 		_title.Text = _current.Title;
 		_subtitle.Text = _current.Subtitle;
 		_body.Text = _current.Body;
+
+		// Sin subtítulo: se oculta y el espacio se reparte entre los textos
+		bool hasSubtitle = !string.IsNullOrEmpty(_current.Subtitle);
+		_subtitle.Visible = hasSubtitle;
+		GetNode<VBoxContainer>("Dialog/Panel/VBox").AddThemeConstantOverride("separation", hasSubtitle ? 14 : 28);
 		_dialog.Show();
 
 		GamePause.Request(GetTree(), this);
