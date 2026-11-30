@@ -1,8 +1,10 @@
-
 using Godot;
 using System;
 using System.Collections.Generic;
 
+// Puzzle de runas, manejado solo con teclado: WASD o flechas mueven el cursor, E elige, Q vuelve o cierra,
+// Retroceso vacía el espacio. Se elige un espacio con E y el cursor salta a las runas; al elegir una runa
+// con E queda puesta y el cursor vuelve a los espacios. El jugador decide el orden en que los llena.
 public partial class RunePuzzle : CanvasLayer
 {
 	[Signal]
@@ -16,13 +18,33 @@ public partial class RunePuzzle : CanvasLayer
 	[Export]
 	public string[] CorrectSequence = new string[3];
 
+	// Modo runas del piso (Level2): RuneDoor asigna, antes de agregar el puzzle a la escena, las runas disponibles
+	// y el color del borde de cada espacio. Sin esto se usan las runas y bordes de la escena (Level3).
+	public string[] FloorRuneIds;
+	public Color[] SlotColors;
+
+	private enum Area { Slots, Runes, Buttons }
+
+	private readonly Panel[] _slotPanels = new Panel[3];
 	private readonly TextureRect[] _slots = new TextureRect[3];
 	private readonly string[] _selectedRunes = new string[3];
 	private readonly Dictionary<string, Texture2D> _textures = new();
+	private readonly List<List<(string Id, TextureRect Rect)>> _runeRows = new();
 
 	private Button _activateButton;
 	private Button _exitButton;
 	private Label _instructionLabel;
+	private Label _hintLabel;
+
+	private Area _area = Area.Slots;
+	private int _slotCursor;      // espacio marcado
+	private int _pendingSlot = -1; // espacio que espera una runa (mientras el cursor está en las runas)
+	private int _runeRow;
+	private int _runeCol;
+	private int _buttonCursor;    // 0 = activar, 1 = salir
+
+	private Panel _cursorFrame;
+	private Panel _pendingFrame;
 
 	private bool _solved = false;
 
@@ -33,28 +55,40 @@ public partial class RunePuzzle : CanvasLayer
 		ProcessMode = ProcessModeEnum.Always;
 
 		var slotsContainer = GetNode<HBoxContainer>(
-            "PuzzlePanel/ContentMargin/MainVBox/RuneSlots"
+			"PuzzlePanel/ContentMargin/MainVBox/RuneSlots"
 		);
 
 		_activateButton = GetNode<Button>(
-            "PuzzlePanel/ContentMargin/MainVBox/ActionButtons/ActivateButton"
+			"PuzzlePanel/ContentMargin/MainVBox/ActionButtons/ActivateButton"
 		);
 
 		_exitButton = GetNode<Button>(
-            "PuzzlePanel/ContentMargin/MainVBox/ActionButtons/ExitButton"
+			"PuzzlePanel/ContentMargin/MainVBox/ActionButtons/ExitButton"
 		);
 
 		_instructionLabel = GetNode<Label>(
-            "PuzzlePanel/ContentMargin/MainVBox/InstructionLabel"
+			"PuzzlePanel/ContentMargin/MainVBox/InstructionLabel"
 		);
+
+		_hintLabel = GetNode<Label>(
+			"PuzzlePanel/ContentMargin/MainVBox/HintLabel"
+		);
+
+		_instructionLabel.Text = "Elige un espacio con E.";
+		_hintLabel.Text = "WASD o flechas: mover    E: elegir    Q: volver    Retroceso: vaciar";
+
+		GetNode<Control>("DarkBackground").MouseFilter = Control.MouseFilterEnum.Ignore;
+		foreach (Button button in new[] { _activateButton, _exitButton })
+		{
+			button.MouseFilter = Control.MouseFilterEnum.Ignore;
+			button.FocusMode = Control.FocusModeEnum.None;
+		}
 
 		for (int i = 0; i < 3; i++)
 		{
-			int index = i;
-
-			Panel panel = slotsContainer.GetNode<Panel>(
-				$"Slot{i + 1}"
-			);
+			Panel panel = slotsContainer.GetNode<Panel>($"Slot{i + 1}");
+			_slotPanels[i] = panel;
+			panel.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 			var icon = new TextureRect
 			{
@@ -64,34 +98,67 @@ public partial class RunePuzzle : CanvasLayer
 			};
 
 			panel.AddChild(icon);
-			icon.SetAnchorsAndOffsetsPreset(
-				Control.LayoutPreset.FullRect
-			);
-
+			icon.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 			_slots[i] = icon;
 
-			panel.MouseFilter = Control.MouseFilterEnum.Stop;
-
-			panel.SetDragForwarding(
-				Callable.From<Vector2, Variant>(
-					position => SlotDragData(index, position)
-				),
-				Callable.From<Vector2, Variant, bool>(
-					(position, data) => CanDropOnSlot(data)
-				),
-				Callable.From<Vector2, Variant>(
-					(position, data) => DropOnSlot(index, data)
-				)
-			);
+			if (SlotColors != null)
+				ColorSlotBorder(panel, SlotColors[i]);
 		}
+
+		if (FloorRuneIds != null)
+			BuildFloorRunes();
 
 		RegisterRunes("AvailableRunes");
 		RegisterRunes("AvailableRunes2");
 
+		_cursorFrame = MakeFrame(new Color(0.95f, 0.82f, 0.54f), 4);
+		_pendingFrame = MakeFrame(new Color(0.6f, 0.5f, 0.3f), 3);
+
 		_activateButton.Pressed += CheckSequence;
 		_exitButton.Pressed += ClosePuzzle;
+		VisibilityChanged += OnVisibilityChanged;
 
 		UpdateSlots();
+		RefreshCursor();
+	}
+
+	// Borde del espacio del color que le tocó: el mismo con el que brilla su runa en el piso
+	private static void ColorSlotBorder(Panel panel, Color color)
+	{
+		var box = (StyleBoxFlat)panel.GetThemeStylebox("panel").Duplicate();
+		box.BorderColor = color;
+		box.SetBorderWidthAll(5);
+		panel.AddThemeStyleboxOverride("panel", box);
+	}
+
+	// Reemplaza las runas de la escena por las del piso (una sola fila, silueta clara)
+	private void BuildFloorRunes()
+	{
+		var row1 = GetNode<HBoxContainer>("PuzzlePanel/ContentMargin/MainVBox/AvailableRunes");
+		var row2 = GetNode<HBoxContainer>("PuzzlePanel/ContentMargin/MainVBox/AvailableRunes2");
+
+		foreach (HBoxContainer row in new[] { row1, row2 })
+			foreach (Node child in row.GetChildren())
+			{
+				row.RemoveChild(child);
+				child.QueueFree();
+			}
+
+		row1.AddThemeConstantOverride("separation", 10);
+		row2.Visible = false;
+
+		foreach (string id in FloorRuneIds)
+		{
+			row1.AddChild(new TextureRect
+			{
+				Name = id,
+				Texture = GD.Load<Texture2D>($"res://assets/art/runes/floor/rune_{id}_mask.png"),
+				CustomMinimumSize = new Vector2(44, 44),
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+				Modulate = new Color(0.9f, 0.85f, 0.95f)
+			});
+		}
 	}
 
 	private void RegisterRunes(string containerName)
@@ -100,96 +167,193 @@ public partial class RunePuzzle : CanvasLayer
 			$"PuzzlePanel/ContentMargin/MainVBox/{containerName}"
 		);
 
+		var row = new List<(string, TextureRect)>();
+
 		foreach (Node child in container.GetChildren())
 		{
-			if (child is not TextureRect rune)
+			if (child is not TextureRect rune || rune.Texture == null)
 				continue;
 
 			string id = rune.Name.ToString().ToLowerInvariant();
-
-			if (rune.Texture == null)
-				continue;
-
 			_textures[id] = rune.Texture;
+			rune.MouseFilter = Control.MouseFilterEnum.Ignore;
+			row.Add((id, rune));
+		}
 
-			rune.MouseFilter = Control.MouseFilterEnum.Stop;
+		if (row.Count > 0)
+			_runeRows.Add(row);
+	}
 
-			rune.SetDragForwarding(
-				Callable.From<Vector2, Variant>(
-					position => StartRuneDrag(id, rune)
-				),
-				Callable.From<Vector2, Variant, bool>(
-					(position, data) => false
-				),
-				Callable.From<Vector2, Variant>(
-					(position, data) => { }
-				)
-			);
+	// ==========================================
+	// TECLADO
+	// ==========================================
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		// Con otro panel con foco encima (ej. la confirmación de ESC) el puzzle no responde
+		if (!Visible || _solved || GetViewport().GuiGetFocusOwner() != null)
+			return;
+
+		if (@event is not InputEventKey { Pressed: true } key)
+			return;
+
+		if (@event.IsActionPressed("ui_left", true)) Move(-1, 0);
+		else if (@event.IsActionPressed("ui_right", true)) Move(1, 0);
+		else if (@event.IsActionPressed("ui_up", true)) Move(0, -1);
+		else if (@event.IsActionPressed("ui_down", true)) Move(0, 1);
+		else if (key.Echo) return;
+		else if (@event.IsActionPressed("interact")) Choose();
+		else if (key.Keycode == Key.Q) Back();
+		else if (key.Keycode == Key.Backspace && _area == Area.Slots) ClearSlot(_slotCursor);
+		else return;
+
+		GetViewport().SetInputAsHandled();
+		RefreshCursor();
+	}
+
+	// Mueve el cursor según el área en la que está
+	private void Move(int dx, int dy)
+	{
+		switch (_area)
+		{
+			case Area.Slots:
+				if (dy > 0) { _area = Area.Buttons; _buttonCursor = _activateButton.Disabled ? 1 : 0; }
+				else _slotCursor = Wrap(_slotCursor + dx, 3);
+				break;
+
+			case Area.Runes:
+				if (dy != 0)
+				{
+					_runeRow = Math.Clamp(_runeRow + dy, 0, _runeRows.Count - 1);
+					_runeCol = Math.Min(_runeCol, _runeRows[_runeRow].Count - 1);
+				}
+				else _runeCol = Wrap(_runeCol + dx, _runeRows[_runeRow].Count);
+				break;
+
+			case Area.Buttons:
+				if (dy < 0) _area = Area.Slots;
+				else if (dx != 0) _buttonCursor = _activateButton.Disabled ? 1 : Wrap(_buttonCursor + dx, 2);
+				break;
 		}
 	}
 
-	private Variant StartRuneDrag(string id, TextureRect rune)
-	{
-		if (_solved)
-			return default;
+	private static int Wrap(int value, int count) => (value % count + count) % count;
 
-		var preview = new TextureRect
+	// E: elegir espacio -> elegir runa -> volver a los espacios (o pulsar el botón marcado)
+	private void Choose()
+	{
+		switch (_area)
 		{
-			Texture = rune.Texture,
-			CustomMinimumSize = new Vector2(64, 64),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
-		};
+			case Area.Slots:
+				_pendingSlot = _slotCursor;
+				_area = Area.Runes;
+				break;
 
-		rune.SetDragPreview(preview);
+			case Area.Runes:
+				_selectedRunes[_pendingSlot] = _runeRows[_runeRow][_runeCol].Id;
+				_slotCursor = NextEmptySlot(_pendingSlot);
+				_pendingSlot = -1;
+				_area = Area.Slots;
+				_instructionLabel.Text = "Elige un espacio con E.";
+				UpdateSlots();
+				break;
 
-		return Variant.From(id);
+			case Area.Buttons:
+				if (_buttonCursor == 0) CheckSequence();
+				else ClosePuzzle();
+				break;
+		}
 	}
 
-	private Variant SlotDragData(int index, Vector2 position)
+	// Después de poner una runa el cursor pasa al siguiente espacio vacío (o se queda si ya están todos)
+	private int NextEmptySlot(int from)
 	{
-		if (_solved || string.IsNullOrEmpty(_selectedRunes[index]))
-			return default;
-
-		string id = _selectedRunes[index];
-
-		var preview = new TextureRect
+		for (int step = 1; step <= 3; step++)
 		{
-			Texture = _textures[id],
-			CustomMinimumSize = new Vector2(64, 64),
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
-		};
+			int slot = (from + step) % 3;
+			if (string.IsNullOrEmpty(_selectedRunes[slot])) return slot;
+		}
 
-		_slots[index].GetParent<Control>().SetDragPreview(preview);
-
-		return Variant.From(id);
+		return from;
 	}
 
-	private bool CanDropOnSlot(Variant data)
+	// Q: de las runas vuelve a los espacios; desde los espacios o los botones cierra el puzzle
+	private void Back()
 	{
-		if (_solved || data.VariantType != Variant.Type.String)
-			return false;
-
-		return _textures.ContainsKey(data.AsString());
-	}
-
-	private void DropOnSlot(int index, Variant data)
-	{
-		if (!CanDropOnSlot(data))
+		if (_area == Area.Runes)
+		{
+			_slotCursor = _pendingSlot;
+			_pendingSlot = -1;
+			_area = Area.Slots;
 			return;
+		}
 
-		string id = data.AsString();
+		ClosePuzzle();
+	}
 
-		// Permitimos repetir una runa en varios espacios.
-		// Ejemplo: ray, ray, ray.
-		_selectedRunes[index] = id;
-
-		_instructionLabel.Text =
-			"Arrastra las runas a los espacios vacíos en el orden correcto.";
-
+	private void ClearSlot(int index)
+	{
+		_selectedRunes[index] = null;
 		UpdateSlots();
 	}
+
+	// Al abrir el puzzle el cursor vuelve a los espacios (lo puesto se conserva)
+	private void OnVisibilityChanged()
+	{
+		if (!Visible) return;
+
+		_area = Area.Slots;
+		_pendingSlot = -1;
+		_instructionLabel.Text = "Elige un espacio con E.";
+		RefreshCursor();
+	}
+
+	// ==========================================
+	// CURSOR VISIBLE
+	// ==========================================
+
+	private static Panel MakeFrame(Color color, int width)
+	{
+		var box = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = color };
+		box.SetBorderWidthAll(width);
+		box.SetCornerRadiusAll(4);
+
+		var frame = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore };
+		frame.AddThemeStyleboxOverride("panel", box);
+		return frame;
+	}
+
+	// Pone el marco sobre un control (o lo esconde si es null)
+	private static void Attach(Panel frame, Control target)
+	{
+		frame.GetParent()?.RemoveChild(frame);
+		if (target == null) return;
+
+		target.AddChild(frame);
+		frame.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		frame.OffsetLeft = frame.OffsetTop = -4;
+		frame.OffsetRight = frame.OffsetBottom = 4;
+	}
+
+	private void RefreshCursor()
+	{
+		Control target = _area switch
+		{
+			Area.Slots => _slotPanels[_slotCursor],
+			Area.Runes => _runeRows[_runeRow][_runeCol].Rect,
+			_ => _buttonCursor == 0 ? _activateButton : _exitButton
+		};
+
+		Attach(_cursorFrame, target);
+		Attach(_pendingFrame, _area == Area.Runes ? _slotPanels[_pendingSlot] : null);
+
+		if (_area == Area.Runes)
+			_instructionLabel.Text = "Elige la runa que va en ese espacio.";
+	}
+
+	// ==========================================
+	// COMBINACIÓN
+	// ==========================================
 
 	private void UpdateSlots()
 	{
@@ -214,7 +378,7 @@ public partial class RunePuzzle : CanvasLayer
 		if (CorrectSequence == null || CorrectSequence.Length != 3)
 		{
 			GD.PushError(
-                "RunePuzzle: debes configurar exactamente 3 runas ganadoras."
+				"RunePuzzle: debes configurar exactamente 3 runas ganadoras."
 			);
 
 			_instructionLabel.Text =
@@ -232,7 +396,7 @@ public partial class RunePuzzle : CanvasLayer
 			{
 				GD.PushError(
 					$"RunePuzzle: la runa ganadora '{CorrectSequence[i]}' " +
-                    "no existe entre las runas disponibles."
+					"no existe entre las runas disponibles."
 				);
 
 				_instructionLabel.Text =
@@ -272,7 +436,7 @@ public partial class RunePuzzle : CanvasLayer
 
 		UpdateSlots();
 
-		// Notificar al objeto que abrió el puzle:
+		// Notificar al objeto que abrió el puzzle:
 		// RuneDoor desbloquea la puerta.
 		// Crystal enciende su luz.
 		EmitSignal(SignalName.PuzzleSolved);

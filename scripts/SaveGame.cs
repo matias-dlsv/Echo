@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-// Guardado de partida (Autoload): escena, posición del último checkpoint, llaves recogidas, antorchas encendidas y mapa explorado.
+// Guardado de partida (Autoload): escena, posición del último checkpoint, llaves recogidas, antorchas encendidas, mapa explorado y combinación de runas.
 // Se guarda al tocar un checkpoint, al encender una antorcha y al entrar a un nivel. Lo hecho después no se guarda.
 public partial class SaveGame : Node
 {
@@ -11,6 +11,11 @@ public partial class SaveGame : Node
 	private readonly List<string> _collectedKeys = new();  // llaves recogidas en el nivel actual (ruta del nodo)
 	private readonly List<string> _litTorches = new();     // antorchas encendidas en el nivel actual (ruta del nodo)
 	private bool _restoring;  // true entre "Continuar" y que la escena termine de cargar
+
+	// Combinación de runas del nivel actual (la elige RuneDoor al azar): ids y colores de la paleta, en orden
+	private string _runeScene = "";
+	private string[] _runeIds = System.Array.Empty<string>();
+	private int[] _runeColors = System.Array.Empty<int>();
 
 	public bool HasSave => FileAccess.FileExists(SavePath);
 
@@ -22,6 +27,7 @@ public partial class SaveGame : Node
 	// "Nueva partida": olvida la partida anterior
 	public void Delete()
 	{
+		_runeScene = "";
 		if (HasSave) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(SavePath));
 	}
 
@@ -30,6 +36,11 @@ public partial class SaveGame : Node
 	{
 		var file = new ConfigFile();
 		if (file.Load(SavePath) != Error.Ok) return;
+
+		// La combinación de runas se carga antes que la escena: RuneDoor la lee al iniciarse
+		_runeScene = (string)file.GetValue(Section, "runes_scene", "");
+		_runeIds = (string[])file.GetValue(Section, "runes_ids", System.Array.Empty<string>());
+		_runeColors = (int[])file.GetValue(Section, "runes_colors", System.Array.Empty<int>());
 
 		_restoring = true;
 		ScreenFade.Of(this).ChangeScene((string)file.GetValue(Section, "scene"));
@@ -54,6 +65,23 @@ public partial class SaveGame : Node
 	}
 
 
+	// RuneDoor: la combinación de este nivel, si ya existe (se mantiene al morir y al continuar)
+	public bool TryGetRuneCombo(out string[] ids, out int[] colors)
+	{
+		bool found = _runeScene == GetTree().CurrentScene.SceneFilePath && _runeIds.Length == 3;
+		ids = _runeIds;
+		colors = _runeColors;
+		return found;
+	}
+
+	// RuneDoor: guarda la combinación nueva; va al archivo en el próximo guardado
+	public void SetRuneCombo(string[] ids, int[] colors)
+	{
+		_runeScene = GetTree().CurrentScene.SceneFilePath;
+		_runeIds = ids;
+		_runeColors = colors;
+	}
+
 	// Lo llaman Torch y Checkpoint
 	public void SaveCheckpoint(Vector2 position)
 	{
@@ -62,6 +90,12 @@ public partial class SaveGame : Node
 		file.SetValue(Section, "position", position);
 		file.SetValue(Section, "keys", _collectedKeys.ToArray());
 		file.SetValue(Section, "torches", _litTorches.ToArray());
+		if (_runeScene == GetTree().CurrentScene.SceneFilePath)
+		{
+			file.SetValue(Section, "runes_scene", _runeScene);
+			file.SetValue(Section, "runes_ids", _runeIds);
+			file.SetValue(Section, "runes_colors", _runeColors);
+		}
 		if (GetTree().GetFirstNodeInGroup("exploration_map") is ExplorationMap map)
 		{
 			file.SetValue(Section, "explored", map.GetExplored());
