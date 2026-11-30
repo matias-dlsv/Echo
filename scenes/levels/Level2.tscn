@@ -12,31 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://cfnh24ow705cm" path="res://scenes/objects/RunePuzzle.tscn" id="9_r6iqq"]
 [ext_resource type="Script" uid="uid://cs3ts5byaqa0c" path="res://scripts/LevelController.cs" id="13_cmtua"]
 [ext_resource type="PackedScene" uid="uid://dybtnbya1x8tb" path="res://scenes/objects/RuneTile.tscn" id="14_nx5n0"]
-[ext_resource type="Texture2D" uid="uid://ff3m2dkdjopu" path="res://assets/art/runes/rune_nature_carved.png" id="15_l4tox"]
-[ext_resource type="Texture2D" uid="uid://c7skcc4lc3bbg" path="res://assets/art/runes/rune_nature_glow.png" id="16_ggcsn"]
-[ext_resource type="Texture2D" uid="uid://chk367ue3bgti" path="res://assets/art/runes/rune_chain_carved.png" id="17_f0is0"]
-[ext_resource type="Texture2D" uid="uid://cxgf81pk2ugju" path="res://assets/art/runes/rune_surge_carved.png" id="17_x3sq7"]
-[ext_resource type="Texture2D" uid="uid://2v4dx6sv7a4g" path="res://assets/art/runes/rune_chain_glow.png" id="18_g3rbi"]
-[ext_resource type="Texture2D" uid="uid://1xknfykot5er" path="res://assets/art/runes/rune_thorn_carved.png" id="18_r0a77"]
-[ext_resource type="Texture2D" uid="uid://cynvilsqae1dd" path="res://assets/art/runes/rune_seal_carved.png" id="19_sxpa4"]
-[ext_resource type="Texture2D" uid="uid://bi3pi33cmipb" path="res://assets/art/runes/rune_moon_carved.png" id="20_sp4lc"]
-[ext_resource type="Texture2D" uid="uid://e57x4tbjqtso" path="res://assets/art/runes/rune_lock_carved.png" id="21_5hdjc"]
-[ext_resource type="Texture2D" uid="uid://c4ssbe6qmgfe0" path="res://assets/art/runes/rune_spiral_carved.png" id="22_f0is0"]
-[ext_resource type="Texture2D" uid="uid://sll5v1kj4jtf" path="res://assets/art/runes/rune_key_carved.png" id="23_g3rbi"]
-[ext_resource type="Texture2D" uid="uid://dya52c2sdsqci" path="res://assets/art/runes/rune_ice_carved.png" id="24_tcgf1"]
-[ext_resource type="Texture2D" uid="uid://csp4vtj3n51gg" path="res://assets/art/runes/rune_gate_carved.png" id="25_yb87m"]
-[ext_resource type="Texture2D" uid="uid://56o1fbb7u07" path="res://assets/art/runes/rune_eye_carved.png" id="26_vb3gr"]
-[ext_resource type="Texture2D" uid="uid://co5o2ik75bdqs" path="res://assets/art/runes/rune_veil_carved.png" id="29_tcgf1"]
-[ext_resource type="Texture2D" uid="uid://8qh8khduy0ux" path="res://assets/art/runes/rune_water_carved.png" id="30_yb87m"]
-[ext_resource type="Texture2D" uid="uid://bv7sedebjvyrd" path="res://assets/art/runes/rune_circle_carved.png" id="31_vb3gr"]
-[ext_resource type="Texture2D" uid="uid://dkm50sx0yslnk" path="res://assets/art/runes/rune_earth_carved.png" id="32_6t5cm"]
-[ext_resource type="Texture2D" uid="uid://kahv12ctx3rv" path="res://assets/art/runes/rune_cross_carved.png" id="33_ru06c"]
-[ext_resource type="Texture2D" uid="uid://bs5hpnv8neknt" path="res://assets/art/runes/rune_fire_carved.png" id="34_r6iqq"]
-[ext_resource type="Texture2D" uid="uid://88bewimvvw8m" path="res://assets/art/runes/rune_lightning_carved.png" id="35_ye2kf"]
-[ext_resource type="Texture2D" uid="uid://bat8h2pq5x4o3" path="res://assets/art/runes/rune_aegis_carved.png" id="36_lll3q"]
-[ext_resource type="Texture2D" uid="uid://5qph2jqq6es6" path="res://assets/art/runes/rune_air_carved.png" id="37_gdlqi"]
-[ext_resource type="Texture2D" uid="uid://cas3mmmgh2oh" path="res://assets/art/runes/rune_star_carved.png" id="38_txiyo"]
-[ext_resource type="Texture2D" uid="uid://bgrm8837p7a4p" path="res://assets/art/runes/rune_binding_carved.png" id="39_l4nsa"]
 [ext_resource type="PackedScene" uid="uid://dv07jdqsi444n" path="res://scenes/objects/SpikeTrap.tscn" id="42_ye2kf"]
 [ext_resource type="Script" uid="uid://c3dvk2sf2csit" path="res://scripts/ExplorationMap.cs" id="46_lbqyf"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Chest.tscn" id="chest_scene"]
@@ -48,6 +23,30 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/Torch.tscn" id="torch_scene"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Jar.tscn" id="jar_scene"]
 [ext_resource type="PackedScene" path="res://scenes/objects/SpikeBarrier.tscn" id="barrier_scene"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_chain.png" id="fr_chain"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_chain_mask.png" id="fm_chain"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_earth.png" id="fr_earth"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_earth_mask.png" id="fm_earth"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_eye.png" id="fr_eye"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_eye_mask.png" id="fm_eye"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_fire.png" id="fr_fire"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_fire_mask.png" id="fm_fire"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_ice.png" id="fr_ice"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_ice_mask.png" id="fm_ice"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_key.png" id="fr_key"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_key_mask.png" id="fm_key"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_lightning.png" id="fr_lightning"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_lightning_mask.png" id="fm_lightning"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_moon.png" id="fr_moon"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_moon_mask.png" id="fm_moon"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_nature.png" id="fr_nature"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_nature_mask.png" id="fm_nature"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_star.png" id="fr_star"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_star_mask.png" id="fm_star"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_veil.png" id="fr_veil"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_veil_mask.png" id="fm_veil"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_water.png" id="fr_water"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_water_mask.png" id="fm_water"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_272bh"]
 texture = ExtResource("2_epjhv")
@@ -62,7 +61,7 @@ texture = ExtResource("2_epjhv")
 2:2/0 = 0
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_lquwl"]
-polygon = PackedVector2Array(-8, 8, -8, -8, 9, -8, 1.5, -8, 1.2284594, 8)
+polygon = PackedVector2Array(-8, 8, -8, -8, 1.5, -8, 1.2284594, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_7mycd"]
 polygon = PackedVector2Array(-8, 8, -8, -8, 1.174676, -8, 1.2284594, 8)
@@ -584,7 +583,7 @@ tile_set = SubResource("TileSet_bjlfa")
 
 [node name="decoracion" type="TileMapLayer" parent="." unique_id=1407035745]
 scale = Vector2(5, 5)
-tile_map_data = PackedByteArray("AAAJAAQAAAAHAAcAAAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAAFAAAAAAACAAkAAAAJAAAAAAACAAkAAAABAAAAAAAFAAYAABAMAAAAAAAFAAYAAAAcAAMAAAAHAAcAAAAcAAEAAAACAAkAAAAYAAEAAAACAAkAAAAHAAMAAAAEAAYAAAALAAcAAAAEAAYAAAAGAPn/AAAEAAYAAAAMAPT/AAAEAAYAABAVAPr/AAAEAAYAABASAP3/AAAEAAYAABAJAAkAAAAEAAYAAAAdAO7/AAAEAAYAAAAbABAAAAAEAAYAAAAaAA0AAAAEAAYAAAAfAAwAAAAEAAYAAAAgAA8AAAAEAAYAAAARAAkAAAAEAAYAAAAGAA0AAAAEAAYAAAABAAwAAAAEAAYAAAAEAAoAAAAEAAYAAAAhAPH/AAAJAAQAAAAkAPH/AAAJAAQAAAAhAO//AAABAAkAAAAkAO7/AAABAAkAABAjAOv/AAACAAkAAAAkAOz/AAAHAAcAAAAZAO7/AAAIAAYAAAAVAPL/AAAIAAYAAAABAPD/AAAIAAYAAAADAO//AAAAAAkAAAACAPD/AAAHAAcAAAABAPb/AAAHAAcAAAABAPT/AAABAAkAAAABAPv/AAABAAkAAAABAPz/AAAIAAYAAAAJAPD/AAAIAAYAAAAMAO//AAAFAAYAAAAkAAoAAAAFAAYAAAAaAAoAAAAFAAYAABABAO//AAAFAAYAABAVAO//AAAFAAYAABAZAO3/AAAFAAYAABAdAOv/AAAFAAYAABAVAAcAAAAFAAYAAAAMAPz/AAAHAAcAAAA=")
+tile_map_data = PackedByteArray("AAAJAAQAAAAHAAcAAAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAAFAAAAAAACAAkAAAAJAAAAAAACAAkAAAABAAAAAAAFAAYAABAMAAAAAAAFAAYAAAAcAAMAAAAHAAcAAAAcAAEAAAACAAkAAAAYAAEAAAACAAkAAAAHAAMAAAAEAAYAAAALAAcAAAAEAAYAAAAGAPn/AAAEAAYAAAAMAPT/AAAEAAYAABAVAPr/AAAEAAYAABAJAAkAAAAEAAYAAAAdAO7/AAAEAAYAAAAbABAAAAAEAAYAAAAaAA0AAAAEAAYAAAAfAAwAAAAEAAYAAAAgAA8AAAAEAAYAAAARAAkAAAAEAAYAAAAGAA0AAAAEAAYAAAABAAwAAAAEAAYAAAAEAAoAAAAEAAYAAAAhAPH/AAAJAAQAAAAkAPH/AAAJAAQAAAAhAO//AAABAAkAAAAkAO7/AAABAAkAABAjAOv/AAACAAkAAAAkAOz/AAAHAAcAAAAZAO7/AAAIAAYAAAAVAPL/AAAIAAYAAAABAPD/AAAIAAYAAAADAO//AAAAAAkAAAACAPD/AAAHAAcAAAABAPb/AAAHAAcAAAABAPT/AAABAAkAAAABAPv/AAABAAkAAAABAPz/AAAIAAYAAAAJAPD/AAAIAAYAAAAMAO//AAAFAAYAAAAkAAoAAAAFAAYAAAAaAAoAAAAFAAYAABABAO//AAAFAAYAABAVAO//AAAFAAYAABAZAO3/AAAFAAYAABAdAOv/AAAFAAYAABAVAAcAAAAFAAYAAAAMAPz/AAAHAAcAAAA=")
 tile_set = SubResource("TileSet_maugy")
 occlusion_enabled = false
 
@@ -599,7 +598,7 @@ occlusion_enabled = false
 [node name="terreno2" type="TileMapLayer" parent="." unique_id=149376175]
 z_index = -1
 scale = Vector2(5, 5)
-tile_map_data = PackedByteArray("AAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAANAAIAAAAGAAYAAFANAAMAAAAHAAYAAFAZAAAAAAAHAAYAADAaAAAAAAAGAAYAADANAPH/AAAGAAYAAFANAPL/AAAHAAYAAFAGAAsAAAACAAUAADAFAAoAAAABAAUAAGAFAAsAAAAAAAUAAGAIAAsAAAADAAUAAFAIAAoAAAACAAUAAFAFAAkAAAACAAUAAGAFAAgAAAADAAUAAGAIAAkAAAABAAUAAFAIAAgAAAAAAAUAAFAGAAgAAAACAAQAAAAHAAgAAAADAAQAAAAGAAkAAAAIAAcAAAAHAAkAAAAIAAcAAAAGAAoAAAAIAAcAAAAHAAoAAAAIAAcAAAAHAAsAAAACAAUAADAhAPL/AAAEAAUAAFAhAPP/AAAAAAMAAAAkAPL/AAAFAAUAAGAkAPP/AAAFAAMAAAAiAPP/AAAJAAcAAAAjAPP/AAAJAAcAAAAVAAoAAAAHAAYAAAAUAAoAAAAGAAYAAAAiAPL/AAAHAAEAAAAjAPL/AAAIAAEAAAD9/wAAAAAGAAYAAAD+/wAAAAAHAAYAAAAUAPj/AAAGAAYAAAAVAPj/AAAHAAYAAAAOAAMAAAAGAAYAAGAOAAIAAAAHAAYAAGAZAAEAAAAGAAYAAAAaAAEAAAAHAAYAAAD9////AAAHAAYAADD+////AAAGAAYAADAOAPL/AAAGAAYAAGAOAPH/AAAHAAYAAGAjAPH/AAAGAAMAADAiAPH/AAAHAAMAADA=")
+tile_map_data = PackedByteArray("AAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAANAAIAAAAGAAYAAFANAAMAAAAHAAYAAFAZAAAAAAAHAAYAADAaAAAAAAAGAAYAADANAPH/AAAGAAYAAFANAPL/AAAHAAYAAFAGAAsAAAACAAUAADAFAAoAAAABAAUAAGAFAAsAAAAAAAUAAGAIAAsAAAADAAUAAFAIAAoAAAACAAUAAFAFAAkAAAACAAUAAGAFAAgAAAADAAUAAGAIAAkAAAABAAUAAFAIAAgAAAAAAAUAAFAGAAgAAAACAAQAAAAHAAgAAAADAAQAAAAGAAkAAAAIAAcAAAAHAAkAAAAIAAcAAAAGAAoAAAAIAAcAAAAHAAoAAAAIAAcAAAAHAAsAAAACAAUAADAhAPL/AAAEAAUAAFAhAPP/AAAAAAMAAAAkAPL/AAAFAAUAAGAkAPP/AAAFAAMAAAAiAPP/AAAJAAcAAAAjAPP/AAAJAAcAAAAVAAoAAAAHAAYAAAAUAAoAAAAGAAYAAAAiAPL/AAAHAAEAAAAjAPL/AAAIAAEAAAD9/wAAAAAGAAYAAAD+/wAAAAAHAAYAAAAUAPj/AAAGAAYAAAAVAPj/AAAHAAYAAAAOAAMAAAAGAAYAAGAOAAIAAAAHAAYAAGAZAAEAAAAGAAYAAAAaAAEAAAAHAAYAAAD9////AAAHAAYAADD+////AAAGAAYAADAOAPL/AAAGAAYAAGAOAPH/AAAHAAYAAGAjAPH/AAAGAAMAADAiAPH/AAAHAAMAADAUAAkAAAAHAAYAADAVAAkAAAAGAAYAADAUAPf/AAAHAAYAADAVAPf/AAAGAAYAADA=")
 tile_set = SubResource("TileSet_maugy")
 
 [node name="Door" parent="." unique_id=103686606 node_paths=PackedStringArray("Destination") instance=ExtResource("5_cmtua")]
@@ -633,7 +632,7 @@ position = Vector2(-160, -99)
 position = Vector2(-163, 108)
 
 [node name="Arrival3" type="Marker2D" parent="." unique_id=1847974236]
-position = Vector2(1145, -1116)
+position = Vector2(1219, -1116)
 rotation = 1.5855818
 
 [node name="Arrival6" type="Marker2D" parent="." unique_id=331550933]
@@ -641,7 +640,7 @@ position = Vector2(1008, 247.99998)
 rotation = 1.6146477
 
 [node name="Arrival5" type="Marker2D" parent="." unique_id=1932802076]
-position = Vector2(1683, 783)
+position = Vector2(1683, 699)
 
 [node name="Torch1" parent="." unique_id=1068473730 instance=ExtResource("torch_scene")]
 position = Vector2(920, 760)
@@ -690,13 +689,13 @@ LockedSound = null
 position = Vector2(-6, 164)
 
 [node name="Door11" parent="." unique_id=1448037733 node_paths=PackedStringArray("Destination") instance=ExtResource("5_cmtua")]
-position = Vector2(1682, -629)
+position = Vector2(1682, -706)
 Destination = NodePath("Marker2D")
 OpenSound = null
 LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door11" unique_id=600321905]
-position = Vector2(-2, 111)
+position = Vector2(-2, 188)
 
 [node name="Door5" parent="." unique_id=281352025 node_paths=PackedStringArray("Destination") instance=ExtResource("5_cmtua")]
 position = Vector2(1060, 242)
@@ -745,10 +744,10 @@ position = Vector2(1683, -580)
 script = ExtResource("8_ru06c")
 Destination = NodePath("Marker2D")
 PuzzleScene = ExtResource("9_r6iqq")
-CorrectSequence = PackedStringArray("eye", "chain", "nature")
+RandomFromFloor = true
 
 [node name="Marker2D" type="Marker2D" parent="Door10" unique_id=1463980946]
-position = Vector2(0, -83)
+position = Vector2(0, -161)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1847125468]
 
@@ -763,258 +762,77 @@ Body = "Reúne todas las llaves para avanzar al siguiente nivel."
 [node name="LevelController" type="Node" parent="." unique_id=738670598]
 script = ExtResource("13_cmtua")
 
-[node name="RuneTile" parent="." unique_id=1654943674 instance=ExtResource("14_nx5n0")]
-position = Vector2(1744, -24)
-CarvedTexture = ExtResource("15_l4tox")
-GlowTexture = ExtResource("16_ggcsn")
+[node name="FloorRune_nature" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1910, -230)
+RuneId = "nature"
+CarvedTexture = ExtResource("fr_nature")
+GlowMask = ExtResource("fm_nature")
 
-[node name="RuneTile2" parent="." unique_id=366750789 instance=ExtResource("14_nx5n0")]
-position = Vector2(1264, -464)
-CarvedTexture = ExtResource("17_f0is0")
-GlowTexture = ExtResource("18_g3rbi")
+[node name="FloorRune_moon" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(2110, -50)
+RuneId = "moon"
+CarvedTexture = ExtResource("fr_moon")
+GlowMask = ExtResource("fm_moon")
 
-[node name="RuneTile3" parent="." unique_id=1506247891 instance=ExtResource("14_nx5n0")]
-position = Vector2(1232, -152)
+[node name="FloorRune_eye" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(2110, -280)
+RuneId = "eye"
+CarvedTexture = ExtResource("fr_eye")
+GlowMask = ExtResource("fm_eye")
 
-[node name="RuneSurgeCarved" type="Sprite2D" parent="." unique_id=1634685882]
-position = Vector2(1712, -24)
-texture = ExtResource("17_x3sq7")
+[node name="FloorRune_water" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1570, -120)
+RuneId = "water"
+CarvedTexture = ExtResource("fr_water")
+GlowMask = ExtResource("fm_water")
 
-[node name="RuneThornCarved" type="Sprite2D" parent="." unique_id=1012686349]
-position = Vector2(1680, -24)
-texture = ExtResource("18_r0a77")
+[node name="FloorRune_lightning" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1240, -520)
+RuneId = "lightning"
+CarvedTexture = ExtResource("fr_lightning")
+GlowMask = ExtResource("fm_lightning")
 
-[node name="RuneSealCarved" type="Sprite2D" parent="." unique_id=333109470]
-position = Vector2(1584, -144)
-texture = ExtResource("19_sxpa4")
+[node name="FloorRune_star" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1240, -50)
+RuneId = "star"
+CarvedTexture = ExtResource("fr_star")
+GlowMask = ExtResource("fm_star")
 
-[node name="RuneMoonCarved" type="Sprite2D" parent="." unique_id=1177821864]
-position = Vector2(1552, -144)
-texture = ExtResource("20_sp4lc")
+[node name="FloorRune_chain" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1570, -450)
+RuneId = "chain"
+CarvedTexture = ExtResource("fr_chain")
+GlowMask = ExtResource("fm_chain")
 
-[node name="RuneLockCarved" type="Sprite2D" parent="." unique_id=1021006741]
-position = Vector2(1520, -144)
-texture = ExtResource("21_5hdjc")
+[node name="FloorRune_key" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1280, -290)
+RuneId = "key"
+CarvedTexture = ExtResource("fr_key")
+GlowMask = ExtResource("fm_key")
 
-[node name="RuneSpiralCarved" type="Sprite2D" parent="." unique_id=1033360195]
-position = Vector2(1456, -24)
-texture = ExtResource("22_f0is0")
+[node name="FloorRune_earth" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1710, -290)
+RuneId = "earth"
+CarvedTexture = ExtResource("fr_earth")
+GlowMask = ExtResource("fm_earth")
 
-[node name="RuneNatureCarved" type="Sprite2D" parent="." unique_id=57626686]
-position = Vector2(1424, -24)
-texture = ExtResource("15_l4tox")
+[node name="FloorRune_veil" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1400, -460)
+RuneId = "veil"
+CarvedTexture = ExtResource("fr_veil")
+GlowMask = ExtResource("fm_veil")
 
-[node name="RuneKeyCarved" type="Sprite2D" parent="." unique_id=1997379412]
-position = Vector2(1392, -24)
-texture = ExtResource("23_g3rbi")
+[node name="FloorRune_ice" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1400, -130)
+RuneId = "ice"
+CarvedTexture = ExtResource("fr_ice")
+GlowMask = ExtResource("fm_ice")
 
-[node name="RuneIceCarved" type="Sprite2D" parent="." unique_id=291491193]
-position = Vector2(1296, -24)
-texture = ExtResource("24_tcgf1")
-
-[node name="RuneGateCarved" type="Sprite2D" parent="." unique_id=724470447]
-position = Vector2(1264, -24)
-texture = ExtResource("25_yb87m")
-
-[node name="RuneEyeCarved" type="Sprite2D" parent="." unique_id=224445982]
-position = Vector2(1232, -24)
-texture = ExtResource("26_vb3gr")
-
-[node name="RuneGateCarved2" type="Sprite2D" parent="." unique_id=1397412686]
-position = Vector2(1440, -88)
-texture = ExtResource("25_yb87m")
-
-[node name="RuneVeilCarved" type="Sprite2D" parent="." unique_id=997581146]
-position = Vector2(1408, -88)
-texture = ExtResource("29_tcgf1")
-
-[node name="RuneWaterCarved" type="Sprite2D" parent="." unique_id=1574867850]
-position = Vector2(1376, -88)
-texture = ExtResource("30_yb87m")
-
-[node name="RuneSurgeCarved2" type="Sprite2D" parent="." unique_id=575764398]
-position = Vector2(1296, -152)
-texture = ExtResource("17_x3sq7")
-
-[node name="RuneCircleCarved" type="Sprite2D" parent="." unique_id=1338487490]
-position = Vector2(1264, -152)
-texture = ExtResource("31_vb3gr")
-
-[node name="RuneEarthCarved" type="Sprite2D" parent="." unique_id=909205362]
-position = Vector2(1528, -64)
-texture = ExtResource("32_6t5cm")
-
-[node name="RuneCrossCarved" type="Sprite2D" parent="." unique_id=736402144]
-position = Vector2(1560, -64)
-texture = ExtResource("33_ru06c")
-
-[node name="RuneEyeCarved2" type="Sprite2D" parent="." unique_id=949644671]
-position = Vector2(1592, -64)
-texture = ExtResource("26_vb3gr")
-
-[node name="RuneFireCarved" type="Sprite2D" parent="." unique_id=2001184339]
-position = Vector2(1680, -120)
-texture = ExtResource("34_r6iqq")
-
-[node name="RuneIceCarved2" type="Sprite2D" parent="." unique_id=1503275844]
-position = Vector2(1712, -120)
-texture = ExtResource("24_tcgf1")
-
-[node name="RuneLightningCarved" type="Sprite2D" parent="." unique_id=217693839]
-position = Vector2(1744, -120)
-texture = ExtResource("35_ye2kf")
-
-[node name="RuneGateCarved3" type="Sprite2D" parent="." unique_id=1476655751]
-position = Vector2(1800, -152)
-texture = ExtResource("25_yb87m")
-
-[node name="RuneAegisCarved" type="Sprite2D" parent="." unique_id=827745766]
-position = Vector2(1832, -152)
-texture = ExtResource("36_lll3q")
-
-[node name="RuneAirCarved" type="Sprite2D" parent="." unique_id=1067869989]
-position = Vector2(1864, -152)
-texture = ExtResource("37_gdlqi")
-
-[node name="RuneSurgeCarved3" type="Sprite2D" parent="." unique_id=71633086]
-position = Vector2(1648, -192)
-texture = ExtResource("17_x3sq7")
-
-[node name="RuneStarCarved" type="Sprite2D" parent="." unique_id=1550180575]
-position = Vector2(1712, -192)
-texture = ExtResource("38_txiyo")
-
-[node name="RuneLockCarved2" type="Sprite2D" parent="." unique_id=324635367]
-position = Vector2(1680, -192)
-texture = ExtResource("21_5hdjc")
-
-[node name="RuneLightningCarved2" type="Sprite2D" parent="." unique_id=426348797]
-position = Vector2(1360, -192)
-texture = ExtResource("35_ye2kf")
-
-[node name="RuneIceCarved3" type="Sprite2D" parent="." unique_id=1925143571]
-position = Vector2(1392, -192)
-texture = ExtResource("24_tcgf1")
-
-[node name="RuneThornCarved2" type="Sprite2D" parent="." unique_id=1388063323]
-position = Vector2(1424, -192)
-texture = ExtResource("18_r0a77")
-
-[node name="RuneSpiralCarved2" type="Sprite2D" parent="." unique_id=1994457395]
-position = Vector2(1232, -256)
-texture = ExtResource("22_f0is0")
-
-[node name="RuneWaterCarved2" type="Sprite2D" parent="." unique_id=1797841549]
-position = Vector2(1264, -256)
-texture = ExtResource("30_yb87m")
-
-[node name="RuneVeilCarved2" type="Sprite2D" parent="." unique_id=812392780]
-position = Vector2(1296, -256)
-texture = ExtResource("29_tcgf1")
-
-[node name="RuneMoonCarved2" type="Sprite2D" parent="." unique_id=1311959101]
-position = Vector2(1448, -280)
-texture = ExtResource("20_sp4lc")
-
-[node name="RuneSpiralCarved3" type="Sprite2D" parent="." unique_id=195355005]
-position = Vector2(1480, -280)
-texture = ExtResource("22_f0is0")
-
-[node name="RuneStarCarved2" type="Sprite2D" parent="." unique_id=1454928642]
-position = Vector2(1512, -280)
-texture = ExtResource("38_txiyo")
-
-[node name="RuneMoonCarved3" type="Sprite2D" parent="." unique_id=1723836745]
-position = Vector2(1704, -280)
-texture = ExtResource("20_sp4lc")
-
-[node name="RuneWaterCarved3" type="Sprite2D" parent="." unique_id=1143150314]
-position = Vector2(1672, -280)
-texture = ExtResource("30_yb87m")
-
-[node name="RuneFireCarved2" type="Sprite2D" parent="." unique_id=412212258]
-position = Vector2(1736, -280)
-texture = ExtResource("34_r6iqq")
-
-[node name="RuneChainCarved" type="Sprite2D" parent="." unique_id=520340732]
-position = Vector2(1560, -368)
-texture = ExtResource("17_f0is0")
-
-[node name="RuneBindingCarved" type="Sprite2D" parent="." unique_id=1553253024]
-position = Vector2(1592, -368)
-texture = ExtResource("39_l4nsa")
-
-[node name="RuneAegisCarved2" type="Sprite2D" parent="." unique_id=403236020]
-position = Vector2(1624, -368)
-texture = ExtResource("36_lll3q")
-
-[node name="RuneNatureCarved2" type="Sprite2D" parent="." unique_id=1330493327]
-position = Vector2(1296, -336)
-texture = ExtResource("15_l4tox")
-
-[node name="RuneEyeCarved3" type="Sprite2D" parent="." unique_id=864998801]
-position = Vector2(1328, -336)
-texture = ExtResource("26_vb3gr")
-
-[node name="RuneEarthCarved2" type="Sprite2D" parent="." unique_id=1907106169]
-position = Vector2(1360, -336)
-texture = ExtResource("32_6t5cm")
-
-[node name="RuneGateCarved4" type="Sprite2D" parent="." unique_id=1085773369]
-position = Vector2(1416, -424)
-texture = ExtResource("25_yb87m")
-
-[node name="RuneFireCarved3" type="Sprite2D" parent="." unique_id=1967221410]
-position = Vector2(1448, -424)
-texture = ExtResource("34_r6iqq")
-
-[node name="RuneKeyCarved2" type="Sprite2D" parent="." unique_id=229891951]
-position = Vector2(1480, -424)
-texture = ExtResource("23_g3rbi")
-
-[node name="RuneFireCarved4" type="Sprite2D" parent="." unique_id=676193999]
-position = Vector2(1232, -464)
-texture = ExtResource("34_r6iqq")
-
-[node name="RuneGateCarved5" type="Sprite2D" parent="." unique_id=9498416]
-position = Vector2(1296, -464)
-texture = ExtResource("25_yb87m")
-
-[node name="RuneEyeCarved4" type="Sprite2D" parent="." unique_id=520097546]
-position = Vector2(1584, -504)
-texture = ExtResource("26_vb3gr")
-
-[node name="RuneMoonCarved4" type="Sprite2D" parent="." unique_id=1914000259]
-position = Vector2(1552, -504)
-texture = ExtResource("20_sp4lc")
-
-[node name="RuneLightningCarved3" type="Sprite2D" parent="." unique_id=987054030]
-position = Vector2(1616, -504)
-texture = ExtResource("35_ye2kf")
-
-[node name="RuneIceCarved4" type="Sprite2D" parent="." unique_id=35714426]
-position = Vector2(1840, -240)
-texture = ExtResource("24_tcgf1")
-
-[node name="RuneLightningCarved4" type="Sprite2D" parent="." unique_id=163340417]
-position = Vector2(1808, -240)
-texture = ExtResource("35_ye2kf")
-
-[node name="RuneWaterCarved4" type="Sprite2D" parent="." unique_id=1179424874]
-position = Vector2(1872, -240)
-texture = ExtResource("30_yb87m")
-
-[node name="RuneSpiralCarved4" type="Sprite2D" parent="." unique_id=911667050]
-position = Vector2(1408, -528)
-texture = ExtResource("22_f0is0")
-
-[node name="RuneThornCarved3" type="Sprite2D" parent="." unique_id=39234036]
-position = Vector2(1376, -528)
-texture = ExtResource("18_r0a77")
-
-[node name="RuneKeyCarved3" type="Sprite2D" parent="." unique_id=880062341]
-position = Vector2(1440, -528)
-texture = ExtResource("23_g3rbi")
+[node name="FloorRune_fire" parent="." instance=ExtResource("14_nx5n0")]
+position = Vector2(1750, -130)
+RuneId = "fire"
+CarvedTexture = ExtResource("fr_fire")
+GlowMask = ExtResource("fm_fire")
 
 [node name="Dog" parent="." instance=ExtResource("4_68ptg")]
 position = Vector2(2367, 1032)
@@ -1201,9 +1019,6 @@ position = Vector2(2345, -1402)
 
 [node name="Cobweb7" parent="." instance=ExtResource("9_ggcsn")]
 position = Vector2(1732, -442)
-
-[node name="Cobweb8" parent="." instance=ExtResource("9_ggcsn")]
-position = Vector2(1498, -197)
 
 [node name="Cobweb9" parent="." instance=ExtResource("9_ggcsn")]
 position = Vector2(2186, 1317)

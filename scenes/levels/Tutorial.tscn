@@ -29,7 +29,7 @@ texture = ExtResource("2_xftar")
 2:2/0 = 0
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_lquwl"]
-polygon = PackedVector2Array(-8, 8, -8, -8, 9, -8, 1.5, -8, 1.2284594, 8)
+polygon = PackedVector2Array(-8, 8, -8, -8, 1.5, -8, 1.2284594, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_7mycd"]
 polygon = PackedVector2Array(-8, 8, -8, -8, 1.174676, -8, 1.2284594, 8)
@@ -569,7 +569,7 @@ occlusion_enabled = false
 [node name="terreno2" type="TileMapLayer" parent="." unique_id=149376175]
 z_index = -1
 scale = Vector2(5, 5)
-tile_map_data = PackedByteArray("AAAHABAAAAAHAAMAAAAGABAAAAAGAAMAAAANAAIAAAAHAAYAAAAMAAIAAAAGAAYAAAAHAAkAAAAGAAYAAAAIAAkAAAAHAAYAAAAQAPz/AAAGAAMAAAARAPz/AAAHAAMAAAA=")
+tile_map_data = PackedByteArray("AAAHABAAAAAHAAMAAAAGABAAAAAGAAMAAAANAAIAAAAHAAYAAAAMAAIAAAAGAAYAAAAHAAkAAAAGAAYAAAAIAAkAAAAHAAYAAAAQAPz/AAAGAAMAAAARAPz/AAAHAAMAAAAMAAEAAAAHAAYAADANAAEAAAAGAAYAADAHAAgAAAAHAAYAADAIAAgAAAAGAAYAADA=")
 tile_set = SubResource("TileSet_maugy")
 
 [node name="Door" parent="." unique_id=103686606 node_paths=PackedStringArray("Destination") instance=ExtResource("5_2mh3o")]
@@ -580,12 +580,12 @@ RequiresMapTraining = true
 RequiresTorchTraining = true
 
 [node name="Door2" parent="." unique_id=1702573531 node_paths=PackedStringArray("Destination") instance=ExtResource("5_2mh3o")]
-position = Vector2(1039.0001, 172.99998)
+position = Vector2(1039, 94)
 rotation = -0.010955915
 Destination = NodePath("Marker2D")
 
 [node name="Marker2D" type="Marker2D" parent="Door2" unique_id=2016394764]
-position = Vector2(-0.986135, 89.99461)
+position = Vector2(-1.85, 168.99)
 
 [node name="Door3" parent="." unique_id=1368350881 node_paths=PackedStringArray("Destination") instance=ExtResource("5_2mh3o")]
 position = Vector2(638.9999, 781)
@@ -594,10 +594,10 @@ Destination = NodePath("Marker2D")
 RequiresEchoTraining = true
 
 [node name="Marker2D" type="Marker2D" parent="Door3" unique_id=672178244]
-position = Vector2(-3.1889167, -74.03937)
+position = Vector2(-2.22, -162.03)
 
 [node name="Arrival2" type="Marker2D" parent="." unique_id=1701988724]
-position = Vector2(1040, 127)
+position = Vector2(1040, 59)
 
 [node name="Torch" parent="." unique_id=1846370221 instance=ExtResource("torch_scene")]
 position = Vector2(838, 473)

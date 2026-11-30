@@ -34,7 +34,7 @@ texture = ExtResource("2_p1hux")
 2:2/0 = 0
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_lquwl"]
-polygon = PackedVector2Array(-8, 8, -8, -8, 9, -8, 1.5, -8, 1.2284594, 8)
+polygon = PackedVector2Array(-8, 8, -8, -8, 1.5, -8, 1.2284594, 8)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_7mycd"]
 polygon = PackedVector2Array(-8, 8, -8, -8, 1.174676, -8, 1.2284594, 8)
@@ -571,7 +571,7 @@ occlusion_enabled = false
 [node name="terreno2" type="TileMapLayer" parent="." unique_id=149376175]
 z_index = -1
 scale = Vector2(5, 5)
-tile_map_data = PackedByteArray("AAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAANAAIAAAAGAAYAAFANAAMAAAAHAAYAAFAHABAAAAAHAAMAAAAGABAAAAAGAAMAAAAGAAAAAAAGAAYAAAAHAAAAAAAHAAYAAAAZAAAAAAAGAAYAAAAaAAAAAAAHAAYAAAANAPH/AAAGAAYAAFANAPL/AAAHAAYAAFAGAAsAAAAGAAYAAAAHAAsAAAAHAAYAAAAFAAoAAAABAAUAAGAFAAsAAAAAAAUAAGAIAAsAAAADAAUAAFAIAAoAAAACAAUAAFAFAAkAAAACAAUAAGAFAAgAAAADAAUAAGAIAAkAAAABAAUAAFAIAAgAAAAAAAUAAFAGAAgAAAACAAQAAAAHAAgAAAADAAQAAAAGAAkAAAAIAAcAAAAHAAkAAAAIAAcAAAAGAAoAAAAIAAcAAAAHAAoAAAAIAAcAAAA=")
+tile_map_data = PackedByteArray("AAADAAIAAAAHAAcAAAAEAAIAAAAHAAcAAAANAAIAAAAGAAYAAFANAAMAAAAHAAYAAFAHABAAAAAHAAMAAAAGABAAAAAGAAMAAAAGAAAAAAAGAAYAAAAHAAAAAAAHAAYAAAAZAAAAAAAGAAYAAAAaAAAAAAAHAAYAAAANAPH/AAAGAAYAAFANAPL/AAAHAAYAAFAGAAsAAAAGAAYAAAAHAAsAAAAHAAYAAAAFAAoAAAABAAUAAGAFAAsAAAAAAAUAAGAIAAsAAAADAAUAAFAIAAoAAAACAAUAAFAFAAkAAAACAAUAAGAFAAgAAAADAAUAAGAIAAkAAAABAAUAAFAIAAgAAAAAAAUAAFAGAAgAAAACAAQAAAAHAAgAAAADAAQAAAAGAAkAAAAIAAcAAAAHAAkAAAAIAAcAAAAGAAoAAAAIAAcAAAAHAAoAAAAIAAcAAAAGAP//AAAHAAYAADAHAP//AAAGAAYAADAZAP//AAAHAAYAADAaAP//AAAGAAYAADAOAPH/AAAHAAYAAGAOAPL/AAAGAAYAAGAOAAIAAAAHAAYAAGAOAAMAAAAGAAYAAGA=")
 tile_set = SubResource("TileSet_maugy")
 
 [node name="Door" parent="." unique_id=103686606 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
@@ -582,10 +582,10 @@ OpenSound = null
 LockedSound = null
 
 [node name="Arrival2" type="Marker2D" parent="." unique_id=1701988724]
-position = Vector2(560, -24)
+position = Vector2(560, -101)
 
 [node name="Arrival3" type="Marker2D" parent="." unique_id=1847974236]
-position = Vector2(1145, -1116)
+position = Vector2(1219, -1116)
 rotation = 1.5855818
 
 [node name="Torch1" parent="." unique_id=13884896 instance=ExtResource("torch_scene")]
@@ -606,45 +606,45 @@ OpenSound = null
 LockedSound = null
 
 [node name="Door3" parent="." unique_id=2113551354 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
-position = Vector2(1132, -1114.0001)
+position = Vector2(1179, -1114)
 rotation = 1.5751209
 Destination = NodePath("Marker2D")
 OpenSound = null
 LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door3" unique_id=993863505]
-position = Vector2(-4.428986, 132.02039)
+position = Vector2(-4.23, 179.02)
 
 [node name="Chest" parent="." unique_id=932884421 instance=ExtResource("chest_scene")]
 position = Vector2(1235, -521)
 
 [node name="Door4" parent="." unique_id=1137359444 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
-position = Vector2(2085, 14)
+position = Vector2(2085, -66)
 Destination = NodePath("Marker2D")
 OpenSound = null
 LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door4" unique_id=809372780]
-position = Vector2(9, 118)
+position = Vector2(9, 198)
 
 [node name="Door7" parent="." unique_id=822937446 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
-position = Vector2(559, 12)
+position = Vector2(559, -66)
 Destination = NodePath("Marker2D")
 OpenSound = null
 LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door7" unique_id=1964477543]
-position = Vector2(9, 118)
+position = Vector2(9, 196)
 
 [node name="Door5" parent="." unique_id=281352025 node_paths=PackedStringArray("Destination") instance=ExtResource("5_tqoya")]
-position = Vector2(1092, 247)
+position = Vector2(1179, 247)
 rotation = 1.5678936
 Destination = NodePath("Marker2D")
 OpenSound = null
 LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door5" unique_id=160434225]
-position = Vector2(-5.2902493, 99.98508)
+position = Vector2(-5.54, 186.98)
 
 [node name="ExitDoor" parent="." unique_id=548455410 instance=ExtResource("8_of57s")]
 position = Vector2(562, 926)
@@ -664,7 +664,7 @@ OpenSound = null
 LockedSound = null
 
 [node name="Marker2D" type="Marker2D" parent="Door6" unique_id=17996425]
-position = Vector2(3, -138)
+position = Vector2(3, -183)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1020864727]
 
