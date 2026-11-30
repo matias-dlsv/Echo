@@ -39,6 +39,14 @@
 [ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_lightning_mask.png" id="fm_lightning"]
 [ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_moon.png" id="fr_moon"]
 [ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_moon_mask.png" id="fm_moon"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/echo_slab.png" id="echo_slab"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_echo_1.png" id="echo_r1"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_echo_2.png" id="echo_r2"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_echo_3.png" id="echo_r3"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_echo_1_mask.png" id="echo_m1"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_echo_2_mask.png" id="echo_m2"]
+[ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_echo_3_mask.png" id="echo_m3"]
+[ext_resource type="Script" path="res://scripts/EchoHint.cs" id="echo_hint_script"]
 [ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_nature.png" id="fr_nature"]
 [ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_nature_mask.png" id="fm_nature"]
 [ext_resource type="Texture2D" path="res://assets/art/runes/floor/rune_star.png" id="fr_star"]
@@ -564,6 +572,9 @@ height = 80
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_echohint"]
+light_mode = 1
+
 [node name="Main" type="Node2D" unique_id=915414100]
 
 [node name="CharacterBody2D" parent="." unique_id=331733569 instance=ExtResource("1_yilmc")]
@@ -643,7 +654,7 @@ position = Vector2(920, 760)
 position = Vector2(-20, -180)
 
 [node name="Torch3" parent="." unique_id=1469346626 instance=ExtResource("torch_scene")]
-position = Vector2(2022, -170)
+position = Vector2(2100, -250)
 
 [node name="KeyPickup" parent="." unique_id=1127419612 instance=ExtResource("7_xbww7")]
 position = Vector2(992, -416)
@@ -738,6 +749,41 @@ Body = "Reúne todas las llaves para avanzar al siguiente nivel."
 [node name="LevelController" type="Node" parent="." unique_id=738670598]
 script = ExtResource("13_cmtua")
 
+[node name="EchoHint" type="Node2D" parent="."]
+position = Vector2(1480, -280)
+script = ExtResource("echo_hint_script")
+
+[node name="Slab" type="Sprite2D" parent="EchoHint"]
+z_index = -1
+scale = Vector2(5, 5)
+texture = ExtResource("echo_slab")
+
+[node name="Echo1" type="Sprite2D" parent="EchoHint"]
+position = Vector2(-70, 0)
+texture = ExtResource("echo_r1")
+
+[node name="Glow" type="Sprite2D" parent="EchoHint/Echo1"]
+modulate = Color(0.9, 0.85, 1, 0)
+material = SubResource("CanvasItemMaterial_echohint")
+texture = ExtResource("echo_m1")
+
+[node name="Echo2" type="Sprite2D" parent="EchoHint"]
+texture = ExtResource("echo_r2")
+
+[node name="Glow" type="Sprite2D" parent="EchoHint/Echo2"]
+modulate = Color(0.9, 0.85, 1, 0)
+material = SubResource("CanvasItemMaterial_echohint")
+texture = ExtResource("echo_m2")
+
+[node name="Echo3" type="Sprite2D" parent="EchoHint"]
+position = Vector2(70, 0)
+texture = ExtResource("echo_r3")
+
+[node name="Glow" type="Sprite2D" parent="EchoHint/Echo3"]
+modulate = Color(0.9, 0.85, 1, 0)
+material = SubResource("CanvasItemMaterial_echohint")
+texture = ExtResource("echo_m3")
+
 [node name="FloorRune_nature" parent="." instance=ExtResource("14_nx5n0")]
 position = Vector2(1910, -230)
 RuneId = "nature"
@@ -751,7 +797,7 @@ CarvedTexture = ExtResource("fr_moon")
 GlowMask = ExtResource("fm_moon")
 
 [node name="FloorRune_eye" parent="." instance=ExtResource("14_nx5n0")]
-position = Vector2(2110, -280)
+position = Vector2(1660, -60)
 RuneId = "eye"
 CarvedTexture = ExtResource("fr_eye")
 GlowMask = ExtResource("fm_eye")
@@ -1039,7 +1085,7 @@ position = Vector2(2680, -1440)
 position = Vector2(340, 720)
 
 [node name="Jar7" parent="." instance=ExtResource("jar_scene")]
-position = Vector2(1760, -280)
+position = Vector2(1830, -290)
 
 [node name="Jar8" parent="." instance=ExtResource("jar_scene")]
 position = Vector2(1320, -480)
