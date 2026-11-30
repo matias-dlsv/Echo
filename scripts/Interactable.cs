@@ -9,7 +9,7 @@ public partial class Interactable : Area2D
 
 	protected Player Player { get; private set; }  // el jugador, mientras esté dentro de la zona
 
-	protected virtual string DefaultPrompt => "Presiona E para interactuar";
+	protected virtual string DefaultPrompt => "Press E to interact";
 	protected virtual bool CanInteract => true;
 	protected virtual void Interact() { }
 

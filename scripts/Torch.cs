@@ -34,7 +34,7 @@ public partial class Torch : Interactable
 	private Tween _igniteTween;
 	private bool _used;  // ya se usó: evita interactuar otra vez mientras corre la cinemática (Lit aún es false)
 
-	protected override string DefaultPrompt => "Presiona E para encender";
+	protected override string DefaultPrompt => "Press E to light";
 	protected override bool CanInteract => !Lit && !_used;
 
 	public override void _Ready()
@@ -155,9 +155,9 @@ public partial class Torch : Interactable
 
 		if (ExplainOnLight)
 			await Cinematic.ShowMessage(this,
-				"Antorcha encendida",
-				"Tu progreso queda guardado",
-				"Si mueres, volverás a la última antorcha que encendiste. Las criaturas no pueden entrar al círculo de luz.");
+				"Torch lit",
+				"Your progress is saved",
+				"If you die, you will return to the last torch you lit. Creatures cannot enter the circle of light.");
 		else
 			await Cinematic.Wait(this, 0.4);
 	}

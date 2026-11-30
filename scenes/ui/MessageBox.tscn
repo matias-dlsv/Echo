@@ -40,14 +40,14 @@ theme_override_constants/separation = 14
 [node name="TitleLabel" type="Label" parent="Dialog/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "Titulo"
+text = "Title"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="Dialog/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
 theme_override_font_sizes/font_size = 18
-text = "Subtitulo"
+text = "Subtitle"
 horizontal_alignment = 1
 
 [node name="BodyLabel" type="Label" parent="Dialog/Panel/VBox"]
@@ -55,7 +55,7 @@ custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77254903, 0.79607844, 0.827451, 1)
 theme_override_font_sizes/font_size = 14
-text = "Texto"
+text = "Text"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -63,7 +63,7 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
 theme_override_font_sizes/font_size = 16
-text = "Presiona E para continuar"
+text = "Press E to continue"
 horizontal_alignment = 1
 
 [node name="Notice" type="PanelContainer" parent="."]
@@ -83,7 +83,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="Notice/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Titulo"
+text = "Title"
 horizontal_alignment = 1
 
 [node name="BodyLabel" type="Label" parent="Notice/VBox"]
@@ -91,7 +91,7 @@ custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77254903, 0.79607844, 0.827451, 1)
 theme_override_font_sizes/font_size = 12
-text = "Texto"
+text = "Text"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -112,5 +112,5 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9098039, 0.78039217, 0.4862745, 1)
 theme_override_font_sizes/font_size = 14
-text = "Presiona E para interactuar"
+text = "Press E to interact"
 horizontal_alignment = 1

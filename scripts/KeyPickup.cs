@@ -7,7 +7,7 @@ public partial class KeyPickup : Interactable
 
 	private bool _collected;
 
-	protected override string DefaultPrompt => "Presiona E para recoger";
+	protected override string DefaultPrompt => "Press E to pick up";
 	protected override bool CanInteract => !_collected;
 
 	protected override void Interact()

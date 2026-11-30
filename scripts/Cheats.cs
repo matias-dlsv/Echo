@@ -96,9 +96,9 @@ public partial class Cheats : CanvasLayer
 	private void UpdateLabel()
 	{
 		var active = new List<string>();
-		if (Invincible) active.Add("Invencible");
-		if (FullLight) active.Add("Luz total");
-		if (FullMap) active.Add("Mapa completo");
+		if (Invincible) active.Add("Invincible");
+		if (FullLight) active.Add("Full light");
+		if (FullMap) active.Add("Full map");
 		_label.Text = string.Join("  ·  ", active);
 	}
 

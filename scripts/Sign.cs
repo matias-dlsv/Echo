@@ -10,7 +10,7 @@ public partial class Sign : Interactable
 
 	private Label _marker;
 
-	protected override string DefaultPrompt => "Presiona E para leer";
+	protected override string DefaultPrompt => "Press E to read";
 
 	public override void _Ready()
 	{

@@ -20,8 +20,8 @@ public partial class MonsterWarningTrigger : Area2D
 		GetTree().CallGroup("dormant_dogs", "Wake");
 
 		MessageBox.Of(this).ShowMessage(
-			"¡Cuidado!",
-			"No estás solo",
-			"Hay criaturas que pueden matarte. Si mueres, reaparecerás en la última antorcha que encendiste.");
+			"Careful!",
+			"You are not alone",
+			"There are creatures that can kill you. If you die, you will respawn at the last torch you lit.");
 	}
 }

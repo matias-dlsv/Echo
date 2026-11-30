@@ -12,8 +12,8 @@ radius = 16.0
 [node name="Sign" type="Area2D"]
 scale = Vector2(3, 3)
 script = ExtResource("1_sign")
-Title = "Cartel"
-Body = "Texto del cartel"
+Title = "Sign"
+Body = "Sign text"
 
 [node name="Shadow" type="Node2D" parent="."]
 position = Vector2(1, 4)

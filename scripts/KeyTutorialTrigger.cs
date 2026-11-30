@@ -19,8 +19,8 @@ public partial class KeyTutorialTrigger : Area2D
 		_messageShown = true;
 
 		MessageBox.Of(this).ShowMessage(
-			"Encuentra la llave",
+			"Find the key",
 			"",
-			"Busca la llave y presiona E para recogerla. Necesitarás reunir todas las llaves para abrir la puerta de salida.");
+			"Look for the key and press E to pick it up. You will need to gather all the keys to open the exit door.");
 	}
 }

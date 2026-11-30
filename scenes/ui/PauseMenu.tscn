@@ -35,24 +35,24 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8509804, 0.70980394, 0.43137255, 1)
 theme_override_font_sizes/font_size = 32
-text = "Pausa"
+text = "Pause"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="Menu" unique_id=665775476]
 layout_mode = 2
-text = "Reanudar"
+text = "Resume"
 
 [node name="ControlsButton" type="Button" parent="Menu" unique_id=1594405027]
 layout_mode = 2
-text = "Controles"
+text = "Controls"
 
 [node name="VolumeButton" type="Button" parent="Menu"]
 layout_mode = 2
-text = "Volumen"
+text = "Volume"
 
 [node name="QuitButton" type="Button" parent="Menu" unique_id=815894395]
 layout_mode = 2
-text = "Salir al menu"
+text = "Quit to menu"
 
 [node name="ControlsPanel" parent="." unique_id=256023865 instance=ExtResource("2_3mybc")]
 

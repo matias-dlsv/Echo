@@ -33,16 +33,16 @@ public partial class GlobalInput : Node
 
 		if (_confirm.Visible)
 		{
-			// La misma tecla que abrió la ventana confirma (como "Sí"); la otra cancela
+			// La misma tecla que abrió la ventana confirma (como "Yes"); la otra cancela
 			if (key.Keycode == _confirmKey) Accept();
 			else if (key.Keycode is Key.Escape or Key.Backspace) CloseConfirm();
 			return;
 		}
 
 		if (key.Keycode == Key.Escape)
-			AskConfirm(key.Keycode, "¿Seguro que quieres salir del juego?", () => GetTree().Quit());
+			AskConfirm(key.Keycode, "Are you sure you want to quit the game?", () => GetTree().Quit());
 		else if (key.Keycode == Key.Backspace && GetTree().CurrentScene is not MainMenu)
-			AskConfirm(key.Keycode, "¿Seguro que quieres volver al menú principal?", GoToMainMenu);
+			AskConfirm(key.Keycode, "Are you sure you want to return to the main menu?", GoToMainMenu);
 	}
 
 	// Ventana de confirmación: pausa el juego, el foco empieza en "No" y devuelve el foco al cerrarse
@@ -57,7 +57,7 @@ public partial class GlobalInput : Node
 		_noButton.GrabFocus();
 	}
 
-	// "Sí": cierra la ventana y ejecuta la acción
+	// "Yes": cierra la ventana y ejecuta la acción
 	private void Accept()
 	{
 		var action = _onYes;
@@ -99,7 +99,7 @@ public partial class GlobalInput : Node
 		buttons.AddThemeConstantOverride("separation", 24);
 		box.AddChild(buttons);
 
-		var yes = new Button { Text = "Sí" };
+		var yes = new Button { Text = "Yes" };
 		_noButton = new Button { Text = "No" };
 		buttons.AddChild(yes);
 		buttons.AddChild(_noButton);

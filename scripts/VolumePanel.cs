@@ -10,8 +10,8 @@ public partial class VolumePanel : MenuPanel
 	{
 		base._Ready();
 		_audio = GetNode<AudioManager>("/root/AudioManager");
-		Bind("Center/Panel/VBox/MusicSlider", "Center/Panel/VBox/MusicLabel", AudioManager.MusicBus, "Música");
-		Bind("Center/Panel/VBox/SfxSlider", "Center/Panel/VBox/SfxLabel", AudioManager.SfxBus, "Efectos");
+		Bind("Center/Panel/VBox/MusicSlider", "Center/Panel/VBox/MusicLabel", AudioManager.MusicBus, "Music");
+		Bind("Center/Panel/VBox/SfxSlider", "Center/Panel/VBox/SfxLabel", AudioManager.SfxBus, "Effects");
 		KeepFocusInside(
 			GetNode<Control>("Center/Panel/VBox/MusicSlider"),
 			GetNode<Control>("Center/Panel/VBox/SfxSlider"),

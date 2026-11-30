@@ -12,8 +12,8 @@ public partial class TutorialController : Node
 	private void ShowWelcome()
 	{
 		MessageBox.Of(this).ShowMessage(
-			"Bienvenido a ECHO",
+			"Welcome to ECHO",
 			"Tutorial",
-			"Estás atrapado en un templo oscuro. Aprende a utilizar tus poderes para escapar.");
+			"You are trapped in a dark temple. Learn to use your powers to escape.");
 	}
 }

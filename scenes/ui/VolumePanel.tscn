@@ -39,12 +39,12 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8509804, 0.70980394, 0.43137255, 1)
 theme_override_font_sizes/font_size = 24
-text = "Volumen"
+text = "Volume"
 horizontal_alignment = 1
 
 [node name="MusicLabel" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
-text = "Música"
+text = "Music"
 
 [node name="MusicSlider" type="HSlider" parent="Center/Panel/VBox"]
 custom_minimum_size = Vector2(300, 0)
@@ -55,7 +55,7 @@ value = 1.0
 
 [node name="SfxLabel" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
-text = "Efectos"
+text = "Effects"
 
 [node name="SfxSlider" type="HSlider" parent="Center/Panel/VBox"]
 custom_minimum_size = Vector2(300, 0)
@@ -66,4 +66,4 @@ value = 1.0
 
 [node name="BackButton" type="Button" parent="Center/Panel/VBox"]
 layout_mode = 2
-text = "Volver"
+text = "Back"
