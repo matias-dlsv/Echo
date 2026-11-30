@@ -25,6 +25,8 @@ public partial class RunePuzzle : CanvasLayer
 
 	private enum Area { Slots, Runes, Buttons }
 
+	private const float SlotIdleScale = 0.88f;  // con espacios de color, el no seleccionado se ve un poco más chico
+
 	private readonly Panel[] _slotPanels = new Panel[3];
 	private readonly TextureRect[] _slots = new TextureRect[3];
 	private readonly string[] _selectedRunes = new string[3];
@@ -89,6 +91,7 @@ public partial class RunePuzzle : CanvasLayer
 			Panel panel = slotsContainer.GetNode<Panel>($"Slot{i + 1}");
 			_slotPanels[i] = panel;
 			panel.MouseFilter = Control.MouseFilterEnum.Ignore;
+			panel.Resized += () => panel.PivotOffset = panel.Size / 2;  // escala desde el centro
 
 			var icon = new TextureRect
 			{
@@ -337,15 +340,25 @@ public partial class RunePuzzle : CanvasLayer
 
 	private void RefreshCursor()
 	{
+		// Espacios con color (Level2): el seleccionado se agranda en vez de llevar marco, para no tapar su color
+		bool scaleSlots = SlotColors != null;
+
 		Control target = _area switch
 		{
-			Area.Slots => _slotPanels[_slotCursor],
+			Area.Slots => scaleSlots ? null : _slotPanels[_slotCursor],
 			Area.Runes => _runeRows[_runeRow][_runeCol].Rect,
 			_ => _buttonCursor == 0 ? _activateButton : _exitButton
 		};
 
 		Attach(_cursorFrame, target);
-		Attach(_pendingFrame, _area == Area.Runes ? _slotPanels[_pendingSlot] : null);
+		Attach(_pendingFrame, _area == Area.Runes && !scaleSlots ? _slotPanels[_pendingSlot] : null);
+
+		if (scaleSlots)
+		{
+			int active = _area == Area.Slots ? _slotCursor : _area == Area.Runes ? _pendingSlot : -1;
+			for (int i = 0; i < 3; i++)
+				_slotPanels[i].Scale = Vector2.One * (i == active ? 1f : SlotIdleScale);
+		}
 
 		if (_area == Area.Runes)
 			_instructionLabel.Text = "Elige la runa que va en ese espacio.";
