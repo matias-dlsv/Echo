@@ -29,7 +29,7 @@ Todos los archivos están en `assets/audio/`.
 | Brasero de las antorchas | `assets/art/torch/brazier.png` | [Brazier giff pixelart](https://opengameart.org/content/brazier-giff-pixelart) (se quitó la llama para el brasero apagado) | trexman1234 | CC-BY 4.0 |
 | Cofre | `assets/art/chest/chest_sheet.png` | [Chest animation](https://opengameart.org/node/139208) | saint11 | CC0 |
 | Pergamino del letrero | `assets/art/sign/parchment.png` | [Pixel art dungeon items](https://opengameart.org/content/pixel-art-dungeon-items) (recorte del pergamino con borde negro) | SpinachChicken | CC0 |
-| Protagonista, esqueleto, slime, decoración exterior y tile de tierra | `assets/art/cute_fantasy/`, `assets/art/tiles/farmland_tile.png` | [Cute Fantasy RPG](https://kenmi-art.itch.io/cute-fantasy-rpg) (versión gratuita) | Kenmi | Versión gratuita: solo uso no comercial, se puede modificar, no se puede redistribuir ni revender (ver `assets/art/cute_fantasy/read_me.txt`) |
+| Protagonista (sprite modificado por Matías), esqueleto, slime, decoración exterior y tile de tierra | `assets/art/cute_fantasy/`, `assets/art/tiles/farmland_tile.png` | [Cute Fantasy RPG](https://kenmi-art.itch.io/cute-fantasy-rpg) (versión gratuita) | Kenmi | Versión gratuita: solo uso no comercial, se puede modificar, no se puede redistribuir ni revender (ver `assets/art/cute_fantasy/read_me.txt`) |
 | Tileset de mazmorra (muros, puertas, objetos) | `assets/art/tiles/dungeon_tileset.png` | [Cute Fantasy Dungeon - 16x16 top down asset pack](https://kenmi-art.itch.io/cute-fantasy-dungeon-16x16-top-down) (pack de pago) | Kenmi | De pago: uso comercial y no comercial, se puede modificar, no se puede redistribuir ni revender |
 
 ## Recursos de elaboración propia
