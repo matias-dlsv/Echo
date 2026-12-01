@@ -1,18 +1,20 @@
 using Godot;
 
-// Barrera de pinchos: una fila recta y vertical que cruza un pasillo de muro a muro. Está abajo un rato (se puede
+// Barrera de pinchos: una fila recta (vertical, o horizontal con Horizontal) que cruza un pasillo de muro a muro. Está abajo un rato (se puede
 // cruzar), asoma unos pinchos como aviso y sube de golpe; arriba mata si los PIES del jugador tocan la fila.
-// El origen del nodo es el extremo de arriba de la fila (Height la extiende hacia abajo). Todo se calcula con el
+// El origen del nodo es el extremo de arriba de la fila (Height la extiende hacia abajo; en horizontal, el extremo izquierdo y hacia la derecha). Todo se calcula con el
 // reloj del juego, así varias barreras suben y bajan a la vez (Phase las desfasa).
 public partial class SpikeBarrier : Node2D
 {
 	[Export] public float Height = 160f;     // largo de la fila, de muro a muro (px)
+	[Export] public bool Horizontal = false; // fila horizontal para pasillos norte-sur (los pinchos siguen dibujados de pie)
 	[Export] public float DownTime = 1.6f;   // abajo, sin peligro
 	[Export] public float WarnTime = 0.4f;   // asoman un poco antes de subir
 	[Export] public float UpTime = 2f;       // arriba, mortales
 	[Export] public float Phase = 0f;        // desfase del ciclo (s)
 	[Export] public float Spacing = 20f;     // distancia entre pinchos (px)
 	[Export] public float HalfWidth = 24f;   // ancho de la zona mortal a cada lado de la fila (px)
+	[Export] public float HalfDepth = 14f;   // en horizontal: alto de la zona mortal a cada lado de la fila (el piso se ve aplastado)
 	[Export] public Texture2D Frames;        // hoja de 4 cuadros: 0 abajo, 1 asoman, 2 casi arriba, 3 arriba
 
 	private const float RiseTime = 0.06f;    // subida casi instantánea
@@ -36,7 +38,7 @@ public partial class SpikeBarrier : Node2D
 				Hframes = 4,
 				Offset = new Vector2(0f, -10f),  // la base queda en el origen del sprite
 				Scale = new Vector2(SpikeScale, SpikeScale),
-				Position = new Vector2(0f, 8f + usable * i / (count - 1))
+				Position = Horizontal ? new Vector2(8f + usable * i / (count - 1), 0f) : new Vector2(0f, 8f + usable * i / (count - 1))
 			};
 			AddChild(_spikes[i]);
 		}
@@ -51,7 +53,10 @@ public partial class SpikeBarrier : Node2D
 		if (_player == null || _player.IsDying || frame < 2) return;
 
 		Vector2 feet = ToLocal(_player.FeetPosition);
-		if (Mathf.Abs(feet.X) <= HalfWidth && feet.Y >= 0f && feet.Y <= Height + 10f) _player.TakeHit();
+		bool inside = Horizontal
+			? Mathf.Abs(feet.Y) <= HalfDepth && feet.X >= 0f && feet.X <= Height + 10f
+			: Mathf.Abs(feet.X) <= HalfWidth && feet.Y >= 0f && feet.Y <= Height + 10f;
+		if (inside) _player.TakeHit();
 	}
 
 	// Cuadro del ciclo: 0 abajo, 1 asoman, 2 subiendo o bajando, 3 arriba
