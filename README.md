@@ -29,7 +29,8 @@ Todos los archivos están en `assets/audio/`.
 | Brasero de las antorchas | `assets/art/torch/brazier.png` | [Brazier giff pixelart](https://opengameart.org/content/brazier-giff-pixelart) (se quitó la llama para el brasero apagado) | trexman1234 | CC-BY 4.0 |
 | Cofre | `assets/art/chest/chest_sheet.png` | [Chest animation](https://opengameart.org/node/139208) | saint11 | CC0 |
 | Pergamino del letrero | `assets/art/sign/parchment.png` | [Pixel art dungeon items](https://opengameart.org/content/pixel-art-dungeon-items) (recorte del pergamino con borde negro) | SpinachChicken | CC0 |
-| Protagonista, esqueleto, slime y decoración exterior | `assets/art/cute_fantasy/` | [Cute Fantasy RPG](https://kenmi-art.itch.io/cute-fantasy-rpg) (versión gratuita) | Kenmi | Versión gratuita: solo uso no comercial, se puede modificar, no se puede redistribuir ni revender (ver `assets/art/cute_fantasy/read_me.txt`) |
+| Protagonista, esqueleto, slime, decoración exterior y tile de tierra | `assets/art/cute_fantasy/`, `assets/art/tiles/farmland_tile.png` | [Cute Fantasy RPG](https://kenmi-art.itch.io/cute-fantasy-rpg) (versión gratuita) | Kenmi | Versión gratuita: solo uso no comercial, se puede modificar, no se puede redistribuir ni revender (ver `assets/art/cute_fantasy/read_me.txt`) |
+| Tileset de mazmorra (muros, puertas, objetos) | `assets/art/tiles/dungeon_tileset.png` | [Cute Fantasy Dungeon - 16x16 top down asset pack](https://kenmi-art.itch.io/cute-fantasy-dungeon-16x16-top-down) (pack de pago) | Kenmi | De pago: uso comercial y no comercial, se puede modificar, no se puede redistribuir ni revender |
 
 ## Recursos de elaboración propia
 
@@ -39,8 +40,9 @@ Hechos por el equipo, sin material de terceros.
 | --- | --- | --- |
 | Sprite | Perro | `assets/art/dog/` |
 | Sprite | Runas (de pared y de piso) | `assets/art/runes/` |
-| Sprite | Cristales, astillas, dais, velas, banderas y aura | `assets/art/crystals/` (salvo `crystals.png`) |
+| Sprite | Cristales, astillas, dais y aura | `assets/art/crystals/` (salvo `crystals.png`, las velas y los estandartes) |
 | Sprite | Jarrones | `assets/art/jar/` |
+| Sprite | Cristales del contador (generados con ChatGPT, gpt-image) | `assets/art/crystals/crystals.png` |
 | Sprite | Sello de cristales y gemas | `assets/art/seal/` |
 | Sprite | Alfombras del cofre y de la salida | `assets/art/chest/chest_carpet.png`, `assets/art/chest/exit_runner.png` |
 | Sprite | Postes de las barreras de pinchos | `assets/art/spike_post/` |
@@ -51,16 +53,6 @@ Hechos por el equipo, sin material de terceros.
 | Sonido | Jarrón al romperse | `assets/audio/objects/jar_break.wav` |
 
 Los sonidos se sintetizaron con un script propio.
-
-## Recursos sin fuente confirmada
-
-Los agregaron integrantes del equipo y falta registrar de dónde salen.
-
-| Uso | Archivo |
-| --- | --- |
-| Tileset de los niveles | `assets/art/tiles/dungeon_tileset.png`, `assets/art/tiles/tiles_160.png` |
-| Tiles de prueba | `assets/art/tiles/farmland_tile.png` |
-| Cristales del contador | `assets/art/crystals/crystals.png` |
 
 ## Créditos del trailer
 
