@@ -18,9 +18,8 @@ Todos los archivos están en `assets/audio/`.
 | Pasos y muerte | `player/footstep_*.ogg`, `player/death_*.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 | Llaves y puertas | `objects/key_pickup.ogg`, `objects/door_*.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 |
 | Checkpoint | `objects/checkpoint.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
-| Antorcha | `objects/torch_ignite.ogg` | [flare ignition](https://opengameart.org/content/flare-ignition) (convertido de FLAC a OGG) | POR CONFIRMAR | CC0 (por confirmar) |
+| Antorcha | `objects/torch_ignite.ogg` | [flare ignition](https://opengameart.org/content/flare-ignition) (archivo original `ignition.flac`, convertido a OGG) | qubodup (Iwan Gabovitch) | CC0 |
 | Cofre | `objects/chest_open.wav` | [Open chest](https://opengameart.org/content/open-chest) (recortado a 1.3 s con fundido final) | spookymodem | CC-BY 3.0 |
-| Nivel completado y remate de muerte | `objects/level_complete.wav`, `player/death_sting.wav` | Sintetizados con un script propio (sin material de terceros) | Equipo | Propia |
 
 ## Créditos de arte
 
@@ -30,3 +29,45 @@ Todos los archivos están en `assets/audio/`.
 | Brasero de las antorchas | `assets/art/torch/brazier.png` | [Brazier giff pixelart](https://opengameart.org/content/brazier-giff-pixelart) (se quitó la llama para el brasero apagado) | trexman1234 | CC-BY 4.0 |
 | Cofre | `assets/art/chest/chest_sheet.png` | [Chest animation](https://opengameart.org/node/139208) | saint11 | CC0 |
 | Pergamino del letrero | `assets/art/sign/parchment.png` | [Pixel art dungeon items](https://opengameart.org/content/pixel-art-dungeon-items) (recorte del pergamino con borde negro) | SpinachChicken | CC0 |
+| Protagonista, esqueleto, slime y decoración exterior | `assets/art/cute_fantasy/` | [Cute Fantasy RPG](https://kenmi-art.itch.io/cute-fantasy-rpg) (versión gratuita) | Kenmi | Versión gratuita: solo uso no comercial, se puede modificar, no se puede redistribuir ni revender (ver `assets/art/cute_fantasy/read_me.txt`) |
+
+## Recursos de elaboración propia
+
+Hechos por el equipo, sin material de terceros.
+
+| Tipo | Recurso | Archivo |
+| --- | --- | --- |
+| Sprite | Perro | `assets/art/dog/` |
+| Sprite | Runas (de pared y de piso) | `assets/art/runes/` |
+| Sprite | Cristales, astillas, dais, velas, banderas y aura | `assets/art/crystals/` (salvo `crystals.png`) |
+| Sprite | Jarrones | `assets/art/jar/` |
+| Sprite | Sello de cristales y gemas | `assets/art/seal/` |
+| Sprite | Alfombras del cofre y de la salida | `assets/art/chest/chest_carpet.png`, `assets/art/chest/exit_runner.png` |
+| Sprite | Postes de las barreras de pinchos | `assets/art/spike_post/` |
+| Sprite | Placas de pinchos (redibujadas) | `assets/art/spike_trap/` |
+| Sonido | Nivel completado y fanfarria final | `assets/audio/objects/level_complete.wav`, `assets/audio/objects/level_complete_final.wav` |
+| Sonido | Llave maestra | `assets/audio/objects/master_key.wav` |
+| Sonido | Remate de muerte | `assets/audio/player/death_sting.wav` |
+| Sonido | Jarrón al romperse | `assets/audio/objects/jar_break.wav` |
+
+Los sonidos se sintetizaron con un script propio.
+
+## Recursos sin fuente confirmada
+
+Los agregaron integrantes del equipo y falta registrar de dónde salen.
+
+| Uso | Archivo |
+| --- | --- |
+| Tileset de los niveles | `assets/art/tiles/dungeon_tileset.png`, `assets/art/tiles/tiles_160.png` |
+| Tiles de prueba | `assets/art/tiles/farmland_tile.png` |
+| Cristales del contador | `assets/art/crystals/crystals.png` |
+
+## Créditos del trailer
+
+Música de fondo del trailer (no está en el juego ni en `assets/`).
+
+| Uso | Archivo | Fuente | Autor | Licencia |
+| --- | --- | --- | --- | --- |
+| Música de fondo del trailer | `dungeon_1.ogg` | [3 dungeon tracks](https://opengameart.org/content/3-dungeon-tracks) | Aureolus_Omicron | CC-BY 4.0 / OGA-BY 3.0 |
+
+Texto para la descripción de YouTube: "Music: 3 dungeon tracks by Aureolus_Omicron (https://opengameart.org/content/3-dungeon-tracks), licensed CC-BY 4.0."
